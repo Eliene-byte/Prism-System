@@ -1,3 +1,4 @@
+import { aiModes, type AIMode } from './aiMode';
 import type { ReactNode } from 'react';
 import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
@@ -8,6 +9,7 @@ export function SendReview({
   title,
   children,
   messages,
+  aiMode,
   onDismiss,
   onSend,
   disabled = false,
@@ -16,6 +18,7 @@ export function SendReview({
   title: string;
   children: ReactNode;
   messages: AIMessage[];
+  aiMode: AIMode;
   onDismiss: () => void;
   onSend: () => void;
   disabled?: boolean;
@@ -31,6 +34,9 @@ export function SendReview({
         A AI Horde é uma rede gratuita de computadores voluntários, sem chave nem conta. O provedor
         recebe seu endereço de internet. Não envie nomes, contatos, senhas ou material escolar
         sigiloso.
+      </p>
+      <p>
+        Modo de IA: <b>{aiModes[aiMode].label}</b>.
       </p>
       {children}
       <details className="ai-inspect">

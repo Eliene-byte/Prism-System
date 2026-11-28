@@ -1,3 +1,4 @@
+import type { AIMode } from './aiMode';
 import { lookupSignal, needsEvidence, type Inquiry } from './inquiry';
 import { complete, ProviderUnavailable, OutputBudgetError, type AIMessage } from './provider';
 import { publishers, research, type Readings } from './research';
@@ -46,9 +47,10 @@ export function citesReadings(text: string, count: number) {
     text.replace(/\[\d+\]/g, '').trim().length >= 10
   );
 }
-type Answer = { model: string; content: string; readings?: Readings };
+type Answer = { aiMode: AIMode; content: string; readings?: Readings };
 export async function answerInquiry({
   messages,
+  aiMode,
   plan,
   compact,
   signal,
@@ -56,6 +58,7 @@ export async function answerInquiry({
   progress,
 }: {
   messages: AIMessage[];
+  aiMode: AIMode;
   plan: Inquiry;
   compact: boolean;
   signal: AbortSignal;
@@ -75,11 +78,12 @@ export async function answerInquiry({
   }
   const generate = async (input: AIMessage[], grounded: boolean) => {
     const answer = await complete(input, signal, {
+      aiMode,
       budget: compact ? 'compact' : 'standard',
       verify: check,
       effort:
         grounded || ['comparar', 'etapas', 'desafio'].includes(plan.approach) ? 'low' : 'none',
-      onModel: () =>
+      onDispatch: () =>
         progress(
           grounded ? 'Preparando a síntese com as fontes…' : 'Aguardando resposta da AI Horde…',
         ),

@@ -1,3 +1,5 @@
+import { useAIChoice } from './AIChooser';
+import { aiModes, type AIMode } from './aiMode';
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Marks';
 import { api, shortDate, type User } from '../school/model';
@@ -10,7 +12,7 @@ import { weekPath, weekMessages, readProposal, type Brief, type Proposal } from 
 import { maxQuestion } from './chat';
 
 export function WeekStudio({ user, onBusy }: { user: User | null; onBusy: (v: boolean) => void }) {
-  if (user?.role !== 'estudante')
+  if (user?.role !== 'estudante' || user.noClass)
     return (
       <div className="week-gate">
         <span className="studio-stamp">
@@ -18,19 +20,25 @@ export function WeekStudio({ user, onBusy }: { user: User | null; onBusy: (v: bo
         </span>
         <h2>Um plano só seu</h2>
         <p>
-          Para mudar uma semana de verdade, entre com seu acesso de estudante e uma turma vinculada.
-          No estudo livre, você pode conversar e explorar o material Prisma Online.
+          Monte sua trilha individual sem entrar em uma turma. Só o plano da semana escolar exige um
+          acesso de estudante com turma vinculada.
         </p>
-        <a className="ai-primary" href={user ? '#/escola' : '#/escola/ritmo'}>
-          {user ? 'Voltar à escola' : 'Acessar como estudante'} <Icon name="arrow" size={15} />
-        </a>
+        <div className="week-gate-actions">
+          <a className="ai-primary" href="#/trilha">
+            Montar uma trilha individual <Icon name="arrow" size={15} />
+          </a>
+          <a className="ai-secondary" href={user ? '#/escola' : '#/escola/ritmo'}>
+            {user ? 'Voltar à escola' : 'Acessar como estudante'}
+          </a>
+        </div>
       </div>
     );
   return <StudentWeek key={user.id} viewer={user.id} onBusy={onBusy} />;
 }
-type Sheet = { brief: Brief; ask: string; messages: AIMessage[] };
-type Ready = { brief: Brief; ask: string; proposal: Proposal; model: string };
+type Sheet = { aiMode: AIMode; brief: Brief; ask: string; messages: AIMessage[] };
+type Ready = { brief: Brief; ask: string; proposal: Proposal; aiMode: AIMode };
 function StudentWeek({ viewer, onBusy }: { viewer: string; onBusy: (v: boolean) => void }) {
+  const { mode: aiMode } = useAIChoice();
   const feed = useSchoolFeed<Brief>(weekPath, viewer, 60000),
     gen = useGeneration();
   const [ask, setAsk] = useState(''),
@@ -64,7 +72,7 @@ function StudentWeek({ viewer, onBusy }: { viewer: string; onBusy: (v: boolean) 
   }, [busy, onBusy]);
   function prepare() {
     if (!brief || busy || !ask.trim() || sheet) return;
-    setSheet({ ask: ask.trim(), brief, messages: weekMessages(ask.trim(), brief.data) });
+    setSheet({ aiMode, ask: ask.trim(), brief, messages: weekMessages(ask.trim(), brief.data) });
     setStatus('');
   }
   function send() {
@@ -80,16 +88,17 @@ function StudentWeek({ viewer, onBusy }: { viewer: string; onBusy: (v: boolean) 
             throw new Error('A semana ou o vínculo mudou. Confira um novo envio antes de gerar.');
         };
         try {
-          const { model, content } = await complete(s.messages, signal, {
+          const { content } = await complete(s.messages, signal, {
+            aiMode: s.aiMode,
             json: true,
             verify,
-            onModel: () => progress('Preparando sua proposta na AI Horde…'),
+            onDispatch: () => progress('Preparando sua proposta na AI Horde…'),
           });
           await verify();
           return {
             brief: s.brief,
             ask: s.ask,
-            model,
+            aiMode: s.aiMode,
             proposal: readProposal(parseModelJson(content), s.brief.data),
           };
         } catch (e) {
@@ -353,7 +362,7 @@ function StudentWeek({ viewer, onBusy }: { viewer: string; onBusy: (v: boolean) 
               {saving ? 'Aplicando…' : 'Confirmar e aplicar ao meu plano'}
             </button>
           </div>
-          <small>AI Horde · {ready.model}</small>
+          <small>IA · {aiModes[ready.aiMode].label}</small>
         </section>
       )}
       {!ready && brief && !applied && (
@@ -364,6 +373,7 @@ function StudentWeek({ viewer, onBusy }: { viewer: string; onBusy: (v: boolean) 
       )}
       {sheet && (
         <SendReview
+          aiMode={sheet.aiMode}
           title="Preparar uma proposta de plano?"
           messages={sheet.messages}
           onDismiss={() => setSheet(null)}

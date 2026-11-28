@@ -460,7 +460,7 @@ export function Reader({
               <div className="sheet-body reading-copy">
                 <span className="paper-label">LEITURA GUIADA</span>
                 <h2>{lesson.detailTitle}</h2>
-                {user && user.role !== 'familia' ? (
+                {user && !user.noClass && user.role !== 'familia' ? (
                   <ClassReading key={lesson.id + user.id} user={user} lesson={lesson} />
                 ) : (
                   lesson.paragraphs.map((p) => <p key={p}>{p}</p>)

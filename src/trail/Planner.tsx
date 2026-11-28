@@ -1,3 +1,5 @@
+import { AIChooser, useAIChoice } from '../assistant/AIChooser';
+import { aiModes, type AIMode } from '../assistant/aiMode';
 import { useEffect, useRef, useState } from 'react';
 import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
@@ -121,8 +123,8 @@ function Roadmap({ plan, tasks, add }: { plan: Plan; tasks: Task[]; add: (ts: Ta
       </p>
       {plan.origin === 'horde' && (
         <p className="trail-model">
-          Sequência e estratégias escolhidas por {plan.model}. Os materiais e os critérios são do
-          Prisma.
+          Sequência e estratégias sugeridas com IA · {aiModes[plan.aiMode ?? 'auto'].label}. Os
+          materiais e os critérios são do Prisma.
         </p>
       )}
       {plan.settings.stage === 'infantil' && (
@@ -197,7 +199,7 @@ export default function Planner({
   tasks: Task[];
   updateTasks: (f: (t: Task[]) => Task[]) => Task[];
 }) {
-  const pupil = user?.role === 'estudante' ? user.id : null;
+  const pupil = user?.role === 'estudante' && !user.noClass ? user.id : null;
   const [school, setSchool] = useState<SchoolEvidence | null>(null),
     [schoolError, setSchoolError] = useState(''),
     [retry, setRetry] = useState(0),
@@ -206,7 +208,7 @@ export default function Planner({
     [goal, setGoal] = useState<Settings['goal']>(plan?.settings.goal || 'equilibrar'),
     [minutes, setMinutes] = useState(plan?.settings.minutes || 20),
     [interval, setInterval] = useState(plan?.settings.interval || 2);
-  const [confirm, setConfirm] = useState(false),
+  const [confirm, setConfirm] = useState<AIMode | null>(null),
     [busy, setBusy] = useState(''),
     [message, setMessage] = useState('');
   const request = useRef<AbortController | null>(null);
@@ -241,6 +243,7 @@ export default function Planner({
     },
     [],
   );
+  const { mode: aiMode } = useAIChoice();
   const settings: Settings = {
     stage:
       stage ||
@@ -257,7 +260,7 @@ export default function Planner({
     ? include
       ? schoolError || 'Consultando a escola…'
       : 'Não incluída por escolha neste planejamento.'
-    : 'O histórico escolar só é consultado no acesso individual de estudante.';
+    : 'Só são considerados os registros deste aparelho.';
   const finish = (p: Plan) => {
     save(p);
     setMessage('Trilha pronta. As tarefas existentes não mudaram.');
@@ -265,7 +268,7 @@ export default function Planner({
   };
   async function generate() {
     if (request.current || !confirm || waiting) return;
-    setConfirm(false);
+    setConfirm(null);
     setMessage('');
     setBusy('Conferindo as fontes…');
     const ac = new AbortController();
@@ -299,11 +302,15 @@ export default function Planner({
       const r = await generateBlocks(
         payload,
         ac.signal,
-        (id) => setBusy(`Gerando com ${id}. Você pode cancelar a espera.`),
+        confirm,
+        () =>
+          setBusy(
+            `Preparando a trilha no modo ${aiModes[confirm].label}. Você pode cancelar a espera.`,
+          ),
         verify,
       );
       if (request.current === ac && !ac.signal.aborted)
-        finish(makePlan(settings, e, r.blocks, atlas.today, r.model));
+        finish(makePlan(settings, e, r.blocks, atlas.today, r.aiMode));
     } catch (err) {
       if (request.current === ac)
         setMessage(
@@ -408,6 +415,7 @@ export default function Planner({
             )}
           </p>
         )}
+        <AIChooser disabled={!!busy || !!confirm} />
         <p className="trail-aside">
           <Icon name="shield" size={18} />
           <span>
@@ -416,7 +424,7 @@ export default function Planner({
           </span>
         </p>
         <div className="trail-actions">
-          <button className="trail-primary" disabled={waiting} onClick={() => setConfirm(true)}>
+          <button className="trail-primary" disabled={waiting} onClick={() => setConfirm(aiMode)}>
             {plan ? 'Preparar nova trilha com IA' : 'Preparar trilha com IA'}{' '}
             <Icon name="arrow" size={15} />
           </button>
@@ -456,9 +464,12 @@ export default function Planner({
         <Dialog
           title="Conferir envio à IA"
           className="trail-dialog"
-          onDismiss={() => setConfirm(false)}
+          onDismiss={() => setConfirm(null)}
         >
           <h2>Enviar este resumo à AI Horde?</h2>
+          <p>
+            Modo de IA: <b>{aiModes[confirm].label}</b>.
+          </p>
           <p>
             Um computador voluntário receberá a etapa, o objetivo, o tempo e os indícios abaixo. O
             provedor também recebe seu endereço de internet. Não inclua a escola se preferir manter
@@ -484,7 +495,7 @@ export default function Planner({
             <button className="trail-primary" onClick={() => void generate()}>
               Autorizar e gerar
             </button>
-            <button className="trail-secondary" onClick={() => setConfirm(false)}>
+            <button className="trail-secondary" onClick={() => setConfirm(null)}>
               Voltar sem enviar
             </button>
           </div>

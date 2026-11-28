@@ -1,3 +1,4 @@
+import type { AIMode } from '../assistant/aiMode';
 import { stageSkills } from '../learning/curriculum';
 import type { Evidence } from './evidence';
 import { entriesFor, goals, validateBlocks, type Settings } from './plan';
@@ -24,17 +25,18 @@ export type Payload = ReturnType<typeof studyPayload>;
 export async function generateBlocks(
   payload: Payload,
   signal: AbortSignal,
-  onModel: (id: string) => void,
+  aiMode: AIMode,
+  onDispatch: () => void,
   verify?: () => Promise<void>,
 ) {
-  const { model, content } = await complete(
+  const { content } = await complete(
     [
       { role: 'system', content: system },
       { role: 'user', content: JSON.stringify(payload) },
     ],
     signal,
-    { json: true, onModel, verify },
+    { json: true, aiMode, onDispatch, verify },
   );
   const value = parseModelJson(content) as { blocos?: unknown } | null;
-  return { model, blocks: validateBlocks(value?.blocos, payload.etapa) };
+  return { aiMode, blocks: validateBlocks(value?.blocos, payload.etapa) };
 }

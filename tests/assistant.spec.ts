@@ -71,7 +71,7 @@ test('histórico local e respostas estruturadas têm limites, consentimento retr
     turn: Turn = {
       ask: 'Dúvida',
       reply: 'Resposta particular',
-      model: 'ensaio',
+      aiMode: 'auto',
       topic: topic.id,
       level: 'base',
       schoolStamp: key,
@@ -110,14 +110,14 @@ test('histórico local e respostas estruturadas têm limites, consentimento retr
     alternativas: [],
     correta: null,
   };
-  expect(reviewVariant(JSON.stringify(d), q, 'base', 'teste').explanation).toBe(d.explicacao);
+  expect(reviewVariant(JSON.stringify(d), q, 'base', 'auto').explanation).toBe(d.explicacao);
   for (const bad of [
     { enunciado: q.prompt },
     { explicacao: '' },
     { correta: 0 },
     { alternativas: ['A', 'B'] },
   ])
-    expect(() => reviewVariant(JSON.stringify({ ...d, ...bad }), q, 'desafio', 'teste')).toThrow();
+    expect(() => reviewVariant(JSON.stringify({ ...d, ...bad }), q, 'desafio', 'pro')).toThrow();
   for (const bad of [
     { correta: -1 },
     { alternativas: ['A', ' A'] },
@@ -129,7 +129,7 @@ test('histórico local e respostas estruturadas têm limites, consentimento retr
         JSON.stringify({ ...d, alternativas: ['A', 'B'], correta: 0, ...bad }),
         { ...q, kind: 'objetiva' },
         'base',
-        'teste',
+        'rapido',
       ),
     ).toThrow();
 });
@@ -447,6 +447,7 @@ test('docente seleciona material e aluno, IA recebe só a ficha; rascunho valida
   await page.getByLabel('Considerar devolutivas de').selectOption({ label: 'Caio' });
   await expect(page.getByLabel('Nível da adaptação')).toHaveValue('base');
   await page.getByLabel('Explicação de partida (opcional)').fill('Contorne a figura com o dedo.');
+  await page.getByLabel('Modo de IA').selectOption('rapido');
   await page.getByRole('button', { name: 'Preparar sugestão com IA' }).click();
   await page.getByText('Ver as mensagens exatas do envio').click();
   await expect(page.locator('dialog pre')).toContainText('Contorne a figura');
@@ -456,6 +457,8 @@ test('docente seleciona material e aluno, IA recebe só a ficha; rascunho valida
     suggestion.explicacao,
   );
   await expect(page.getByLabel('Enunciado adaptado')).toHaveValue(suggestion.enunciado);
+  await expect(page.getByText('Rascunho com IA · Rápido')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(card.id);
   expect(m.requests[0].response_format).toEqual({ type: 'json_object' });
   const payload = JSON.parse(m.requests[0].messages[1].content);
   expect(payload.material.enunciado).toBe(q.prompt);

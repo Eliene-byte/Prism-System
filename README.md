@@ -2,6 +2,8 @@
 
 Ambiente didático escolar em português, da Educação Infantil ao Ensino Médio. A **mesa de estudos** reúne cadernos, atividades, Atlas e laboratórios. A **Escola conectada** acrescenta contas, turmas, planos pessoais, conversas, planejamento docente, avaliação e acompanhamento com dados persistidos no servidor. Os dois ambientes usam o mesmo material, mas não confundem leitura livre com nota da turma.
 
+**Sem turma?** Na mesa, toque em **Começar estudo livre** (`#/estudo-livre`). Escolha um ano para ler ou retomar o livro, brincar, abrir uma bancada ou praticar no Atlas. Não exige conta ou código; o progresso fica neste navegador. Quem já tem conta de estudante, mas não tem turma, também pode usar esse caminho sem criar matrícula.
+
 ## Livros por ano · Coleção Expedições
 
 **[17 livros completos para consultar ou baixar](docs/expedicoes.md#índice-da-edição):** Níveis 1–5 da Educação Infantil, 1º–9º anos do Fundamental e 1ª–3ª séries do Médio. Na mesa, abra **Escolha o livro do seu ano** (`#/livros`). A edição tem **4.932 páginas**: 16–40 por nível no Infantil, 100–300 por ano no Fundamental I, **500 por ano do 6º ao 9º** e 600 por série no Médio. Cada livro do Fundamental II divide-se em Português, Matemática, Ciências, História e Geografia: 100 páginas e cinco capítulos por matéria. A mesma numeração funciona no leitor, nos PDFs e no ZIP. Jogos com voz, bancadas e oficinas da primeira edição continuam disponíveis.
@@ -29,6 +31,8 @@ Abra **Prisma Online** no menu ou `#/prisma-online`. O primeiro material aberto 
 ## Estúdio do Assistente Prisma
 
 Em **Conversar → Ver exemplo de resposta**, experimente a leitura em blocos de palavras, sem envio à IA. Para conversar, clique na seta circular ou pressione **Enter**: a mensagem vai direto à IA, sem confirmação. **Shift+Enter** quebra a linha. Durante a espera, a seta vira um botão de parada. Respostas concluídas ficam inteiras no histórico; **Mostrar tudo** e a preferência de movimento reduzido dispensam o efeito. Para apagar uma conversa só desta aba, use a lixeira ao lado dela no histórico e confirme **Excluir conversa**.
+
+Em **Modo de IA**, escolha **Auto** para equilibrar capacidade e espera, **Rápido** para priorizar menor fila e respostas breves ou **Pro** para explicações mais desenvolvidas. Essa preferência vale também para as outras ferramentas de IA do seu perfil neste navegador. Pro não é uma assinatura e o nome técnico do modelo não aparece na interface.
 
 Com **Pesquisa na web · Auto**, o chat pode consultar a Wikipédia em português e, para temas como Censo, IPCA ou PIB, também a Agência IBGE Notícias. Ele pesquisa quando o modelo indica que não sabe, quando você pede fontes ou quando a pergunta parece depender de dados recentes. Os números na resposta abrem as páginas consultadas. Experimente **Pesquisar com fontes** e, depois, **“Não entendi; dê um exemplo”** para mudar a explicação. O controle abaixo da mensagem desliga a pesquisa sem desligar a conversa.
 

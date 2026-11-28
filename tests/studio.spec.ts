@@ -93,7 +93,7 @@ test('contratos de artefato, armazenamento e proposta rejeitam saídas incomplet
   const turn = {
       kind: 'artefato' as const,
       artifact: slides,
-      model,
+      aiMode: 'pro' as const,
       device: false,
       schoolStamp: '',
       ask: 'Crie algo.',
@@ -101,6 +101,9 @@ test('contratos de artefato, armazenamento e proposta rejeitam saídas incomplet
     },
     t = { id: '01234567-1234-1234-1234-123456789abc', turns: [turn] };
   expect(restoreThreads([t])[0].turns[0]).toEqual(turn);
+  expect(
+    restoreThreads([{ ...t, turns: [{ ...turn, aiMode: undefined, model }] }])[0].turns[0],
+  ).toEqual({ ...turn, aiMode: 'auto' });
   expect(restoreThreads([{ ...t, turns: [{ ...turn, artifact: {} }] }])).toEqual([]);
   const free = chatMessages(
     'Outra ideia',
@@ -165,12 +168,16 @@ test('tema livre e criação automática: apresentação pronta, navegação, ex
   await expect(page.getByRole('link', { name: 'Ler o capítulo' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Criar por mim', exact: true }).click();
   await expect(page.getByLabel('Formato da criação')).toHaveValue('auto');
+  await page.getByLabel('Modo de IA').selectOption('rapido');
   await prepare(page, 'Transforme a relação entre triângulo e zabumba em uma peça pronta.');
+  await expect(page.getByRole('dialog')).toContainText('Modo de IA: Rápido');
   await page.getByText('Ver as mensagens exatas do envio').click();
   await expect(page.locator('dialog details[open] pre')).toContainText('Escolha o melhor formato');
   expect(m.calls()).toBe(1);
   await send(page);
   const viewer = page.getByRole('dialog', { name: 'Ateliê de criações' });
+  await expect(viewer).toContainText('Criado com IA · Rápido');
+  await expect(viewer).not.toContainText(model);
   await expect(viewer.getByRole('heading', { name: slides.titulo })).toBeVisible();
   await expect(viewer.getByText('Slide 1 de 2')).toBeVisible();
   await viewer.getByRole('button', { name: 'Próximo slide' }).click();
@@ -288,7 +295,9 @@ test('plano de verdade: compara, descarta, aplica explicitamente, persiste e mos
     'aria-pressed',
     'true',
   );
+  await page.getByLabel('Modo de IA').selectOption('pro');
   await prepare(page, 'Quero estudar baião hoje e ter 45 minutos por dia.', true);
+  await expect(page.getByRole('dialog')).toContainText('Modo de IA: Pro');
   await page.getByText('Ver as mensagens exatas do envio').click();
   await expect(page.locator('dialog pre')).toContainText('locked');
   expect(m.calls()).toBe(0);
@@ -296,6 +305,8 @@ test('plano de verdade: compara, descarta, aplica explicitamente, persiste e mos
   const review = page.getByRole('region', { name: 'Comparação do plano' });
   await expect(review.getByRole('heading', { name: 'Confira sua nova semana' })).toBeVisible();
   await expect(review).toContainText(b.instruction);
+  await expect(review).toContainText('IA · Pro');
+  await expect(review).not.toContainText(model);
   expect(writes).toBe(0);
   expect((await api(page)).rhythm).toEqual(before.rhythm);
   const payload = JSON.parse(m.requests[0].messages[1].content);

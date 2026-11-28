@@ -174,19 +174,24 @@ export class Store {
     else this.run('DELETE FROM class_years WHERE cid=?', cid);
   }
   safeUser(u) {
-    const years =
+    // A class without a configured year is still a class. Expose neither its
+    // ID nor its roster just to choose the student's landing page.
+    const study =
       u.role === 'estudante'
-        ? this.all(
-            'SELECT DISTINCT y.year FROM members m JOIN class_years y ON y.cid=m.cid JOIN classes c ON c.id=m.cid WHERE m.uid=? AND c.sid=?',
+        ? this.get(
+            `SELECT count(*) AS classes, count(DISTINCT y.year) AS years, min(y.year) AS year
+          FROM members m JOIN classes c ON c.id=m.cid LEFT JOIN class_years y ON y.cid=c.id
+          WHERE m.uid=? AND c.sid=?`,
             u.id,
             u.sid,
           )
-        : [];
+        : null;
     return {
       id: u.id,
       name: u.name,
       role: u.role,
-      ...(years.length === 1 ? { year: years[0].year } : {}),
+      ...(study?.years === 1 ? { year: study.year } : {}),
+      ...(study?.classes === 0 ? { noClass: true } : {}),
     };
   }
   classList(u) {

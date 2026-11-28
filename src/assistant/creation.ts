@@ -1,9 +1,11 @@
+import type { AIMode } from './aiMode';
 import { api } from '../school/model';
 import { readArtifact, type Artifact, type FormatChoice } from './artifacts';
 import { complete, parseModelJson, OutputBudgetError, type AIMessage } from './provider';
 export const creationPath = '/assistente/criacao';
 export type Recipe = { standard: string; compact: string };
 export type Creation = {
+  aiMode: AIMode;
   ask: string;
   id: string;
   format: FormatChoice;
@@ -16,9 +18,11 @@ export function creationSheet(
   id: string,
   format: FormatChoice,
   recipe: Recipe,
+  aiMode: AIMode,
   base?: Artifact,
 ): Creation {
   return {
+    aiMode,
     ask,
     id,
     format,
@@ -52,6 +56,7 @@ export async function generatePiece(
   const decode = (text: string) => readArtifact(parseModelJson(text), s.format);
   async function attempt(kind: keyof Recipe) {
     const answer = await complete(creationMessages(s, kind), signal, {
+      aiMode: s.aiMode,
       budget: kind,
       json: true,
       verify,
@@ -63,7 +68,7 @@ export async function generatePiece(
           return false;
         }
       },
-      onModel: () =>
+      onDispatch: () =>
         progress(
           kind === 'compact'
             ? 'Preparando a versão compacta…'
@@ -71,7 +76,7 @@ export async function generatePiece(
         ),
     });
     await verify();
-    return { model: answer.model, art: decode(answer.content) };
+    return { aiMode: answer.aiMode, art: decode(answer.content) };
   }
   try {
     return await attempt(strategy === 'compact' ? 'compact' : 'standard');

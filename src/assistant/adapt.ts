@@ -1,3 +1,4 @@
+import type { AIMode } from './aiMode';
 import { getStage, type StageId } from '../content';
 import type { BankItem } from '../school/model';
 import type { AIMessage } from './provider';
@@ -23,7 +24,7 @@ export type Variant = {
   correct: number | null;
   guide: string;
   level: Level;
-  model: string;
+  aiMode: AIMode | null;
 };
 export function adaptationMessages(
   material: AdaptContext['material'],
@@ -50,7 +51,7 @@ export function reviewVariant(
   content: string,
   q: BankItem,
   level: Level,
-  model: string,
+  aiMode: AIMode,
   sourceExplanation = '',
 ): Variant {
   const v = parseModelJson(content) as {
@@ -95,6 +96,6 @@ export function reviewVariant(
     correct: v.correta as number | null,
     guide: q.guide || '',
     level,
-    model,
+    aiMode,
   };
 }

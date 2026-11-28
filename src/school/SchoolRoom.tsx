@@ -57,12 +57,17 @@ export default function SchoolRoom({
     const epoch = ++version.current;
     const fresh = await api<Snapshot>('');
     if (active.current && epoch === version.current) {
-      if (fresh.me?.id !== identity?.id || fresh.me?.year !== identity?.year) onIdentity(fresh.me);
+      if (
+        fresh.me?.id !== identity?.id ||
+        fresh.me?.year !== identity?.year ||
+        fresh.me?.noClass !== identity?.noClass
+      )
+        onIdentity(fresh.me);
       setData(fresh);
       setError('');
     }
     return fresh;
-  }, [identity?.id, identity?.year, onIdentity]);
+  }, [identity?.id, identity?.year, identity?.noClass, onIdentity]);
   useEffect(() => {
     active.current = true;
     const read = () => {
@@ -259,6 +264,17 @@ export default function SchoolRoom({
           <Icon name="check" size={14} />
           {notice}
         </p>
+      )}
+      {(!identity || identity.noClass) && (
+        <aside className="free-access-note">
+          <Icon name="book" size={19} />
+          <span>
+            <b>Quer usar só o material?</b> Livros e práticas não exigem turma nem convite.
+          </span>
+          <a className="btn btn-outline" href="#/estudo-livre">
+            Estudar sem turma <Icon name="arrow" size={15} />
+          </a>
+        </aside>
       )}
       {!data ? (
         !error && (

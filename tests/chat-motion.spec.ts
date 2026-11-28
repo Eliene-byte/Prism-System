@@ -228,6 +228,8 @@ test('com movimento reduzido, voltar para ler o início durante a espera preserv
   );
   const m = await provider(page);
   await page.goto('/#/assistente');
+  await expect(page.locator('.reply-source').first()).toContainText('IA · Auto');
+  await expect(page.locator('body')).not.toContainText('modelo do histórico');
   await submitChat(page, 'Uma última dúvida.');
   await expect.poll(m.counts).toEqual([1, 1]);
   expect(

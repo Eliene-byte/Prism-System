@@ -1,3 +1,4 @@
+import { AISettings } from './assistant/AIChooser';
 import { plan as annualPlan } from '../shared/colecao/anuais/plano.mjs';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { getLesson, lessons, stages } from './content';
@@ -17,6 +18,7 @@ import { NoteEditor, Notes, Profile, SearchPanel } from './components/StudyTools
 
 import { api, materials, schoolHref, type User } from './school/model';
 const Books = lazy(() => import('./collection/Books'));
+const IndependentStudy = lazy(() => import('./portal/IndependentStudy'));
 const ResourceLibrary = lazy(() =>
   import('./portal/ResourceLibrary').then((m) => ({ default: m.ResourceLibrary })),
 );
@@ -32,6 +34,7 @@ const destinations: {
   icon: IconName;
 }[] = [
   { view: 'inicio', label: 'Mesa de estudos', icon: 'desk' },
+  { view: 'estudo-livre', label: 'Estudo livre', icon: 'sprout' },
   { view: 'escola', label: 'Escola conectada', icon: 'school' },
   { view: 'livros', label: 'Livros por ano', icon: 'book' },
   { view: 'acervo', label: 'Acervo multimídia', icon: 'layers' },
@@ -88,7 +91,9 @@ function Navigation({
           aria-label={user && user.role !== 'estudante' ? 'Menu do portal' : 'Menu do estudante'}
         >
           {destinations
-            .filter((d) => !simple || ['inicio', 'escola', 'livros'].includes(d.view))
+            .filter(
+              (d) => !simple || ['inicio', 'estudo-livre', 'escola', 'livros'].includes(d.view),
+            )
             .map((d) => {
               const current =
                 (route.view === d.view && (d.view !== 'cadernos' || route.stage === 'all')) ||
@@ -211,6 +216,7 @@ export default function App() {
       prev?.role === next?.role &&
       prev?.name === next?.name &&
       prev?.year === next?.year &&
+      prev?.noClass === next?.noClass &&
       prev !== undefined
         ? prev
         : next,
@@ -227,7 +233,8 @@ export default function App() {
       )
         .then((v) => {
           if (live && n === epoch.current) {
-            if (v.me && !location.hash) location.replace('#/escola');
+            if (v.me && !location.hash)
+              location.replace(v.me.noClass ? '#/estudo-livre' : '#/escola');
             change(v.me || null);
           }
         })
@@ -261,11 +268,12 @@ export default function App() {
       </main>
     );
   return (
-    <Workspace
+    <AISettings
       key={user ? user.id + ':' + user.role : 'estudo-livre'}
-      user={user}
-      onIdentity={change}
-    />
+      scope={user?.id || 'estudo-livre'}
+    >
+      <Workspace user={user} onIdentity={change} />
+    </AISettings>
   );
 }
 function Workspace({
@@ -308,6 +316,7 @@ function Workspace({
     const filtering =
       route.view === priorView.current &&
       (route.view === 'acervo' ||
+        route.view === 'estudo-livre' ||
         (route.view === 'livros' && !route.detail && !priorDetail.current));
     if (!filtering || initial.current) {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -368,7 +377,7 @@ function Workspace({
     );
   return (
     <div
-      className={`app-shell ensino-shell${['inicio', 'filme', 'acervo', 'livros'].includes(route.view) || route.view === 'prisma-online' || route.view === 'trilha' || (route.view === 'escola' && /^(estudo|edicao|treino|praticar|arquivo)(\/|$)/.test(route.detail)) ? ' worktable' : ''}`}
+      className={`app-shell ensino-shell${['inicio', 'estudo-livre', 'filme', 'acervo', 'livros'].includes(route.view) || route.view === 'prisma-online' || route.view === 'trilha' || (route.view === 'escola' && /^(estudo|edicao|treino|praticar|arquivo)(\/|$)/.test(route.detail)) ? ' worktable' : ''}`}
     >
       <a
         className="skip-link"
@@ -465,6 +474,7 @@ function Workspace({
             />
           )}
           {user &&
+            !user.noClass &&
             ['atividades', 'percurso', 'aula', 'educador', 'laboratorios'].includes(route.view) && (
               <div className="school-context-note">
                 <Icon name="school" size={16} />
@@ -501,6 +511,11 @@ function Workspace({
               stage={route.stage}
               savedOnly={route.view === 'salvos'}
             />
+          )}
+          {route.view === 'estudo-livre' && (
+            <Suspense fallback={<p role="status">Abrindo o estudo livre…</p>}>
+              <IndependentStudy detail={route.detail} study={study} />
+            </Suspense>
           )}
           {route.view === 'acervo' && (
             <Suspense fallback={<p role="status">Abrindo o acervo…</p>}>

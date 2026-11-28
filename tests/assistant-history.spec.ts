@@ -14,7 +14,7 @@ function thread(...questions: string[]): Thread {
       kind: 'livre',
       ask,
       reply: 'Resposta sobre ' + ask,
-      model: 'ensaio',
+      aiMode: 'auto',
       device: false,
       schoolStamp: '',
     })),

@@ -1,3 +1,5 @@
+import { AIChooser, useAIChoice } from '../assistant/AIChooser';
+import { aiModes, type AIMode } from '../assistant/aiMode';
 import { useRef, useState } from 'react';
 import { Back, Box, Heading, Field } from './Shared';
 import { getStage } from '../content';
@@ -25,7 +27,13 @@ import {
 import { SendReview } from '../assistant/SendReview';
 import './adaptation.css';
 
-type Approval = { context: AdaptContext; path: string; level: Level; messages: AIMessage[] };
+type Approval = {
+  aiMode: AIMode;
+  context: AdaptContext;
+  path: string;
+  level: Level;
+  messages: AIMessage[];
+};
 export function AdaptQuestion({
   s,
   q,
@@ -37,6 +45,7 @@ export function AdaptQuestion({
   act: Act;
   busy: boolean;
 }) {
+  const { mode: aiMode } = useAIChoice();
   const [cid, setCid] = useState(''),
     [uid, setUid] = useState(''),
     [choice, setChoice] = useState<Level | null>(null),
@@ -76,13 +85,14 @@ export function AdaptQuestion({
           throw new Error('Os indícios ou o material mudaram. Confira novamente antes de enviar.');
       };
       try {
-        const { model, content } = await complete(a.messages, signal, {
+        const { content } = await complete(a.messages, signal, {
+          aiMode: a.aiMode,
           json: true,
           verify,
-          onModel: () => progress('Aguardando a sugestão da AI Horde…'),
+          onDispatch: () => progress('Aguardando a sugestão da AI Horde…'),
         });
         await verify();
-        return reviewVariant(content, q, a.level, model, seed);
+        return reviewVariant(content, q, a.level, a.aiMode, seed);
       } catch (e) {
         if (!signal.aborted) void feed.refresh();
         throw e;
@@ -237,6 +247,7 @@ export function AdaptQuestion({
               A IA recebe o nível escolhido, não quem o motivou. Nomes, notas, gabarito e critério
               docente não são anexados.
             </p>
+            <AIChooser disabled={lock || !!sheet} />
             <div className="adapt-actions">
               <button
                 className="ai-primary"
@@ -244,6 +255,7 @@ export function AdaptQuestion({
                 onClick={() =>
                   context &&
                   setSheet({
+                    aiMode,
                     context,
                     path,
                     level,
@@ -265,7 +277,7 @@ export function AdaptQuestion({
                       correct: q.correct ?? null,
                       guide: q.guide || '',
                       level,
-                      model: '',
+                      aiMode: null,
                     })
                   }
                 >
@@ -294,8 +306,10 @@ export function AdaptQuestion({
               Revisar a nova versão
             </h2>
             <p>
-              {draft.model ? `Rascunho da AI Horde · ${draft.model}` : 'Rascunho manual · sem IA'} ·{' '}
-              {levels[draft.level].label}. Confira o raciocínio, a linguagem e a resposta antes de
+              {draft.aiMode
+                ? `Rascunho com IA · ${aiModes[draft.aiMode].label}`
+                : 'Rascunho manual · sem IA'}{' '}
+              · {levels[draft.level].label}. Confira o raciocínio, a linguagem e a resposta antes de
               guardar.
             </p>
           </div>
@@ -409,6 +423,7 @@ export function AdaptQuestion({
       )}
       {sheet && (
         <SendReview
+          aiMode={sheet.aiMode}
           title="Enviar este material para adaptação?"
           messages={sheet.messages}
           onDismiss={() => setSheet(null)}

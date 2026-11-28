@@ -1530,3 +1530,45 @@
   color: #315f53;
   font-weight: 700;
 }
+.portal-access .free-entry {
+  padding: 7px 11px;
+  margin-top: 9px;
+  background: #edecfa;
+  border: 1px solid #dcd9ef;
+  border-radius: 7px;
+  min-height: 38px;
+}
+.portal-access nav > small {
+  margin-bottom: 5px;
+}
+.free-access-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  margin: 0 0 18px;
+  border: 1px solid #d7ddd9;
+  border-radius: 9px;
+  background: #f1f6f2;
+  color: #35483c;
+  font-size: 0.88rem;
+}
+.free-access-note > span {
+  flex: 1 1 190px;
+}
+.free-access-note > svg {
+  flex: none;
+}
+.free-access-note a {
+  white-space: normal;
+}
+@media (max-width: 400px) {
+  .portal-access:has(.free-entry) {
+    display: flex;
+    align-items: stretch;
+  }
+  .portal-access:has(.free-entry) nav {
+    margin-top: 14px;
+  }
+}

@@ -87,6 +87,7 @@ test('coordenação associa o ano à etapa; estudante recebe só um ano inequív
     { c: teacher } = await enter('docente', cid, 'Vera'),
     { c: family } = await enter('familia', u.id, 'Luna');
   const year = async (c) => (await c.ok('/sessao')).me.year;
+  assert.equal((await p.ok('/sessao')).me.noClass, undefined);
   assert.equal(await year(p), undefined);
   for (const c of [family, p, teacher])
     assert.equal((await c.call('/turma-ano', { classId: cid, year: 'ano-2' })).status, 403);
@@ -115,6 +116,10 @@ test('coordenação associa o ano à etapa; estudante recebe só um ano inequív
   assert.equal(await year(p), 'ano-3');
   await admin.ok('/turma-ano', { classId: id, year: '' });
   assert.equal(await year(p), undefined);
+  assert.equal((await p.ok('/sessao')).me.noClass, undefined);
+  await admin.ok('/desvincular-turma', { person: u.id, target: id });
+  assert.equal((await p.ok('/sessao')).me.noClass, true);
+  assert.equal((await family.ok('/sessao')).me.noClass, undefined);
 });
 
 test('um volume pode integrar um roteiro publicado sem abrir permissões nem registrar nota', async (t) => {

@@ -1,3 +1,4 @@
+import { aiModes } from './aiMode';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, PrismMark } from '../components/Marks';
 import type { Thread } from './chat';
@@ -146,7 +147,7 @@ export function Transcript({
                         : t.kind !== 'artefato' && t.approach
                           ? `${approaches[t.approach][0]} · `
                           : ''}
-                      AI Horde · {t.model}
+                      IA · {aiModes[t.aiMode].label}
                     </small>
                     {t.kind !== 'artefato' && t.readings && <SourceNotes pack={t.readings} />}
                     {i === count - 1 &&

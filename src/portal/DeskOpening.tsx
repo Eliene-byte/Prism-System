@@ -44,6 +44,7 @@ export function AreaShelf() {
   );
 }
 export function DeskOpening({ reading, user }: { reading: ReadingState; user: User | null }) {
+  const independent = !user || user.noClass;
   const { profile, progress, lastLesson } = reading.shelf;
   const pool = orderedLessons.filter((l) => profile.stage === 'all' || profile.stage === l.stage);
   const open = pool.filter((l) => progress[l.id] && !progress[l.id].done);
@@ -113,17 +114,23 @@ export function DeskOpening({ reading, user }: { reading: ReadingState; user: Us
       <section className="portal-access">
         <header>
           <span className="portal-symbol">
-            <Icon name="school" size={21} />
+            <Icon name={independent ? 'sprout' : 'school'} size={21} />
           </span>
-          <span className="portal-kicker">COM A TURMA</span>
+          <span className="portal-kicker">{independent ? 'POR CONTA PRÓPRIA' : 'COM A TURMA'}</span>
         </header>
-        <h2>Minha sala digital</h2>
+        <h2>{independent ? 'Estudar sem turma' : 'Minha sala digital'}</h2>
         <p>
-          {user
-            ? `${roles[user.role]} · ${user.name}`
-            : 'Planos, atividades e conversas da sua escola.'}
+          {independent
+            ? 'Leia, pratique e converse com a IA sem código de escola nem matrícula.'
+            : `${roles[user.role]} · ${user.name}`}
         </p>
+        {independent && (
+          <a className="access-enter free-entry" href="#/estudo-livre">
+            Começar estudo livre <Icon name="arrow" size={15} />
+          </a>
+        )}
         <nav aria-label="Atalhos da minha sala">
+          {independent && <small className="portal-kicker">COM A TURMA</small>}
           {links.map(([icon, name, to]) => (
             <a href={schoolHref(to)} key={to}>
               <Icon name={icon} size={16} />

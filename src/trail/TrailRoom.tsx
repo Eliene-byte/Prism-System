@@ -97,6 +97,7 @@ export default function TrailRoom({
         <TaskList scope={scope} local={tasks.value} updateLocal={tasks.update} />
       ) : (
         <Planner
+          key={user?.noClass ? 'individual' : 'portal'}
           reading={reading}
           atlas={atlas}
           user={user}

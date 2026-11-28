@@ -109,7 +109,6 @@
 }
 .studio-badge,
 .studio-access,
-.studio-room-index,
 .studio-overline {
   font:
     620 0.66rem/1.45 'DM Sans',
@@ -131,15 +130,22 @@
   color: var(--field-muted);
   font-size: 0.82rem;
 }
-.studio-room-index {
-  color: #746c81;
-  font-size: 0.61rem;
-  letter-spacing: 0.13em;
+/* Keep both the workspace tabs and the inference preference available at touch widths. */
+.studio-modebar .ai-choice {
+  flex-direction: column;
+  gap: 1px;
+  align-items: flex-end;
+  max-width: 100%;
 }
-.studio-room-index i {
-  font-style: normal;
-  padding: 0 6px;
-  color: #93849c;
+@media (max-width: 760px) {
+  .studio-modebar .ai-choice {
+    flex-direction: row;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .studio-modebar .ai-choice small {
+    flex: 1 1 100px;
+  }
 }
 .chat-measure {
   width: min(calc(100% - clamp(40px, 7.5vw, 115px)), 900px);
@@ -152,6 +158,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   padding: 17px 0 10px;
   gap: 8px;
 }
@@ -698,7 +705,10 @@
   line-height: 1.55;
   color: var(--field-muted);
 }
-.week-gate .ai-primary {
+.week-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
 }
 .week-composer label {
@@ -861,9 +871,6 @@
   }
   .studio-modebar > .chat-measure {
     padding: 9px 0 5px;
-  }
-  .studio-room-index {
-    display: none;
   }
   .studio-hero {
     border-radius: 14px;

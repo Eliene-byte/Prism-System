@@ -1,3 +1,4 @@
+import { modeOfRecord, type AIMode } from '../assistant/aiMode';
 import { getLesson, stages, type StageId } from '../content';
 import { findSkill, stageSkills, type Skill } from '../learning/curriculum';
 import { dayKey, plusDays } from '../learning/engine';
@@ -24,7 +25,7 @@ export type Plan = {
   id: string;
   start: string;
   origin: 'local' | 'horde';
-  model: string;
+  aiMode: AIMode | null;
   settings: Settings;
   blocks: (Block & { reason: Reason })[];
 };
@@ -88,15 +89,15 @@ export function makePlan(
   evidence: Evidence,
   blocks: Block[],
   start: string,
-  model?: string,
+  aiMode?: AIMode,
 ): Plan {
   return {
     version: 1,
     id: crypto.randomUUID(),
     start,
     settings: { ...settings },
-    origin: model ? 'horde' : 'local',
-    model: model || '',
+    origin: aiMode ? 'horde' : 'local',
+    aiMode: aiMode || null,
     blocks: validateBlocks(blocks, settings.stage).map((b) => ({
       ...b,
       reason: reasonFor(findSkill(b.habilidade)!, evidence),
@@ -105,15 +106,15 @@ export function makePlan(
 }
 export function restorePlan(raw: unknown): Plan | null {
   if (!raw || typeof raw !== 'object') return null;
-  const p = raw as Plan,
-    s = p.settings;
+  const p = raw as Plan & { model?: unknown },
+    s = p.settings,
+    aiMode = modeOfRecord(p.aiMode, p.model);
   if (
     p.version !== 1 ||
     !isUUID(p.id) ||
     !isDay(p.start) ||
     !['local', 'horde'].includes(p.origin) ||
-    typeof p.model !== 'string' ||
-    p.model.length > 180 ||
+    (p.origin === 'horde' && !aiMode) ||
     !s ||
     !stages.some((x) => x.id === s.stage) ||
     !Object.hasOwn(goals, s.goal) ||
@@ -132,7 +133,7 @@ export function restorePlan(raw: unknown): Plan | null {
           id: p.id,
           start: p.start,
           origin: p.origin,
-          model: p.model,
+          aiMode: p.origin === 'local' ? null : aiMode,
           settings: { stage: s.stage, goal: s.goal, minutes: s.minutes, interval: s.interval },
           blocks,
         }

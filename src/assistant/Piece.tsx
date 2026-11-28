@@ -1,3 +1,4 @@
+import { aiModes, type AIMode } from './aiMode';
 import { useRef, useState } from 'react';
 import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
@@ -72,12 +73,12 @@ function downloadPaper(paper: HTMLElement, art: Artifact) {
 }
 export function Piece({
   art,
-  by,
+  aiMode,
   revise,
   close,
 }: {
   art: Artifact;
-  by?: string;
+  aiMode?: AIMode;
   revise?: () => void;
   close: () => void;
 }) {
@@ -93,7 +94,9 @@ export function Piece({
           <Icon name={info.icon} size={14} />
           {info.label}
         </span>
-        <span>{by ? 'Criado com IA · ' + by : 'Exemplo do estúdio · sem IA'}</span>
+        <span>
+          {aiMode ? 'Criado com IA · ' + aiModes[aiMode].label : 'Exemplo do estúdio · sem IA'}
+        </span>
       </div>
       <article ref={paper} className={`piece-paper paper-${art.tipo} ink-${art.cor}`}>
         <header>

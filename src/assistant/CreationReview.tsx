@@ -14,6 +14,7 @@ export default function CreationReview({
   const [strategy, set] = useState<Strategy>('adaptive');
   return (
     <SendReview
+      aiMode={sheet.aiMode}
       title="Criar este artefato por você?"
       messages={creationMessages(sheet, strategy === 'compact' ? 'compact' : 'standard')}
       onDismiss={close}

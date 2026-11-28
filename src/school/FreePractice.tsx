@@ -31,7 +31,7 @@ export function FreePractice({
   chapter: string;
   hint?: Route['practice'];
 }) {
-  const feed = useSchoolFeed<Shelf>('/estudo/acervo', s.me.id, 60000),
+  const feed = useSchoolFeed<Shelf>('/estudo/acervo', s.classes.length ? s.me.id : null, 60000),
     m = useStudyAction<{ id: string }>(s.me.id, feed.refresh);
   const [cid, setCid] = useState(s.classes[0]?.id || ''),
     [ref, setRef] = useState(chapter || firstChapter[s.classes[0]?.stage || 'iniciais']),

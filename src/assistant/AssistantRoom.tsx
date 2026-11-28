@@ -1,3 +1,5 @@
+import { AIChooser, useAIChoice } from './AIChooser';
+import type { AIMode } from './aiMode';
 import { useEffect, useRef, useState } from 'react';
 import Dialog from '../components/Dialog';
 import { Brand, Icon, PrismMark } from '../components/Marks';
@@ -57,7 +59,7 @@ const evidencePath = '/trilha/indicios';
 const removedNotice = 'Conversa excluída desta aba.';
 const last = (t?: Thread) => t?.turns.at(-1);
 const modeOf = (t?: Thread) => (last(t)?.kind === 'artefato' ? 'criar' : 'conversa');
-type PieceRef = { art: Artifact; id: string | null; by?: string };
+type PieceRef = { art: Artifact; id: string | null; aiMode?: AIMode };
 type Props = {
   entry: string;
   drafts: Map<string, unknown>;
@@ -94,6 +96,7 @@ export default function AssistantRoom(props: Props) {
   return <Room {...props} />;
 }
 function Room({ entry, drafts, user, reading, atlas }: Props) {
+  const { mode: aiMode } = useAIChoice();
   const teacher = user?.role === 'docente';
   const scope = `sistema-prisma:assistente:v1:${user?.id || 'estudo-livre'}`;
   const book = useScopedRecord(drafts, scope + ':conversas', 'sessionStorage', restoreThreads),
@@ -150,15 +153,17 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const pieces = book.value.flatMap((t) =>
     [...t.turns]
       .reverse()
-      .flatMap((v) => (v.kind === 'artefato' ? [{ id: t.id, art: v.artifact, by: v.model }] : [])),
+      .flatMap((v) =>
+        v.kind === 'artefato' ? [{ id: t.id, art: v.artifact, aiMode: v.aiMode }] : [],
+      ),
   );
-  const pupil = user?.role === 'estudante',
+  const pupil = user?.role === 'estudante' && !user.noClass,
     feed = useSchoolFeed<SchoolEvidence>(
       evidencePath,
       pupil && mode === 'conversa' ? user.id : null,
       60000,
     ),
-    school = !feed.error ? feed.data || null : null;
+    school = pupil && !feed.error ? feed.data || null : null;
   const evidence = summarize(reading.shelf.progress, atlas.state, atlas.today, school),
     stage =
       school?.stages[0] || preferredStage('all', atlas.state.current, reading.shelf.profile.stage),
@@ -168,7 +173,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const schoolPractice = pupil && !!school?.stages.length;
   const schoolState = pupil
     ? feed.error || 'Consultando suas turmas…'
-    : 'O histórico da escola só está disponível no acesso individual de estudante.';
+    : user?.noClass
+      ? 'Sem turma vinculada, o estudo usa os registros deste aparelho.'
+      : 'O histórico da escola só está disponível no acesso individual de estudante.';
   const limit = thread ? thread.turns.length >= maxTurns : book.value.length >= maxThreads;
   useEffect(() => {
     if (generate.error) composer.current?.focus({ preventScroll: true });
@@ -262,6 +269,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       sources.history,
       compact,
       { web: prefs.value.web, attached: !!sources.school || !!sources.device },
+      aiMode,
     );
   }
   function submitDraft(compact = false) {
@@ -271,7 +279,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     if (mode === 'criar') {
       if (!teacher || !recipe) return;
       const format = choice === 'auto' && base ? base.tipo : choice;
-      setCreation(creationSheet(ask, id, format, recipe, base));
+      setCreation(creationSheet(ask, id, format, recipe, aiMode, base));
     } else if (mode === 'conversa') sendChat(ask, id, compact);
   }
   function store(id: string, turn: Turn) {
@@ -310,7 +318,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           } else if (user) await api('/sessao', undefined, signal, user.id);
         };
         try {
-          return await answerInquiry({ messages, plan, compact, signal, verify, progress });
+          return await answerInquiry({ messages, aiMode, plan, compact, signal, verify, progress });
         } catch (e) {
           if (!signal.aborted && e instanceof ReadingIssue) setLooseReadings(e.readings);
           if (
@@ -326,13 +334,13 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           throw e;
         }
       },
-      ({ model, content, readings }) => {
+      ({ aiMode, content, readings }) => {
         store(id, {
           approach: plan.approach,
           ...(readings ? { readings } : {}),
           ask,
           reply: content,
-          model,
+          aiMode,
           device,
           schoolStamp: selectedSchool?.key || '',
           ...(linked ? { kind: 'estudo', topic: topic.id, level } : { kind: 'livre' }),
@@ -349,18 +357,18 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setNotice('');
     void generate.run(
       (signal, progress) => generatePiece(s, strategy, user.id, signal, progress),
-      ({ art, model }) => {
+      ({ art, aiMode }) => {
         store(s.id, {
           kind: 'artefato',
           artifact: art,
           reply: art.chamada,
           ask: s.ask,
-          model,
+          aiMode,
           device: false,
           schoolStamp: '',
         });
         setBase(art);
-        setView({ art, id: s.id, by: model });
+        setView({ art, id: s.id, aiMode });
         setNotice('Artefato pronto. A obra está em Minhas criações.');
       },
     );
@@ -427,6 +435,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             <Icon name="pencil" size={17} /> Adaptar uma questão
           </a>
         )}
+        <a href="#/estudo-livre">
+          <Icon name="book" size={16} /> Materiais sem turma
+        </a>
         <a href="#/inicio">
           <Icon name="back" size={16} /> Voltar à mesa de estudos
         </a>
@@ -535,9 +546,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         <div className="studio-modebar">
           <div className="chat-measure">
             <ModeSwitch teacher={teacher} mode={mode} change={switchMode} busy={busy} />
-            <span className="studio-room-index">
-              ESTÚDIO <i>/</i> 0{mode === 'conversa' ? 1 : mode === 'criar' ? 2 : 3}
-            </span>
+            {(mode !== 'plano' || pupil) && <AIChooser disabled={busy || !!creation} />}
           </div>
         </div>
         {mode === 'plano' ? (
@@ -560,7 +569,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 openPiece={(i) => {
                   const t = thread?.turns[i];
                   if (t?.kind === 'artefato' && thread)
-                    setView({ art: t.artifact, id: thread.id, by: t.model });
+                    setView({ art: t.artifact, id: thread.id, aiMode: t.aiMode });
                 }}
               />
             ) : mode === 'conversa' && generate.error ? (
@@ -922,7 +931,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       {view && (
         <Piece
           art={view.art}
-          by={view.by}
+          aiMode={view.aiMode}
           revise={teacher ? () => revise(view) : undefined}
           close={() => setView(null)}
         />

@@ -2,11 +2,11 @@
 
 A [coleção Expedições por ano](expedicoes.md) complementa o acervo deste roteiro com 17 livros paginados (4.932 páginas) e uma mesa adaptada ao ano. Os 21 materiais multimídia descritos abaixo continuam disponíveis.
 
-A página inicial tem dois caminhos: **abrir um material** sem conta ou **entrar na sala digital**. Com uma sessão escolar válida, abrir `/` leva ao mural do perfil. O endereço `#/inicio` continua sendo a mesa individual. A identidade visual, as ilustrações, os modelos de aula e as questões são do Prisma; não há conexão com contas ou conteúdo da Geekie.
+A página inicial tem dois caminhos: **Começar estudo livre** sem conta ou **entrar na sala digital**. O estudo livre (`#/estudo-livre`) reúne livros por ano, acervo, Atlas, brincadeiras ou bancadas, assistente e trilha individual. As ações de leitura e prática ali não criam turma, entrega ou nota. Com uma sessão escolar válida, abrir `/` leva ao mural do perfil, exceto para o estudante sem turma, que chega ao estudo livre. O endereço `#/inicio` continua sendo a mesa individual. A identidade visual, as ilustrações, os modelos de aula e as questões são do Prisma; não há conexão com contas ou conteúdo da Geekie.
 
 ![Mesa do portal com um caderno em foco, atalhos da escola e áreas do acervo](portal/mesa.webp)
 
-[Ver a entrada no celular (320 px)](portal/celular.webp)
+[Ver o estudo livre no celular (320 px)](portal/celular.webp)
 
 ## Uma volta pelo portal
 
@@ -41,6 +41,8 @@ Não há um inventário auditado de **todas** as funções da Geekie One, tampou
 
 ## Verificação no repositório
 
+- `tests/independent-study.spec.ts` — entrada sem conta, escolha de ano, leitura, retomada e jogo em três larguras; estudo sem vínculo após a retirada da turma; modos reais de roteamento com provedor simulado e preferência separada por perfil.
+
 - `tests/portal.spec.ts` — filtros e filme, busca global com retorno à seleção, semana por papel, modelo → rascunho → publicação → reutilização, três registros da rotina de pensamento, destaque docente → leitura vinculada, síntese → anotação, análise por questão e filme sem rede.
 - `tests/server/portal.test.mjs` — lista fechada, ordem, rascunhos e imutabilidade; isolamento de marcas por escola/turma, autoria, versão e remoção de vínculo; escopo dos comentários por resposta.
 - `tests/escola.spec.ts` e `tests/server/school.test.mjs` — publicação, entrega, correção, comentário, impressão e relatório familiar com vínculos reais ou fictícios.
@@ -48,4 +50,4 @@ Não há um inventário auditado de **todas** as funções da Geekie One, tampou
 
 Use somente dados fictícios na prévia. As tabelas SQLite novas são aditivas. O cache de estudo é uma lista fechada de arquivos públicos. Nenhum serviço externo recebe texto de destaques ou devolutivas para executar estes fluxos.
 
-Validação desta versão: `npm test` passou nos **31 casos HTTP/SQLite e 92 casos da suíte Playwright**. A inspeção adicional em 320 e 1360 px percorreu 14 estados, incluindo os quatro papéis, sem rolagem horizontal da página nem violações detectadas pelo axe nas regras WCAG 2 A/AA e 2.1 A/AA verificadas. Isso não substitui testes de usabilidade com a comunidade escolar. As capturas acima são do Prisma com a escola fictícia; a imagem de capa do prisma óptico é uma ilustração editorial gerada para este projeto.
+Validação desta versão: `npm test` passou nos **35 casos HTTP/SQLite e 109 casos da suíte Playwright**. A inspeção adicional percorreu a mesa, o estudo livre (geral e 6º ano), a entrada da escola, o assistente e a trilha em seis tamanhos, de 320 a 1360 px, incluindo celular deitado. Nas 36 combinações, não houve rolagem horizontal da página nem violações detectadas pelo axe nas regras WCAG 2 A/AA e 2.1 A/AA verificadas. Isso não substitui testes de usabilidade com a comunidade escolar. As capturas acima mostram o estudo livre e o mural de uma escola fictícia; a imagem de capa do prisma óptico é uma ilustração editorial gerada para este projeto.

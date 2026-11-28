@@ -29,6 +29,10 @@ test('em todas as etapas: três habilidades distintas, visita e revisão espaça
     const blocks = localBlocks(settings, e);
     const plan = makePlan(settings, e, blocks, '2026-11-27');
     expect(restorePlan(plan)).toEqual(plan);
+    const legacy = { ...plan, aiMode: undefined, model: card.id, origin: 'horde' };
+    expect(restorePlan(legacy)).toEqual({ ...plan, origin: 'horde', aiMode: 'auto' });
+    expect(restorePlan({ ...legacy, aiMode: '???' })).toBeNull();
+    expect(restorePlan({ ...legacy, origin: 'local', model: '' })).toEqual(plan);
     const ss = sessions(plan);
     expect(ss).toHaveLength(6);
     expect(ss.at(-1)?.date).toBe('2026-12-12');
@@ -140,6 +144,7 @@ test('geração autorizada usa os indícios das várias fontes, sem dados pessoa
   const prepare = page.getByRole('button', { name: 'Preparar trilha com IA' });
   await expect(prepare).toBeEnabled();
   expect(catalogue).toBe(0);
+  await page.getByLabel('Modo de IA').selectOption('pro');
   await page.getByLabel('Tempo por sessão').selectOption('10');
   await prepare.click();
   await page.getByText('Ver o resumo exato').click();
@@ -150,13 +155,28 @@ test('geração autorizada usa os indícios das várias fontes, sem dados pessoa
   await authorize(page);
   await expect(page.locator('.trail-itinerary li')).toHaveCount(6);
   await expect(page.locator('.trail-result')).toContainText('AI Horde · com IA');
+  await expect(page.locator('.trail-result')).toContainText('IA · Pro');
+  await expect(page.locator('body')).not.toContainText(card.id);
   await expect(page.locator('.trail-itinerary li').first()).toContainText('Comparar superfícies');
   await expect(page.locator('.trail-itinerary a').first()).toHaveAttribute(
     'href',
     '#/laboratorios/horta/outra-cerca',
   );
+  // Restoring an older plan keeps its sessions and origin, not its technical ID
+  // or the current selector's value. Looking at history never triggers a request.
+  await page.evaluate(
+    ({ key, id }) => {
+      const saved = JSON.parse(localStorage.getItem(key)!);
+      delete saved.aiMode;
+      localStorage.setItem(key, JSON.stringify({ ...saved, model: id }));
+    },
+    { key: `sistema-prisma:trilha:v1:${me.id}:plano`, id: card.id },
+  );
   await page.reload();
   await expect(page.locator('.trail-itinerary li')).toHaveCount(6);
+  await expect(page.getByLabel('Modo de IA')).toHaveValue('pro');
+  await expect(page.locator('.trail-result')).toContainText('IA · Auto');
+  await expect(page.locator('body')).not.toContainText(card.id);
   expect(sent).toBe(1);
   await page.getByRole('button', { name: 'Levar sessões para tarefas' }).click();
   await expect(page.getByRole('button', { name: 'Sessões já na lista local' })).toBeDisabled();
