@@ -1,5 +1,6 @@
 import { pageChars } from './output/limits';
 import type { View } from './generative/schema';
+import type { ToolName } from './generative/kinds';
 import type { ToolProgress } from './generative/stream';
 import type { ChatCatalogue } from './modelRoute';
 import { reviewPortuguese } from './portuguese';
@@ -58,6 +59,7 @@ export async function answerInquiry({
   priorities,
   catalogue,
   interfaces,
+  retryTool,
   onShape,
   aiMode,
   plan,
@@ -71,6 +73,7 @@ export async function answerInquiry({
   priorities?: number[];
   catalogue: ChatCatalogue;
   interfaces: boolean;
+  retryTool?: ToolName;
   onShape?: (shape: ToolProgress) => void;
   aiMode: AIMode;
   plan: Inquiry;
@@ -96,6 +99,7 @@ export async function answerInquiry({
       chat: { catalogue, priorities, progress },
       page,
       interfaces: interfaces && !page && !compact && !grounded,
+      retryTool: grounded ? undefined : retryTool,
       onShape,
       aiMode,
       budget: compact ? 'compact' : 'standard',

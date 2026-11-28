@@ -40,6 +40,14 @@ Nesse exemplo, duas pautas de dois minutos com vinheta ocupam seis minutos. Tira
 4. Uma interface aceita já nasce na mensagem com um resumo em texto. Alterações ficam naquela instância. A continuidade autorizada usa perguntas e respostas textuais, não argumentos, código ou estado dos controles. Ler o arquivo revalida a definição; se o formato não for mais legível, resta o resumo. Abrir o leitor exporta o texto, não um aplicativo executável.
 5. Pesquisa fundamentada, tentativa curta após corte e caderno em partes têm contratos próprios e não negociam interfaces. A oficina docente e a confirmação de ajustes do plano escolar também continuam separadas.
 
+## Se a IA devolver dados incompletos
+
+Se aparecer **“Nada foi executado”** porque os argumentos da ferramenta não formaram um JSON completo, não é preciso corrigir código nem digitar a pergunta de novo. Para uma chamada reconhecida, use **Gerar miniapp novamente** (ou **Gerar interface novamente** nos outros instrumentos). Pressionar Enter ou a seta **sem editar** faz essa mesma tentativa. Se preferir uma explicação sem interface, escolha **Tentar resposta curta**. Editar a pergunta volta ao envio normal.
+
+- Não há reenvio automático. A nova tentativa pede uma versão menor **do zero**, oferecendo só o tipo de interface que falhou. Se couber, usa `json_object`; se houver apenas ferramentas compatíveis, oferece uma só função. Se nenhum modelo comportar a interface, não envia a pergunta nessa tentativa.
+- O trecho inválido não é executado, guardado no histórico nem enviado de volta à IA. Histórico e fontes opcionais ficam desmarcados; confira a base em **Contexto** antes de reenviar. A geração direcionada não faz pesquisa na web.
+- Um único bloco Markdown em volta do objeto e quebras de linha ou tabulações literais dentro de strings completas podem ser lidos sem mudar os valores. O Prisma **não** adivinha aspas, chaves, campos ou código que faltam. A validação do tipo, do conteúdo e da sessão continua obrigatória. Se o provedor sinalizar corte, mesmo um objeto legível é descartado; em SSE não se recupera uma transmissão sem `[DONE]`.
+
 ## Execução local, sem permissões extras
 
 - Gráficos, contas, comparações, mapas, diagramas e quizzes usam componentes locais, dados limitados e controles de teclado. O mapa usa contornos de terra firme do [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) de domínio público, simplificados a partir de `world-atlas@2.0.2/land-110m` (aviso no SVG). Não busca tiles nem pede acesso ao GPS.

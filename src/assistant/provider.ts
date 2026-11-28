@@ -1,6 +1,14 @@
-import { offered, jsonGuide, baseJsonGuide, authorJsonGuide, type Offer } from './generative/kinds';
+import {
+  offered,
+  jsonGuide,
+  baseJsonGuide,
+  authorJsonGuide,
+  singleJsonGuide,
+  type Offer,
+  type ToolName,
+} from './generative/kinds';
+import { InterfacePayloadError, parseInterfaceJson } from './generative/wireJson';
 import { authorArgs, argumentLimit } from './generative/miniLimits';
-import type { interfaceTools } from './generative/tools';
 import type { ToolProgress } from './generative/stream';
 import type { View } from './generative/schema';
 import type { AIMode } from './aiMode';
@@ -19,6 +27,7 @@ export async function complete(
   options: Policy & {
     chat?: { catalogue: ChatCatalogue; priorities?: number[]; progress: (s: string) => void };
     interfaces?: boolean;
+    retryTool?: ToolName;
     onShape?: (shape: ToolProgress) => void;
     completeAtLimit?: (content: string) => boolean;
     onDispatch?: () => void;
@@ -70,8 +79,9 @@ export async function complete(
     }
   }
   const chat = options.chat,
-    interfaces = !!(chat && options.interfaces && !options.page && options.budget !== 'compact');
-  let catalogue: Awaited<ReturnType<typeof interfaceTools>> | undefined;
+    interfaces = !!(chat && options.interfaces && !options.page && options.budget !== 'compact'),
+    only = interfaces ? options.retryTool : undefined;
+  const descriptors = async () => (await import('./generative/tools')).interfaceTools();
   const mandatory = chat?.priorities?.length ? [messages[0], messages.at(-1)!] : messages;
   if (mandatory.reduce((sum, m) => sum + m.content.length, 0) > maxInputChars)
     throw new Error(
@@ -80,9 +90,6 @@ export async function complete(
   signal.throwIfAborted();
   const cached = chat?.catalogue.read();
   const fit = async (cards: ReturnType<typeof readCards>) => {
-    // No SDK, schema serialization or JSON guide on the wire for a prose-only worker.
-    if (interfaces && cards.some((c) => c.tools))
-      catalogue = await (await import('./generative/tools')).interfaceTools();
     const plan = (cost: number, guide: string) =>
       fitRoute(
         cards,
@@ -93,6 +100,21 @@ export async function complete(
         chat?.priorities,
         interfaces ? guide.length : 0,
       );
+    // A deliberate retry negotiates only the failed tool. Prefer a JSON-object
+    // response to avoid the broken native argument channel. No replayed data,
+    // silent second POST, or sending the request to a prose-only worker.
+    if (only) {
+      const guide = singleJsonGuide(only),
+        scope = { only };
+      const jsonPlan = plan(0, guide);
+      if (jsonPlan?.route.json) return { ...jsonPlan, scope, guide, definitions: undefined };
+      if (!cards.some((c) => c.tools)) return null;
+      const definitions = (await descriptors()).definitions.filter((d) => d.function.name === only);
+      const single = plan(JSON.stringify(definitions).length, guide);
+      return single?.route.tools ? { ...single, scope, guide, definitions } : null;
+    }
+    // No SDK, schema serialization or tool definitions for a prose-only worker.
+    const catalogue = interfaces && cards.some((c) => c.tools) ? await descriptors() : undefined;
     const full = plan(catalogue?.chars ?? 0, jsonGuide);
     if (!full) return null;
     if (
@@ -126,7 +148,9 @@ export async function complete(
     if (!envelope) {
       chat?.catalogue.clear();
       throw new ProviderUnavailable(
-        'Não há modelo de chat gratuito disponível para esta ficha no momento. Nenhum resumo foi enviado.',
+        only
+          ? 'Não há modelo disponível para refazer essa interface agora. Seu pedido não foi enviado.'
+          : 'Não há modelo de chat gratuito disponível para esta ficha no momento. Nenhum resumo foi enviado.',
       );
     }
     chat?.catalogue.keep(cards);
@@ -194,8 +218,21 @@ export async function complete(
     ((options.page || interfaces) && response.choices.length !== 1)
   )
     throw new Error('A resposta não corresponde ao modelo solicitado. Nada foi substituído.');
-  if (choice.finish_reason === 'content_filter' || msg?.refusal)
+  const nativeFinish =
+    typeof choice.native_finish_reason === 'string'
+      ? choice.native_finish_reason.toLowerCase()
+      : '';
+  if (
+    choice.finish_reason === 'content_filter' ||
+    nativeFinish === 'content_filter' ||
+    msg?.refusal
+  )
     throw new Error('O provedor não liberou esse conteúdo. Nada foi substituído.');
+  // The Horde can include the backend's native finish alongside the generic
+  // finish reason. An explicit cut never authorizes even parseable tool data.
+  const cut =
+    choice.finish_reason === 'length' ||
+    ((route.tools || structuredJson) && ['length', 'max_tokens'].includes(nativeFinish));
   if (route.tools && definitions && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
     const call = msg.tool_calls[0];
     if (
@@ -212,15 +249,12 @@ export async function complete(
       (content != null && (typeof content !== 'string' || content.length > 6000))
     )
       throw Error('A ferramenta recebida não corresponde ao pedido. Nada foi executado.');
-    if (choice.finish_reason === 'length')
-      throw new OutputBudgetError(
-        'O modelo atingiu o limite de saída antes de concluir a interface. Seu pedido foi preservado.',
-      );
+    if (cut) throw new InterfacePayloadError(call.function.name, true);
     let args: unknown;
     try {
-      args = JSON.parse(call.function.arguments);
+      args = parseInterfaceJson(call.function.arguments);
     } catch {
-      throw Error('A ferramenta recebeu argumentos JSON incompletos. Nada foi executado.');
+      throw new InterfacePayloadError(call.function.name);
     }
     const view = await (await import('./generative/tools')).decodeView(call.function.name, args);
     return { aiMode: options.aiMode, content: view.props.resumo, view };
@@ -236,9 +270,10 @@ export async function complete(
       'O provedor não encerrou com uma resposta de texto válida. Nada foi substituído.',
     );
   if (
-    choice.finish_reason === 'length' &&
+    cut &&
     !(typeof content === 'string' && content.length <= 6000 && options.completeAtLimit?.(content))
   ) {
+    if (only && structuredJson) throw new InterfacePayloadError(only, true);
     throw new OutputBudgetError(
       'O modelo atingiu o limite de saída antes de devolver uma resposta completa. Seu pedido foi preservado.',
     );
@@ -248,7 +283,13 @@ export async function complete(
   if (typeof content !== 'string' || content.length > textLimit)
     throw new Error('A resposta tem formato ou tamanho incompatível. Nada foi substituído.');
   if (structuredJson) {
-    const raw = parseModelJson(content);
+    let raw: unknown;
+    try {
+      raw = parseInterfaceJson(content);
+    } catch (error) {
+      if (only) throw new InterfacePayloadError(only);
+      throw error;
+    }
     if (
       raw &&
       typeof raw === 'object' &&

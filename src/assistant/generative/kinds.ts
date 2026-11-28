@@ -20,7 +20,7 @@ export const isToolName = (name: unknown): name is ToolName =>
 
 // A policy for the model, not a classifier of words in the person's question.
 export const interfaceInstruction =
-  ' Com tools ou JSON, use só os tipos oferecidos. Para uma ideia própria, invente os controles e programe a regra com miniapp; não limite a ideia ao catálogo. Use um pronto se atender ao pedido. Se bastar prosa ou faltar um dado, explique ou pergunte. Não invente medidas.';
+  ' Com tools ou JSON, use só os tipos oferecidos. Nos argumentos, envie JSON completo, sem Markdown, com aspas e quebras de linha escapadas nas strings. Para uma ideia própria, programe um miniapp; não limite a ideia ao catálogo. Use um pronto se servir. Se bastar prosa ou faltar um dado, explique ou pergunte. Não invente medidas.';
 
 // Also describes the compact wire contract for workers that only support JSON.
 export const instructions: Record<ToolName, string> = {
@@ -61,11 +61,11 @@ export const jsonGuide = guide(toolNames);
 export const baseJsonGuide = guide(toolNames.filter((name) => name !== 'aplicativo'));
 
 // For a tools/JSON worker with room for an authored program but not the catalog.
-export const authorJsonGuide = guide(['miniapp']);
-export type Offer = 'full' | 'base' | 'author';
+export const singleJsonGuide = (name: ToolName) => guide([name]);
+export const authorJsonGuide = singleJsonGuide('miniapp');
+export type Offer = 'full' | 'base' | 'author' | { only: ToolName };
 export function offered(name: unknown, scope: Offer): name is ToolName {
-  return (
-    isToolName(name) &&
-    (scope === 'full' || (scope === 'author' ? name === 'miniapp' : name !== 'aplicativo'))
-  );
+  if (!isToolName(name)) return false;
+  if (typeof scope === 'object') return name === scope.only;
+  return scope === 'full' || (scope === 'author' ? name === 'miniapp' : name !== 'aplicativo');
 }

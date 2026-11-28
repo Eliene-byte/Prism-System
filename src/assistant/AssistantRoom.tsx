@@ -2,6 +2,8 @@ import { AIChooser, useAIChoice } from './AIChooser';
 import type { AIMode } from './aiMode';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import type { View } from './generative/schema';
+import type { ToolName } from './generative/kinds';
+import { InterfacePayloadError } from './generative/wireJson';
 import type { ToolProgress } from './generative/stream';
 import Dialog from '../components/Dialog';
 import { Brand, Icon, PrismMark } from '../components/Marks';
@@ -86,6 +88,8 @@ const evidencePath = '/trilha/indicios';
 const removedNotice = 'Conversa excluída desta aba.';
 const last = (t?: Thread) => t?.turns.at(-1);
 const modeOf = (t?: Thread) => (last(t)?.kind === 'artefato' ? 'criar' : 'conversa');
+// A retry option lives only with the current failed draft; it contains no model output.
+type Retry = 'short' | ToolName;
 type PieceRef = { art: Artifact; id: string | null; aiMode?: AIMode };
 type Props = {
   entry: string;
@@ -204,7 +208,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     ),
     [planBusy, setPlanBusy] = useState(false),
     [arrival, setArrival] = useState<{ token: string; miniapp?: View } | null>(null),
-    [canShorten, offerShort] = useState(false),
+    [recovery, offerRetry] = useState<Retry | null>(null),
     [looseReadings, setLooseReadings] = useState<Readings | null>(null),
     [notice, setNotice] = useState('');
   const composer = useRef<HTMLTextAreaElement>(null),
@@ -269,7 +273,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setChoice('auto');
     link(tail ? tail.kind !== 'artefato' && tail.kind !== 'livre' : !!entryTopic);
     generate.clear();
-    offerShort(false);
+    offerRetry(null);
     setLooseReadings(null);
     setNotice('');
     focus();
@@ -318,7 +322,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     if (next !== mode) choose(null, next);
   }
   function draft(value: string) {
-    offerShort(false);
+    offerRetry(null);
     setLooseReadings(null);
     setTexts((old) => ({ ...old, [textKey]: value }));
     setNotice('');
@@ -328,7 +332,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     !!sources.school &&
     (!pupil || JSON.stringify(sources.school.record) !== JSON.stringify(school));
   const sourceCount = Number(!!sources.device) + Number(!!sources.school);
-  function payload(ask: string, compact = false) {
+  function payload(ask: string, attempt?: Retry) {
     return chatMessages(
       ask,
       linked ? topic : null,
@@ -338,7 +342,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       staleSchool ? '' : sources.school?.key || '',
       thread || [],
       sources.history,
-      compact,
+      attempt === 'short',
       {
         web: prefs.value.web,
         attached: !!sources.school || !!sources.device,
@@ -346,11 +350,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       },
       aiMode,
       output,
+      attempt === 'short' ? undefined : attempt,
     );
   }
   function chooseOutput(next: OutputChoice) {
     setOutput(next);
-    offerShort(false);
+    offerRetry(null);
     generate.clear();
     setNotice('');
     setPanel(null);
@@ -364,15 +369,18 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       'Próxima parte preparada, ainda não enviada. Você pode mudar a orientação e conferir o ponto de retomada em Contexto.',
     );
   }
-  function submitDraft(compact = false) {
+  const retryTool = recovery && recovery !== 'short' ? recovery : undefined;
+  // Enter, the send arrow and the explicit retry action agree for this unchanged draft.
+  function submitDraft(attempt: Retry | undefined = retryTool) {
     const ask = text.trim();
     if (busy || panel || copy || creation || limit || !ask || ask.length > maxQuestion) return;
+    if (attempt && (!recovery || (attempt !== 'short' && recovery !== attempt))) return;
     const id = thread?.id || crypto.randomUUID();
     if (mode === 'criar') {
       if (!teacher || !recipe) return;
       const format = choice === 'auto' && base ? base.tipo : choice;
       setCreation(creationSheet(ask, id, format, recipe, aiMode, base));
-    } else if (mode === 'conversa') sendChat(ask, id, compact);
+    } else if (mode === 'conversa') sendChat(ask, id, attempt);
   }
   function store(id: string, turn: Turn) {
     const saved = book.update((old) => {
@@ -391,10 +399,10 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setThreadId(id);
     setTexts((old) => ({ ...old, [textKey]: '' }));
   }
-  function sendChat(ask: string, id: string, compact: boolean) {
+  function sendChat(ask: string, id: string, attempt?: Retry) {
     // Materialize the request before clearing the one-send choices. Retries
     // must not reuse attachments or a fragment of an incomplete answer.
-    const { messages, plan, interfaces, priorities, page, parent, issue } = payload(ask, compact),
+    const { messages, plan, interfaces, priorities, page, parent, issue } = payload(ask, attempt),
       selectedSchool = sources.school,
       device = !!sources.device;
     if (issue) {
@@ -406,7 +414,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       'O histórico escolar mudou. Se quiser incluí-lo, selecione a fonte novamente em Contexto.';
     setSources(conversationOnly);
     setArrival(null);
-    offerShort(false);
+    offerRetry(null);
     setLooseReadings(null);
     setNotice('');
     void generate.run(
@@ -430,7 +438,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             catalogue,
             aiMode,
             plan,
-            compact,
+            compact: attempt === 'short',
+            retryTool: attempt === 'short' ? undefined : attempt,
             page,
             signal,
             verify,
@@ -440,12 +449,13 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           if (!signal.aborted && e instanceof ReadingIssue) setLooseReadings(e.readings);
           if (
             !signal.aborted &&
-            !compact &&
-            (e instanceof OutputBudgetError ||
+            attempt !== 'short' &&
+            (e instanceof InterfacePayloadError ||
+              e instanceof OutputBudgetError ||
               (e instanceof ReadingIssue && e.cause instanceof OutputBudgetError))
           ) {
             setSources({ ...conversationOnly, history: false });
-            offerShort(true);
+            offerRetry(e instanceof InterfacePayloadError ? e.tool : 'short');
           }
           if (!signal.aborted && user) void feed.refresh();
           throw e;
@@ -1053,18 +1063,39 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               {generate.error && mode === 'conversa' && looseReadings && (
                 <SourceNotes pack={looseReadings} />
               )}
-              {canShorten && generate.error && mode === 'conversa' && (
+              {recovery && generate.error && mode === 'conversa' && (
                 <div className="output-retry">
+                  {recovery !== 'short' && (
+                    <>
+                      <p>
+                        Reenvie a pergunta para pedir uma versão menor, ou escolha uma resposta
+                        curta. O trecho com erro não será reenviado.
+                      </p>
+                      <button
+                        type="button"
+                        className="ai-secondary"
+                        onClick={() => submitDraft(recovery)}
+                      >
+                        {recovery === 'miniapp' || recovery === 'aplicativo'
+                          ? 'Gerar miniapp novamente'
+                          : 'Gerar interface novamente'}
+                      </button>
+                    </>
+                  )}
                   {typeof output === 'object' && !sources.history && (
                     <p>
                       Para tentar a mesma parte, autorize a retomada novamente em Contexto. As
                       partes concluídas estão guardadas.
                     </p>
                   )}
-                  <button type="button" className="ai-secondary" onClick={() => submitDraft(true)}>
+                  <button
+                    type="button"
+                    className="ai-secondary"
+                    onClick={() => submitDraft('short')}
+                  >
                     {output !== 'direct' ? 'Tentar parte mais curta' : 'Tentar resposta curta'}
                   </button>
-                  {output === 'direct' && (
+                  {recovery === 'short' && output === 'direct' && (
                     <button
                       type="button"
                       className="text-link"
@@ -1286,8 +1317,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           example={() => setPanel('memoria')}
           hasPrior={!!thread}
           stale={staleSchool}
-          preview={payload(text.trim())}
-          shortPreview={canShorten ? payload(text.trim(), true).messages : undefined}
+          preview={payload(text.trim(), retryTool)}
+          shortPreview={recovery ? payload(text.trim(), 'short').messages : undefined}
           close={() => setPanel(null)}
         />
       )}

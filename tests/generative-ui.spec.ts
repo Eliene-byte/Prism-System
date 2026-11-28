@@ -4,9 +4,11 @@ import {
   toolNames,
   jsonGuide,
   baseJsonGuide,
+  singleJsonGuide,
   type ToolName,
 } from '../src/assistant/generative/kinds';
 import { readResult } from '../src/assistant/generative/Scene';
+import { parseInterfaceJson } from '../src/assistant/generative/wireJson';
 import { checkDocument } from '../src/assistant/generative/miniDocument';
 import { readView } from '../src/assistant/generative/schema';
 import { decodeView, interfaceTools } from '../src/assistant/generative/tools';
@@ -412,6 +414,9 @@ test('modelo não autorizado, chamada desconhecida, esquema inválido, recusa e 
     const ask = i === 4 ? 'Crie um miniapp.' : `Monte um gráfico de barras: tentativa ${i}.`;
     await send(page, ask);
     await expect(page.locator('.chat-status')).toContainText(msg);
+    await expect(
+      page.getByRole('button', { name: /Gerar (?:interface|miniapp) novamente/ }),
+    ).toHaveCount(0);
     await expect(box(page)).toHaveValue(ask);
     await expect(page.locator('.chat-reply,iframe')).toHaveCount(0);
   }
@@ -850,4 +855,268 @@ test('uma aparência de interface em prosa não é execução e duas chamadas no
   await expect(page.locator('.chat-reply')).toHaveCount(1);
   await expect(page.locator('.gen-view')).toHaveCount(0);
   expect(calls).toBe(2);
+});
+
+// Regression: a worker can finish a native call with syntactically unreadable
+// arguments. Only complete, unambiguous representations may be read locally.
+test('JSON da interface preserva literais completos e não reconstrói estrutura ou código que falta', () => {
+  const value = { fragmento: 'ele disse "olá"; \\n literal; linha A\r\nlinha B\t{fim}' },
+    wire = JSON.stringify(value).replace('linha A\\r\\nlinha B\\t', 'linha A\r\nlinha B\t');
+  for (const body of [wire, '\uFEFF ```JSON\r\n' + wire + '\r\n``` ', '```json' + wire + '```'])
+    expect(parseInterfaceJson(body)).toEqual(value);
+  const ok = JSON.stringify(value);
+  // A quoted representation stays a string, never a second object to execute.
+  expect(parseInterfaceJson(JSON.stringify(ok))).toBe(ok);
+  for (const bad of [
+    '',
+    wire.slice(0, -1),
+    '{"js":"meio',
+    '{"js":"x\\\ny"}',
+    '```json\n' + ok,
+    'Antes: ' + ok,
+    ok + ok,
+    ok + '\nDepois',
+    '```json\n' + ok + '\n```\n```json\n{}\n```',
+  ])
+    expect(() => parseInterfaceJson(bad)).toThrow();
+});
+
+for (const transport of ['buffered', 'sse'] as const)
+  test(`argumentos completos com bloco JSON e quebra literal abrem o miniapp em um envio (${transport})`, async ({
+    page,
+  }) => {
+    const app = {
+      ...examples.miniapp.props,
+      html: '<button id="somar">Somar um</button><output></output>',
+      js: 'let n=0;\nfunction atualizar(a){if(a==="somar")n++;return "Itens: "+n}',
+    };
+    const args =
+      '```json\n' + JSON.stringify(app).replace('n=0;\\nfunction', 'n=0;\nfunction') + '\n```';
+    const c = { ...call('miniapp', app), function: { name: 'miniapp', arguments: args } };
+    const i = args.indexOf('function atualizar');
+    const req = await mock(page, ['tools'], (r) =>
+      transport === 'buffered'
+        ? r.fulfill({ json: completion({ tool_calls: [c] }, 'tool_calls') })
+        : r.fulfill({
+            contentType: 'text/event-stream',
+            body:
+              event({
+                tool_calls: [
+                  { ...c, index: 0, function: { name: 'miniapp', arguments: args.slice(0, i) } },
+                ],
+              }) +
+              event({ tool_calls: [{ index: 0, function: { arguments: args.slice(i) } }] }) +
+              end,
+          }),
+    );
+    await page.goto('/#/assistente');
+    await send(page, 'Crie um contador de itens.');
+    const f = page.frameLocator('iframe');
+    await expect(f.locator('output')).toHaveText('Itens: 0');
+    await f.getByRole('button', { name: 'Somar um' }).click();
+    await expect(f.locator('output')).toHaveText('Itens: 1');
+    expect(req).toHaveLength(1);
+  });
+
+test('argumentos realmente truncados: preserva rascunho, não reenvia o fragmento e só gera outro miniapp após clique', async ({
+  page,
+}) => {
+  const ask = 'Quero ajustar o andamento do metrônomo.',
+    part = '{"html":"FRAGMENTO_PRIVADO';
+  const req = await mock(page, ['tools', 'response_format'], (r, b, n) => {
+    if (n === 1) return r.fulfill({ json: completion({ content: 'Mensagem anterior aceita.' }) });
+    if (n === 2)
+      return r.fulfill({
+        contentType: 'text/event-stream',
+        body:
+          event({
+            tool_calls: [
+              {
+                index: 0,
+                id: 'c_incompleta',
+                type: 'function',
+                function: { name: 'miniapp', arguments: part },
+              },
+            ],
+          }) + end,
+      });
+    return r.fulfill({ json: completion({ content: JSON.stringify(examples.miniapp) }) });
+  });
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/#/assistente');
+  await send(page, 'Pergunta anterior.');
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  await box(page).fill(ask);
+  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await page.getByLabel(/Incluir meu estudo no aparelho/).check();
+  await page.keyboard.press('Escape');
+  await box(page).press('Enter');
+  const retry = page.getByRole('button', { name: 'Gerar miniapp novamente' });
+  await expect(retry).toBeVisible();
+  await expect(box(page)).toHaveValue(ask);
+  await expect(page.locator('iframe,.gen-view')).toHaveCount(0);
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  await expect(page.locator('body')).not.toContainText('FRAGMENTO_PRIVADO');
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).not.toContain(
+    'FRAGMENTO_PRIVADO',
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(JSON.stringify(req[1].messages)).toContain('estudo_no_aparelho');
+  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await expect(page.getByLabel(/Incluir meu estudo no aparelho/)).not.toBeChecked();
+  await expect(page.getByLabel(/Incluir mensagens recentes/)).not.toBeChecked();
+  await page.getByText('Ver as mensagens de base').click();
+  const preview = JSON.parse(
+    (await page.getByRole('region', { name: 'Mensagens do envio à IA' }).textContent())!,
+  );
+  await page.keyboard.press('Escape');
+  expect(req).toHaveLength(2);
+  await retry.click();
+  await expect(page.frameLocator('iframe').locator('output')).toContainText('80');
+  await expect(page.locator('.chat-reply')).toHaveCount(2);
+  const b = req[2];
+  expect(b.response_format).toEqual({ type: 'json_object' });
+  expect(b.tools).toBeUndefined();
+  expect(b.messages).toEqual([
+    { role: 'system', content: singleJsonGuide('miniapp') + preview[0].content },
+    { role: 'user', content: ask },
+  ]);
+  expect(JSON.stringify(b)).not.toMatch(
+    /estudo_no_aparelho|FRAGMENTO_PRIVADO|Mensagem anterior aceita|desconto\(/,
+  );
+  expect(req).toHaveLength(3);
+});
+
+test('regeneração sem json_object oferece só a ferramenta que falhou e recusa a troca por outra', async ({
+  page,
+}) => {
+  const req = await mock(page, ['tools'], (r, b, n) =>
+    r.fulfill({
+      json:
+        n === 1
+          ? completion(
+              {
+                tool_calls: [
+                  { ...call('grafico', {}), function: { name: 'grafico', arguments: ' ' } },
+                ],
+              },
+              'tool_calls',
+            )
+          : toolReply('calculadora'),
+    }),
+  );
+  await page.goto('/#/assistente');
+  await send(page, 'Compare estas medidas em um gráfico.');
+  await page.getByRole('button', { name: 'Gerar interface novamente' }).click();
+  await expect(page.locator('.chat-status')).toContainText('não corresponde');
+  await expect(page.locator('.gen-view,.chat-reply')).toHaveCount(0);
+  expect(req).toHaveLength(2);
+  expect(req[1].tools?.map((t) => t.function.name)).toEqual(['grafico']);
+  expect(req[1].response_format).toBeUndefined();
+});
+
+test('corte nativo em SSE prevalece mesmo com argumentos legíveis; editar desfaz a tentativa direcionada', async ({
+  page,
+}) => {
+  const final =
+    'data: ' +
+    JSON.stringify({
+      model,
+      choices: [
+        { index: 0, delta: {}, finish_reason: 'tool_calls', native_finish_reason: 'max_tokens' },
+      ],
+    }) +
+    '\n\ndata: [DONE]\n\n';
+  const req = await mock(page, ['tools'], (r, b, n) =>
+    n === 1
+      ? r.fulfill({
+          contentType: 'text/event-stream',
+          body:
+            event({ tool_calls: [{ ...call('miniapp', examples.miniapp.props), index: 0 }] }) +
+            final,
+        })
+      : r.fulfill({ json: completion({ content: 'Explicação em texto.' }) }),
+  );
+  await page.goto('/#/assistente');
+  await send(page, 'Monte um instrumento.');
+  await expect(page.locator('.chat-status')).toContainText('limite de saída');
+  await expect(page.locator('iframe,.chat-reply')).toHaveCount(0);
+  const retry = page.getByRole('button', { name: 'Gerar miniapp novamente' });
+  await expect(retry).toBeVisible();
+  await box(page).fill('Prefiro outra coisa.');
+  await expect(retry).toHaveCount(0);
+  expect(req).toHaveLength(1);
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-reply')).toContainText('Explicação em texto');
+  expect(req[1].tools?.map((t) => t.function.name)).toEqual(toolNames);
+});
+
+test('Enter no rascunho preservado também refaz só o instrumento anterior em tools; a resposta funciona', async ({
+  page,
+}) => {
+  const req = await mock(page, ['tools'], (r, b, n) =>
+    r.fulfill({
+      json:
+        n === 1
+          ? completion(
+              {
+                tool_calls: [
+                  {
+                    ...call('calculadora', {}),
+                    function: { name: 'calculadora', arguments: '{"a":4,' },
+                  },
+                ],
+              },
+              'tool_calls',
+            )
+          : toolReply('calculadora'),
+    }),
+  );
+  await page.goto('/#/assistente');
+  await send(page, 'Se cada centímetro representa 25 metros, quanto representam 4?');
+  await expect(page.getByRole('button', { name: 'Gerar interface novamente' })).toBeVisible();
+  await expect(box(page)).toBeFocused();
+  expect(req).toHaveLength(1);
+  await box(page).press('Enter');
+  await expect(page.getByLabel('Resultado')).toContainText('100');
+  await page.getByLabel('Primeiro valor').fill('6');
+  await expect(page.getByLabel('Resultado')).toContainText('150');
+  expect(req).toHaveLength(2);
+  expect(req[1].tools?.map((t) => t.function.name)).toEqual(['calculadora']);
+  expect(req[1].response_format).toBeUndefined();
+});
+
+test('se a oferta estruturada desaparecer, a tentativa de interface não envia a pergunta só para receber prosa', async ({
+  page,
+}) => {
+  let lookups = 0,
+    posts = 0;
+  await page.route(origin + '/models', (r) =>
+    r.fulfill({ json: { data: [card(++lookups === 1 ? ['tools'] : [])] } }),
+  );
+  await page.route(origin + '/chat/completions', (r) => {
+    posts++;
+    return r.fulfill({
+      json: completion(
+        {
+          tool_calls: [
+            {
+              ...call('miniapp', {}),
+              function: { name: 'miniapp', arguments: '{"titulo":"rascunho' },
+            },
+          ],
+        },
+        'tool_calls',
+      ),
+    });
+  });
+  await page.goto('/#/assistente');
+  const ask = 'Quero um contador de pulsos.';
+  await send(page, ask);
+  await page.getByRole('button', { name: 'Gerar miniapp novamente' }).click();
+  await expect(page.locator('.chat-status')).toContainText('Seu pedido não foi enviado');
+  await expect(box(page)).toHaveValue(ask);
+  await expect(page.locator('iframe,.chat-reply')).toHaveCount(0);
+  expect(posts).toBe(1);
+  expect(lookups).toBe(2);
 });

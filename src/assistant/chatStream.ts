@@ -24,6 +24,7 @@ export async function readChatStream(
     model: unknown,
     sourceModel: string | undefined,
     finish: string | undefined,
+    nativeFinish: string | undefined,
     done = false,
     bytes = 0,
     reported = '';
@@ -92,6 +93,7 @@ export async function readChatStream(
     if (c.finish_reason != null) {
       if (typeof c.finish_reason !== 'string') throw invalid();
       finish = c.finish_reason;
+      if (typeof c.native_finish_reason === 'string') nativeFinish = c.native_finish_reason;
       model = chunk.model;
     }
   }
@@ -138,6 +140,7 @@ export async function readChatStream(
       choices: [
         {
           finish_reason: finish,
+          ...(nativeFinish ? { native_finish_reason: nativeFinish } : {}),
           message: { role: 'assistant', content, ...(calls ? { tool_calls: calls } : {}) },
         },
       ],
