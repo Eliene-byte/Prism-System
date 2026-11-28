@@ -20,6 +20,7 @@ import {
   type Thread,
   type Turn,
 } from './chat';
+import { ChatCatalogue } from './modelRoute';
 import { OutputBudgetError } from './provider';
 import { answerInquiry, ReadingIssue } from './answerInquiry';
 import { SourceNotes } from './SourceNotes';
@@ -55,6 +56,7 @@ import {
 import './studio.css';
 import './motion.css';
 import './research.css';
+import './conversation.css';
 const evidencePath = '/trilha/indicios';
 const removedNotice = 'Conversa excluída desta aba.';
 const last = (t?: Thread) => t?.turns.at(-1);
@@ -125,6 +127,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const thread = book.value.find((t) => t.id === threadId),
     textKey = mode + ':' + (thread?.id || 'nova'),
     text = texts[textKey] || '';
+  const [railHidden, setRailHidden] = useState(false);
   const [panel, setPanel] = useState<
       'historico' | 'estudo' | 'ficha' | 'acervo' | 'amostra' | 'contexto' | DeleteRequest | null
     >(null),
@@ -142,6 +145,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     [notice, setNotice] = useState('');
   const composer = useRef<HTMLTextAreaElement>(null),
     main = useRef<HTMLElement>(null);
+  const [catalogue] = useState(() => new ChatCatalogue());
   const generate = useGeneration(),
     busy = !!generate.busy || planBusy;
   const permission = useSchoolFeed<Recipe>(
@@ -318,7 +322,16 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           } else if (user) await api('/sessao', undefined, signal, user.id);
         };
         try {
-          return await answerInquiry({ messages, aiMode, plan, compact, signal, verify, progress });
+          return await answerInquiry({
+            messages,
+            catalogue,
+            aiMode,
+            plan,
+            compact,
+            signal,
+            verify,
+            progress,
+          });
         } catch (e) {
           if (!signal.aborted && e instanceof ReadingIssue) setLooseReadings(e.readings);
           if (
@@ -385,9 +398,25 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const history = (mobile: boolean) => (
     <div className="chat-history">
       {!mobile && (
-        <a className="chat-brand" href="#/inicio" aria-label="Sistema Prisma, voltar à mesa">
-          <Brand />
-        </a>
+        <div className="chat-brand-row">
+          <a className="chat-wordmark" href="#/inicio" aria-label="Sistema Prisma, voltar à mesa">
+            <PrismMark /> Prisma
+          </a>
+          <button
+            type="button"
+            className="rail-toggle"
+            aria-controls="chat-sidebar"
+            aria-expanded="true"
+            aria-label="Recolher barra lateral"
+            title="Recolher barra lateral"
+            onClick={() => {
+              setRailHidden(true);
+              requestAnimationFrame(() => document.getElementById('chat-expand')?.focus());
+            }}
+          >
+            <Icon name="sidebar" size={18} />
+          </button>
+        </div>
       )}
       <button
         className="chat-new"
@@ -395,9 +424,10 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         disabled={busy}
         onClick={() => choose(null, mode === 'plano' ? 'conversa' : mode)}
       >
-        <Icon name="plus" size={17} />
+        <Icon name="compose" size={18} />
         Nova conversa
       </button>
+      <ModeSwitch teacher={teacher} mode={mode} change={switchMode} busy={busy} />
       {(teacher || pieces.length > 0) && (
         <button className="studio-library" disabled={busy} onClick={() => setPanel('acervo')}>
           <Icon name="layers" size={17} /> Minhas criações <b>{pieces.length}</b>
@@ -410,7 +440,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         </a>
       )}
       <div className="chat-rail-label">
-        Histórico desta aba <span>{book.value.length.toString().padStart(2, '0')}</span>
+        Histórico desta aba <span>{book.value.length}</span>
       </div>
       {book.value.length ? (
         <ThreadList
@@ -422,7 +452,10 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           remove={askDelete}
         />
       ) : (
-        <p className="chat-no-threads">Suas conversas aparecem aqui depois da primeira resposta.</p>
+        <div className="chat-no-threads">
+          <Icon name="talk" size={18} />
+          <p>As conversas que você começar aparecerão aqui.</p>
+        </div>
       )}
       {notice === removedNotice && (mobile || mode === 'plano' || generate.error) && (
         <p className="chat-history-notice" role="status">
@@ -442,7 +475,13 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           <Icon name="back" size={16} /> Voltar à mesa de estudos
         </a>
         <div>
-          <Icon name="person" size={17} />
+          <span className="chat-avatar" aria-hidden="true">
+            {user ? (
+              Array.from(user.name.trim())[0]?.toLocaleUpperCase('pt-BR')
+            ) : (
+              <Icon name="sprout" size={18} />
+            )}
+          </span>
           <span>
             {user ? user.name : 'Estudo livre'}
             <small>{user ? roles[user.role] : 'Perfil deste navegador'}</small>
@@ -492,7 +531,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     </Dialog>
   );
   return (
-    <div className="chat-shell worktable">
+    <div
+      className="chat-shell worktable"
+      data-rail={railHidden ? 'closed' : 'open'}
+      data-room={mode}
+    >
       <a
         className="skip-link"
         href="#study-chat"
@@ -503,7 +546,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       >
         Pular para a conversa
       </a>
-      <aside className="chat-rail">{history(false)}</aside>
+      <aside className="chat-rail" id="chat-sidebar" aria-label="Navegação do assistente">
+        {history(false)}
+      </aside>
       <main
         ref={main}
         tabIndex={-1}
@@ -518,37 +563,76 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             <button
               className="chat-mobile-history"
               aria-label="Abrir histórico de conversas"
+              aria-haspopup="dialog"
               onClick={() => setPanel('historico')}
             >
-              <Icon name="menu" size={19} />
+              <Icon name="sidebar" size={20} />
             </button>
+            {railHidden && (
+              <button
+                type="button"
+                className="rail-toggle rail-expand"
+                id="chat-expand"
+                aria-label="Mostrar barra lateral"
+                aria-expanded="false"
+                aria-controls="chat-sidebar"
+                title="Mostrar barra lateral"
+                onClick={() => {
+                  setRailHidden(false);
+                  requestAnimationFrame(() =>
+                    document.querySelector<HTMLButtonElement>('.chat-brand-row button')?.focus(),
+                  );
+                }}
+              >
+                <Icon name="sidebar" size={18} />
+              </button>
+            )}
             <span className="chat-rubric">
-              <PrismMark /> Assistente Prisma
+              {mode === 'conversa'
+                ? 'Chat Prisma'
+                : mode === 'criar'
+                  ? 'Oficina Prisma'
+                  : 'Plano de estudo'}
             </span>
-            <span className="studio-badge">ESTÚDIO</span>
+            {(mode !== 'plano' || pupil) && <AIChooser compact disabled={busy || !!creation} />}
           </div>
-          {mode === 'conversa' ? (
-            <button className="chat-control" onClick={() => setPanel('estudo')} disabled={busy}>
-              <Icon name="compass" size={16} /> Personalizar estudo
-            </button>
-          ) : mode === 'criar' ? (
-            <button className="chat-control" onClick={() => setPanel('acervo')} disabled={busy}>
-              <Icon name="layers" size={16} /> Ver criações
-            </button>
-          ) : pupil ? (
-            <a className="chat-control" href="#/escola/ritmo">
-              Ver meu plano <Icon name="diagonal" size={14} />
-            </a>
-          ) : (
-            <span className="studio-access">Acesso individual</span>
-          )}
+          <div className="chat-bar-actions">
+            {thread && mode !== 'plano' && (
+              <button
+                type="button"
+                className="chat-erase"
+                aria-haspopup="dialog"
+                title="Excluir esta conversa"
+                aria-label="Excluir esta conversa"
+                disabled={busy}
+                onClick={() => askDelete({ id: thread.id, from: 'conversation' })}
+              >
+                <Icon name="trash" size={17} />
+              </button>
+            )}
+            {mode === 'conversa' ? (
+              <button
+                className="chat-control"
+                aria-label="Personalizar estudo"
+                title="Personalizar estudo"
+                onClick={() => setPanel('estudo')}
+                disabled={busy}
+              >
+                <Icon name="tune" size={17} /> <span>Personalizar estudo</span>
+              </button>
+            ) : mode === 'criar' ? (
+              <button className="chat-control" onClick={() => setPanel('acervo')} disabled={busy}>
+                <Icon name="layers" size={16} /> <span>Ver criações</span>
+              </button>
+            ) : pupil ? (
+              <a className="chat-control" href="#/escola/ritmo">
+                <span>Ver meu plano</span> <Icon name="calendar" size={16} />
+              </a>
+            ) : (
+              <span className="studio-access">Acesso individual</span>
+            )}
+          </div>
         </header>
-        <div className="studio-modebar">
-          <div className="chat-measure">
-            <ModeSwitch teacher={teacher} mode={mode} change={switchMode} busy={busy} />
-            {(mode !== 'plano' || pupil) && <AIChooser disabled={busy || !!creation} />}
-          </div>
-        </div>
         {mode === 'plano' ? (
           <div className="chat-body">
             <div className="chat-measure studio-week">
@@ -565,7 +649,6 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 pending={text}
                 busy={generate.busy}
                 pupil={schoolPractice}
-                remove={(id) => askDelete({ id, from: 'conversation' })}
                 openPiece={(i) => {
                   const t = thread?.turns[i];
                   if (t?.kind === 'artefato' && thread)
@@ -574,15 +657,13 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               />
             ) : mode === 'conversa' && generate.error ? (
               <header className="chat-measure recovery-heading">
-                <p className="studio-overline">CONVERSA EM ABERTO</p>
-                <h1>Seu rascunho foi mantido.</h1>
+                <h1>Seu rascunho está aqui.</h1>
               </header>
             ) : (
               <div className="chat-welcome chat-measure">
                 <StudioHero
                   key={mode}
                   mode={mode}
-                  preview={mode === 'conversa' ? () => setPanel('amostra') : undefined}
                   linked={linked}
                   example={mode === 'criar' ? () => setView({ art: example, id: null }) : undefined}
                 />
@@ -618,20 +699,24 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 <textarea
                   id="chat-draft"
                   ref={composer}
-                  rows={thread ? 2 : 3}
+                  rows={mode === 'conversa' ? 1 : thread ? 2 : 3}
+                  lang="pt-BR"
+                  spellCheck
                   placeholder={
                     mode === 'criar'
                       ? base
                         ? 'O que muda na nova versão?'
                         : 'Descreva o que você quer criar…'
-                      : thread
-                        ? 'Continue a conversa…'
-                        : 'Escreva sua pergunta ou ideia…'
+                      : generate.busy
+                        ? 'Aguarde ou cancele para editar…'
+                        : thread
+                          ? 'Continue a conversa…'
+                          : 'Pergunte ao Prisma…'
                   }
                   enterKeyHint={mode === 'conversa' ? 'send' : undefined}
                   aria-describedby={mode === 'conversa' ? 'chat-send-hint' : undefined}
                   maxLength={maxQuestion}
-                  value={text}
+                  value={mode === 'conversa' && generate.busy ? '' : text}
                   disabled={busy}
                   onChange={(e) => draft(e.target.value)}
                   onKeyDown={(e) => {
@@ -668,20 +753,6 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                     <div className="chat-input-options">
                       <button
                         type="button"
-                        className="chat-focus"
-                        onClick={() => setPanel('estudo')}
-                        disabled={busy}
-                        title={
-                          linked
-                            ? `${topic.label} · ${levels[level].label}`
-                            : 'Vincular um capítulo, se desejar'
-                        }
-                      >
-                        <Icon name={linked ? 'target' : 'globe'} size={15} />
-                        <span>{linked ? topic.label : 'Tema livre'}</span>
-                      </button>
-                      <button
-                        type="button"
                         className="chat-context-chip"
                         aria-haspopup="dialog"
                         aria-label={
@@ -693,8 +764,35 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                         onClick={() => setPanel('contexto')}
                         disabled={busy}
                       >
-                        <Icon name="layers" size={14} /> Contexto{' '}
+                        <Icon name="plus" size={16} /> <span>Contexto</span>{' '}
                         {sourceCount > 0 && <b aria-hidden="true">{sourceCount}</b>}
+                      </button>
+                      <button
+                        type="button"
+                        className="chat-focus"
+                        onClick={() => setPanel('estudo')}
+                        disabled={busy}
+                        title={
+                          linked
+                            ? `${topic.label} · ${levels[level].label}`
+                            : 'Vincular um capítulo, se desejar'
+                        }
+                      >
+                        <Icon name={linked ? 'target' : 'book'} size={16} />
+                        <span>{linked ? topic.label : 'Tema livre'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="web-setting"
+                        aria-pressed={prefs.value.web}
+                        aria-label={`Pesquisa na web: ${prefs.value.web ? 'automática' : 'desligada'}`}
+                        title={`Pesquisa na web ${prefs.value.web ? 'automática' : 'desligada'}. Alternar a consulta a fontes públicas.`}
+                        disabled={busy}
+                        onClick={() => prefs.update((old) => ({ ...old, web: !old.web }))}
+                      >
+                        <Icon name="globe" size={16} />
+                        <span>Web</span>
+                        <i aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -733,39 +831,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                   </button>
                 </div>
               </form>
-              {mode === 'conversa' && (
-                <p className="chat-footnote chat-send-hint">
-                  <button
-                    type="button"
-                    className="web-setting"
-                    aria-pressed={prefs.value.web}
-                    disabled={busy}
-                    title="Ativar ou desativar a consulta pelo tema da pergunta na Wikipédia e na Agência IBGE Notícias"
-                    onClick={() => prefs.update((old) => ({ ...old, web: !old.web }))}
-                  >
-                    <Icon name="globe" size={14} /> Pesquisa na web{' '}
-                    <b>{prefs.value.web ? 'Auto' : 'Não'}</b>
-                  </button>
-                  <span id="chat-send-hint">
-                    Enter envia à AI Horde.
-                    {thread && sources.history ? ' Pode incluir até 3 trocas recentes.' : ''} Evite
-                    dados pessoais.
-                    <span className="sr-only">
-                      {prefs.value.web
-                        ? ' A pesquisa automática pode consultar a Wikipédia e o IBGE pelo tema da mensagem.'
-                        : ' Pesquisa na web desligada.'}
-                    </span>
-                  </span>{' '}
-                  <button type="button" onClick={() => setPanel('ficha')}>
-                    Estudar sem IA
-                  </button>
-                </p>
-              )}
               {!thread && !busy && !(mode === 'conversa' && generate.error) && (
                 <div className="studio-ideas">
-                  <p className="studio-overline">
-                    {mode === 'criar' ? 'PONTOS DE PARTIDA' : 'PARA COMEÇAR'}
-                  </p>
+                  {mode === 'criar' && <p className="studio-overline">PONTOS DE PARTIDA</p>}
                   <div className="chat-starters">
                     {(mode === 'criar' ? artStarters : chatStarters).map(
                       ([icon, title, prompt], i) => (
@@ -787,11 +855,25 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                         >
                           <Icon name={icon} size={16} />
                           {title}
-                          <Icon name="diagonal" size={13} />
+                          {mode === 'criar' && <Icon name="diagonal" size={13} />}
                         </button>
                       ),
                     )}
                   </div>
+                </div>
+              )}
+              {mode === 'conversa' && (
+                <div className="chat-local-actions">
+                  {!thread && !busy && (
+                    <button type="button" onClick={() => setPanel('amostra')}>
+                      <Icon name="play" size={13} />
+                      Ver exemplo de resposta
+                    </button>
+                  )}
+                  <button type="button" onClick={() => setPanel('ficha')}>
+                    <Icon name="book" size={14} />
+                    Estudar sem IA
+                  </button>
                 </div>
               )}
               {mode === 'criar' && !recipe && (
@@ -805,7 +887,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 </p>
               )}
               <div
-                className={'chat-status' + (generate.busy ? ' sr-only' : '')}
+                className={
+                  'chat-status' +
+                  (generate.busy || (feedback === 'Resposta recebida.' && !generate.error)
+                    ? ' sr-only'
+                    : '')
+                }
                 role="status"
                 data-tone={generate.error ? 'aviso' : notice ? 'ok' : undefined}
               >
@@ -827,7 +914,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 </p>
               )}
               {(!book.persistent || !prefs.persistent) && (
-                <p>
+                <p className="chat-limit">
                   O navegador bloqueou o armazenamento. As mudanças duram só até sair deste perfil
                   ou recarregar.
                 </p>
@@ -842,12 +929,27 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             </div>
           </div>
         )}
-        <footer className="chat-footer">
-          <span>
-            Sistema Prisma <i>/</i> Estúdio de criação e estudo
-          </span>
-          <span>Respostas da IA podem conter erros.</span>
-        </footer>
+        {mode === 'conversa' ? (
+          <footer className="conversation-note" id="chat-send-hint">
+            <Icon name="shield" size={13} />
+            <span>
+              Sua mensagem vai para a AI Horde. Evite dados pessoais e confira as respostas.
+              {thread && sources.history && ' O envio pode incluir até três trocas recentes.'}
+              <span className="sr-only">
+                {' '}
+                Enter envia; Shift + Enter insere uma nova linha.{' '}
+                {prefs.value.web
+                  ? 'A pesquisa automática pode consultar a Wikipédia e o IBGE.'
+                  : 'Pesquisa na web desligada.'}
+              </span>
+            </span>
+          </footer>
+        ) : (
+          <footer className="chat-footer">
+            <span>Sistema Prisma</span>
+            <span>Respostas da IA podem conter erros.</span>
+          </footer>
+        )}
       </main>
       {(panel === 'historico' || deletion) && (
         <Dialog

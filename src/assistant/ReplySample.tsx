@@ -21,7 +21,7 @@ export function ReplySample({ close }: { close: () => void }) {
           </span>{' '}
           Assistente Prisma
         </h3>
-        <ReplyText key={take} text={passage} arrive />
+        <ReplyText key={take} text={passage} demo />
       </article>
       <div className="sample-actions">
         <button

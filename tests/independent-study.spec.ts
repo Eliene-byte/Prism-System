@@ -103,7 +103,12 @@ test('Auto, Rápido e Pro escolhem trabalhadores compatíveis sem expor identifi
   page,
 }) => {
   let catalogues = 0;
-  const sends: { model: string; max_tokens: number; reasoning_effort: string }[] = [];
+  const sends: {
+    models?: string[];
+    model?: string;
+    max_tokens: number;
+    reasoning_effort: string;
+  }[] = [];
   await page.route(origin + '/models', (r) => {
     catalogues++;
     return r.fulfill({
@@ -134,7 +139,7 @@ test('Auto, Rápido e Pro escolhem trabalhadores compatíveis sem expor identifi
     sends.push(body);
     return r.fulfill({
       json: {
-        model: body.model,
+        model: body.models?.at(-1) ?? body.model,
         choices: [
           {
             finish_reason: 'stop',
@@ -156,14 +161,17 @@ test('Auto, Rápido e Pro escolhem trabalhadores compatíveis sem expor identifi
   ] as const;
   for (const [i, [choice, label]] of choices.entries()) {
     await select.selectOption(choice);
-    expect(catalogues).toBe(i);
+    expect(catalogues).toBe(i === 0 ? 0 : 1);
     expect(sends).toHaveLength(i);
     await page.getByLabel('Sua mensagem ao assistente').fill('O que é uma diagonal?');
     await page.getByRole('button', { name: 'Enviar mensagem' }).click();
     await expect(page.locator('.reply-source')).toHaveCount(i + 1);
     await expect(page.locator('.reply-source').last()).toContainText('IA · ' + label);
-    expect(sends[i].model).toBe(ids[i]);
-    expect(sends[i].max_tokens).toBe(i === 1 ? 512 : 1024);
+    expect(sends[i].models).toEqual(
+      i === 0 ? [ids[1], ids[0], ids[2]] : i === 1 ? [ids[1], ids[0]] : undefined,
+    );
+    expect(sends[i].model).toBe(i === 2 ? ids[2] : undefined);
+    expect(sends[i].max_tokens).toBe([512, 256, 1024][i]);
     expect(sends[i].reasoning_effort).toBe(i === 2 ? 'low' : 'none');
     expect(await page.locator('body').textContent()).not.toMatch(/internal-free-/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -177,7 +185,7 @@ test('Auto, Rápido e Pro escolhem trabalhadores compatíveis sem expor identifi
   await page.getByRole('button', { name: 'Preparar trilha com IA' }).click();
   await expect(page.getByRole('dialog')).toContainText('Modo de IA: Pro');
   await page.getByRole('button', { name: 'Voltar sem enviar' }).click();
-  expect(catalogues).toBe(3);
+  expect(catalogues).toBe(1);
   const account = { name: 'Direção', handle: 'direcao', password: crypto.randomUUID() };
   await post(page.request, '/cadastrar', { school: 'Escola de teste', ...account });
   const {

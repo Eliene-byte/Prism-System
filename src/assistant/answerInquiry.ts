@@ -1,3 +1,5 @@
+import type { ChatCatalogue } from './modelRoute';
+import { reviewPortuguese } from './portuguese';
 import type { AIMode } from './aiMode';
 import { lookupSignal, needsEvidence, type Inquiry } from './inquiry';
 import { complete, ProviderUnavailable, OutputBudgetError, type AIMessage } from './provider';
@@ -50,6 +52,7 @@ export function citesReadings(text: string, count: number) {
 type Answer = { aiMode: AIMode; content: string; readings?: Readings };
 export async function answerInquiry({
   messages,
+  catalogue,
   aiMode,
   plan,
   compact,
@@ -58,6 +61,7 @@ export async function answerInquiry({
   progress,
 }: {
   messages: AIMessage[];
+  catalogue: ChatCatalogue;
   aiMode: AIMode;
   plan: Inquiry;
   compact: boolean;
@@ -78,6 +82,7 @@ export async function answerInquiry({
   }
   const generate = async (input: AIMessage[], grounded: boolean) => {
     const answer = await complete(input, signal, {
+      chat: { catalogue, progress },
       aiMode,
       budget: compact ? 'compact' : 'standard',
       verify: check,
@@ -87,12 +92,15 @@ export async function answerInquiry({
         progress(
           grounded ? 'Preparando a síntese com as fontes…' : 'Aguardando resposta da AI Horde…',
         ),
+    }).catch((error) => {
+      catalogue.clear();
+      throw error;
     });
     if (/<\/?(?:think|reasoning|analysis)(?:\s|>)/i.test(answer.content))
       throw new Error(
         'O modelo não separou a resposta das anotações internas. Seu texto foi preservado.',
       );
-    return answer;
+    return { ...answer, content: reviewPortuguese(answer.content, messages.at(-1)!.content) };
   };
   if (plan.requested && plan.pause === 'desligada')
     throw Error(

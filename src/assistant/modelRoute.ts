@@ -1,0 +1,122 @@
+import type { AIMode } from './aiMode';
+
+type Card = {
+  id: string;
+  context: number;
+  output: number;
+  workers: number;
+  pressure: number;
+  reasoning: boolean;
+  json: boolean;
+};
+export type Policy = {
+  aiMode: AIMode;
+  budget?: 'standard' | 'compact';
+  effort?: 'none' | 'low';
+  json?: boolean;
+};
+// Keep only public routing metadata in memory in the mounted conversation room.
+// No prompts, credentials, school records or answers belong in this cache.
+export class ChatCatalogue {
+  private snapshot?: { cards: Card[]; until: number };
+  read() {
+    return this.snapshot && Date.now() < this.snapshot.until ? this.snapshot.cards : undefined;
+  }
+  keep(cards: Card[]) {
+    this.snapshot = cards.length ? { cards, until: Date.now() + 20_000 } : undefined;
+  }
+  clear() {
+    this.snapshot = undefined;
+  }
+}
+export function readCards(raw: unknown): Card[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  return raw.flatMap((c) => {
+    if (
+      c?.owned_by !== 'aihorde' ||
+      typeof c.id !== 'string' ||
+      !c.id.trim() ||
+      c.id.length > 180 ||
+      seen.has(c.id) ||
+      !Number.isFinite(c.context_length) ||
+      !Number.isFinite(c.top_provider?.max_completion_tokens) ||
+      !Number.isFinite(c.x_horde?.workers) ||
+      c.x_horde.workers < 1 ||
+      !Array.isArray(c.supported_parameters)
+    )
+      return [];
+    seen.add(c.id);
+    return [
+      {
+        id: c.id,
+        context: c.context_length,
+        output: c.top_provider.max_completion_tokens,
+        workers: c.x_horde.workers,
+        pressure:
+          Number.isFinite(c.x_horde.queued) && c.x_horde.queued >= 0
+            ? c.x_horde.queued / c.x_horde.workers
+            : Infinity,
+        reasoning: c.supported_parameters.includes('reasoning_effort'),
+        json: c.supported_parameters.includes('response_format'),
+      },
+    ];
+  });
+}
+export function selectRoute(cards: Card[], input: number, p: Policy, chat: boolean) {
+  const fast = p.aiMode === 'rapido',
+    pro = p.aiMode === 'pro';
+  function outputTarget() {
+    if (!chat) return p.budget === 'standard' && !fast ? 1024 : 512;
+    if (fast && p.budget === 'compact') return 200;
+    if (fast || p.budget === 'compact') return 256; // One complete idea, up to 45 words.
+    if (pro) return 1024;
+    return p.effort === 'low' ? 768 : 512; // Room for analysis or source citations when needed.
+  }
+  const wanted = outputTarget();
+  const budget = (c: Card) => Math.floor(Math.min(wanted, c.output, c.context - input));
+  // Beyond this tier, a still bigger context need not mean a longer wait for Pro.
+  const contextTier = (c: Card) => (chat ? Math.min(c.context, 32768) : c.context);
+  const ranked = cards
+    .filter((c) => budget(c) >= 200)
+    .sort((a, b) => {
+      const format = p.json ? Number(b.json) - Number(a.json) : 0,
+        capacity = budget(b) - budget(a),
+        reason = Number(b.reasoning) - Number(a.reasoning),
+        queue = a.pressure - b.pressure || b.workers - a.workers;
+      if (format) return format;
+      if (fast) return queue || capacity;
+      if (pro) return capacity || contextTier(b) - contextTier(a) || reason || queue;
+      if (chat) return capacity || (p.effort === 'low' ? reason : 0) || queue || reason;
+      return (p.budget ? reason || capacity : 0) || queue;
+    });
+  const first = ranked[0];
+  if (!first) return null;
+  const tokens = budget(first);
+  // The front can dispatch ONE job to the first available eligible worker in
+  // the list. Never race several POSTs, change provider or silently retry.
+  const compatible = chat
+    ? ranked
+        .filter(
+          (c) =>
+            budget(c) >= tokens &&
+            (!p.json || !first.json || c.json) &&
+            (!pro || contextTier(c) >= contextTier(first)) &&
+            (!(first.reasoning && (pro || p.effort === 'low')) || c.reasoning) &&
+            (!fast || c.pressure <= first.pressure + 1),
+        )
+        .slice(0, 3)
+    : [first];
+  return {
+    ids: compatible.map((c) => c.id),
+    tokens,
+    json: p.json && first.json,
+    effort: compatible.every((c) => c.reasoning)
+      ? p.budget === 'standard' && tokens >= 768
+        ? pro && !p.json
+          ? 'low'
+          : (p.effort ?? 'none')
+        : 'none'
+      : undefined,
+  };
+}

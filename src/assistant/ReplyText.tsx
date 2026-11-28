@@ -11,7 +11,7 @@ import {
 import { Icon } from '../components/Marks';
 import type { Source } from './research';
 
-// One semantic copy of the accepted text, never a token-by-token live region.
+// Real replies are immediately readable. Only the explicitly opened local demo animates.
 // The static and animated paths share the same safe, small markup vocabulary.
 const settleMs = 300,
   maxLeadMs = 2600;
@@ -138,12 +138,12 @@ function layOut(text: string, animate: boolean, sources?: Source[]) {
 export const motionQuery = '(prefers-reduced-motion: no-preference)';
 export const ReplyText = memo(function ReplyText({
   text,
-  arrive = false,
+  demo = false,
   sources,
 }: {
   sources?: Source[];
   text: string;
-  arrive?: boolean;
+  demo?: boolean;
 }) {
   const [finished, setFinished] = useState(false);
   const skip = useRef<HTMLButtonElement>(null);
@@ -156,10 +156,10 @@ export const ReplyText = memo(function ReplyText({
     () =>
       layOut(
         text,
-        arrive && !finished && !document.hidden && window.matchMedia(motionQuery).matches,
+        demo && !finished && !document.hidden && window.matchMedia(motionQuery).matches,
         sources,
       ),
-    [text, arrive, finished, sources],
+    [text, demo, finished, sources],
   );
   useEffect(() => {
     if (!duration) return;

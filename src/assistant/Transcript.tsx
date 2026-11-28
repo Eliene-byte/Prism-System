@@ -8,6 +8,40 @@ import { StudyLinks } from './StudyControls';
 import { ReplyText, motionQuery } from './ReplyText';
 import { approaches } from './inquiry';
 import { SourceNotes } from './SourceNotes';
+import type { Readings } from './research';
+
+function CopyReply({ text, readings }: { text: string; readings?: Readings }) {
+  const [notice, setNotice] = useState('');
+  async function copy() {
+    try {
+      const links = readings?.sources.map(
+        (source, i) => `[${i + 1}] ${source.title}: ${source.url}`,
+      );
+      await navigator.clipboard.writeText(
+        links?.length ? [text, 'Fontes:', ...links].join('\n') : text,
+      );
+      setNotice('Resposta copiada.');
+    } catch {
+      setNotice('Selecione o texto para copiar a resposta.');
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="reply-copy"
+        aria-label="Copiar resposta"
+        title="Copiar resposta"
+        onClick={copy}
+      >
+        <Icon name={notice === 'Resposta copiada.' ? 'check' : 'copy'} />
+      </button>
+      <span className="reply-copy-feedback" role="status">
+        {notice}
+      </span>
+    </>
+  );
+}
 
 export function Transcript({
   thread,
@@ -16,7 +50,6 @@ export function Transcript({
   arrival,
   pupil,
   openPiece,
-  remove,
 }: {
   thread?: Thread;
   pending: string;
@@ -24,7 +57,6 @@ export function Transcript({
   arrival: string | null;
   pupil: boolean;
   openPiece: (i: number) => void;
-  remove: (id: string) => void;
 }) {
   const transcript = useRef<HTMLElement>(null),
     current = useRef<HTMLElement>(null),
@@ -87,20 +119,7 @@ export function Transcript({
   }, [id, count, isPending, arrival]);
   return (
     <>
-      <header className="chat-session-line chat-measure">
-        <h1>Conversa atual</h1>
-        {thread && (
-          <button
-            className="chat-erase"
-            disabled={isPending}
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => remove(thread.id)}
-          >
-            <Icon name="trash" size={15} /> Excluir esta conversa
-          </button>
-        )}
-      </header>
+      <h1 className="sr-only">Conversa atual</h1>
       <section
         className="chat-transcript"
         aria-label="Mensagens da conversa"
@@ -116,7 +135,7 @@ export function Transcript({
             return (
               <section className="chat-exchange" aria-label={'Troca ' + (i + 1)} key={i}>
                 <div className={'chat-user' + (t ? '' : ' is-outgoing')}>
-                  <span>Você</span>
+                  <span className="sr-only">Você</span>
                   <p>{t ? t.ask : pending}</p>
                 </div>
                 {t ? (
@@ -134,21 +153,21 @@ export function Transcript({
                     {t.kind === 'artefato' ? (
                       <ArtifactTile art={t.artifact} open={() => openPiece(i)} />
                     ) : (
-                      <ReplyText
-                        key={token}
-                        text={t.reply}
-                        arrive={fresh}
-                        sources={t.readings?.sources}
-                      />
+                      <ReplyText key={token} text={t.reply} sources={t.readings?.sources} />
                     )}
-                    <small className="reply-source">
-                      {t.kind !== 'artefato' && t.readings
-                        ? 'Síntese com fontes · '
-                        : t.kind !== 'artefato' && t.approach
-                          ? `${approaches[t.approach][0]} · `
-                          : ''}
-                      IA · {aiModes[t.aiMode].label}
-                    </small>
+                    <div className="reply-tools">
+                      <small className="reply-source">
+                        {t.kind !== 'artefato' && t.readings
+                          ? 'Síntese com fontes · '
+                          : t.kind !== 'artefato' && t.approach
+                            ? `${approaches[t.approach][0]} · `
+                            : ''}
+                        IA · {aiModes[t.aiMode].label}
+                      </small>
+                      {t.kind !== 'artefato' && (
+                        <CopyReply key={token} text={t.reply} readings={t.readings} />
+                      )}
+                    </div>
                     {t.kind !== 'artefato' && t.readings && <SourceNotes pack={t.readings} />}
                     {i === count - 1 &&
                       !isPending &&

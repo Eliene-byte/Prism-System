@@ -135,7 +135,7 @@ test('Enter deliberado envia uma vez: espaço em branco, quebra de linha, compos
   expect(m.counts()).toEqual([1, 1]);
 });
 
-test('a espera acompanha a solicitação; só a resposta aceita ganha tokens e o histórico reabre inteiro e sem repetir a animação', async ({
+test('a espera acompanha a solicitação; a resposta aceita e o histórico são legíveis sem a espera de uma animação', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -156,14 +156,14 @@ test('a espera acompanha a solicitação; só a resposta aceita ganha tokens e o
   m.deliver();
   await expect(page.locator('.chat-thinking')).toHaveCount(0);
   const turn = page.locator('.chat-reply');
-  await expect(turn.getByRole('button', { name: 'Mostrar tudo' })).toBeVisible();
+  await expect(turn.getByRole('button', { name: 'Mostrar tudo' })).toHaveCount(0);
   await expect(turn.locator('strong')).toHaveText('separar as cores');
   await expect(turn.locator('ol')).toHaveAttribute('start', '3');
   await expect(turn.locator('ul li')).toHaveCount(2);
   expect(
     JSON.parse((await page.evaluate((k) => sessionStorage.getItem(k), key))!)[0].turns[0].reply,
   ).toBe(reply);
-  await expect(turn.locator('.ink-token')).toHaveCount(0, { timeout: 4000 });
+  expect(await turn.locator('.ink-token').count()).toBe(0);
   await expect(turn.locator('p')).toContainText('sair do vidro. 🌈');
   expect(
     await turn.locator('p').evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
@@ -262,7 +262,7 @@ test('com movimento reduzido, voltar para ler o início durante a espera preserv
   );
 });
 
-test('resposta extensa mantém largura, duração limitada e o texto exato; palavras, emoji e ênfase não são cortados', async ({
+test('resposta extensa mantém largura e o texto exato, sem efeito de digitação; palavras, emoji e ênfase não são cortados', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -274,22 +274,11 @@ test('resposta extensa mantém largura, duração limitada e o texto exato; pala
   await page.goto('/#/assistente');
   await submitChat(page, 'Investigar por partes.');
   m.deliver();
-  await page.getByRole('button', { name: 'Mostrar tudo' }).waitFor();
-  const pulses = page.locator('.ink-token');
-  const { n, ms, limit, width } = await pulses.evaluateAll((nodes) => ({
-    n: nodes.length,
-    ms: Math.max(
-      ...nodes.map((n) => parseFloat((n as HTMLElement).style.getPropertyValue('--ink-at'))),
-    ),
-    limit: document.querySelector('.chat-transcript')!.clientWidth,
-    width: document.querySelector('.chat-transcript')!.scrollWidth,
-  }));
-  expect(n).toBeGreaterThan(1);
-  expect(n).toBeLessThanOrEqual(96);
-  expect(ms).toBeLessThanOrEqual(2600);
-  expect(width).toBe(limit);
-  await expect(pulses).toHaveCount(0, { timeout: 4000 });
-  expect(await page.locator('.chat-reply .reply-prose').allTextContents()).toEqual([first, last]);
   await expect(page.locator('.chat-reply strong')).toHaveText(last);
+  expect(await page.locator('.ink-token,.ink-skip').count()).toBe(0);
+  expect(
+    await page.locator('.chat-transcript').evaluate((el) => el.scrollWidth === el.clientWidth),
+  ).toBe(true);
+  expect(await page.locator('.chat-reply .reply-prose').allTextContents()).toEqual([first, last]);
   expect(m.counts()).toEqual([1, 1]);
 });

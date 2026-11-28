@@ -408,7 +408,7 @@ test('tentativa curta pode encontrar leituras sem gerar de novo nem transmitir u
   await expect(page.locator('.chat-status')).toContainText('nenhum segundo pedido');
   await expect(notes(page).getByRole('link')).toHaveAttribute('href', url);
   expect(queries).toEqual(['xiloteca']);
-  expect(m.sent.map((b) => b.max_tokens)).toEqual([1024, 512]);
+  expect(m.sent.map((b) => b.max_tokens)).toEqual([512, 256]);
   expect(m.sent[1].reasoning_effort).toBe('none');
   await expect(input(page)).toHaveValue('O que é uma xiloteca?');
   await expect(page.locator('.chat-reply')).toHaveCount(0);

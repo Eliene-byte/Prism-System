@@ -61,9 +61,9 @@ export function ChatContext({
       </p>
       <h2>O que acompanha a sua pergunta?</h2>
       <p>
-        Ao enviar, sua mensagem vai à AI Horde, uma rede de computadores voluntários que também
-        recebe seu endereço de internet. Evite nomes, contatos e material sigiloso. Abrir estas
-        opções não envia nada.
+        Quando você envia uma mensagem, a AI Horde recebe o texto e seu endereço de internet. Essa
+        rede usa computadores de voluntários. Evite nomes, contatos e informações sigilosas. Abrir
+        estas opções não envia nada.
       </p>
       <fieldset>
         <legend>Registros só para o próximo envio</legend>

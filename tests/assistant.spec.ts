@@ -190,7 +190,8 @@ test('área própria, teclado, conversa com contexto, nova conversa, voltar e ex
   await send(page);
   await expect(page.locator('.chat-thread-open')).toHaveCount(2);
   expect(m.requests[3].messages).toHaveLength(2);
-  expect(m.calls()).toBe(4);
+  expect(m.calls()).toBe(1);
+  expect(m.requests).toHaveLength(4);
   await page.reload();
   await expect(page.locator('.chat-user')).toContainText('Quero estudar luz.');
   await page.locator('.chat-thread-open').filter({ hasText: 'O que é o contorno?' }).click();

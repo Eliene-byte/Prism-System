@@ -175,8 +175,8 @@ export function StudyControls({
           </button>
         )}
         <p>
-          Uma questão sem correção não vale zero. Estes registros só vão à IA se você os selecionar
-          em Contexto antes de enviar a mensagem.
+          Uma questão sem correção não vale zero. Esses registros só são enviados à IA se você os
+          selecionar em Contexto antes de enviar a mensagem.
         </p>
       </details>
       <StudyLinks topic={topic} level={level} pupil={pupil} />

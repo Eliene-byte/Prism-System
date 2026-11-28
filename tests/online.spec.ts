@@ -357,7 +357,7 @@ test('conversa do aluno: corte não vira resposta; tentativa curta só ocorre po
   await expect(page.locator('.chat-reply').last()).toContainText('Observe a borda clara');
   expect(sent[2].messages).toEqual(compact);
   expect(sent[2].messages).toHaveLength(2);
-  expect(sent.map((b) => b.max_tokens)).toEqual([1024, 1024, 512]);
+  expect(sent.map((b) => b.max_tokens)).toEqual([512, 768, 256]);
   expect(sent[2].messages[0].content).toContain('45 palavras');
   expect(JSON.stringify(sent[2])).not.toMatch(
     /historico_escolar|Trecho inacabado|Que cores você vê/,
