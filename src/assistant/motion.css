@@ -329,14 +329,9 @@
     transform: translateX(117px);
   }
 }
-@keyframes prism-ink-flow {
-  /* Start in readable, lighter ink. Do not hide words, jiggle glyphs or
-     insert cursors. Selection and line breaks stay identical throughout. */
+@keyframes prism-marker-in {
   from {
-    opacity: 0.66;
-  }
-  to {
-    opacity: 1;
+    color: transparent;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -412,9 +407,18 @@
   .chat-status[data-tone] {
     animation: prism-rise 0.28s var(--motion-out) backwards;
   }
-  /* Only the newest accepted text / deliberate demo has this attribute. */
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .reply-prose[data-ink-flow] {
+    --ink-entrance: 320ms cubic-bezier(0.22, 0, 0.24, 1);
+  }
+  /* Backwards fill keeps each not-yet-started run transparent, in its final
+     line box. Overlapping fades, not a cursor, blur or per-frame text edits. */
   .reply-prose[data-ink-flow] .ink-token {
-    animation: prism-ink-flow 360ms cubic-bezier(0.24, 0.08, 0.24, 1) var(--ink-at) backwards;
+    animation: prism-fade var(--ink-entrance) var(--ink-at) backwards;
+  }
+  .reply-prose[data-ink-flow] > .ink-row::marker {
+    animation: prism-marker-in var(--ink-entrance) var(--ink-at) backwards;
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -429,7 +433,7 @@
     transform: translateY(-1px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media print, (prefers-reduced-motion: reduce), (forced-colors: active) {
   .sample-replay {
     display: none;
   }

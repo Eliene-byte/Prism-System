@@ -17,7 +17,9 @@ const send = (p: Page) => p.getByRole('button', { name: 'Enviar mensagem', exact
 // Hold only the local ink animation so tests can inspect a frame or use its
 // shortcut even on a slow CI worker. Removing the style lets the real CSS finish.
 const holdInk = (p: Page) =>
-  p.addStyleTag({ content: '.ink-token { animation-play-state: paused !important; }' });
+  p.addStyleTag({
+    content: '.ink-token, .ink-row::marker { animation-play-state: paused !important; }',
+  });
 
 async function submitChat(p: Page, ask: string) {
   await draft(p).fill(ask);
@@ -76,14 +78,30 @@ test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento re
   await trigger.click();
   const sample = page.getByRole('dialog', { name: 'Exemplo de resposta' });
   await expect(sample).toContainText('SEM IA');
-  const opacity = await sample.locator('.ink-token').evaluateAll((nodes) => {
-    // Seek both ends to the same frame: the first words are settling while the
-    // last are still lighter. All words already occupy their final line boxes.
-    for (const node of nodes) for (const a of node.getAnimations()) a.currentTime = 190;
-    return [nodes[0], nodes.at(-1)!].map((n) => Number(getComputedStyle(n).opacity));
+  const frames = await sample.locator('.ink-token').evaluateAll((nodes) => {
+    // Seek the actual CSS animations, not a JS approximation or a timed screenshot.
+    const frame = (ms: number) => {
+      for (const n of nodes) for (const a of n.getAnimations()) a.currentTime = ms;
+      return nodes.map((n) => Number(getComputedStyle(n).opacity));
+    };
+    return {
+      words: nodes.map((n) => n.textContent!.trim()),
+      start: frame(0),
+      early: frame(110),
+      later: frame(230),
+      middle: frame(550),
+    };
   });
-  expect(opacity[0]).toBeGreaterThan(opacity[1]);
-  expect(opacity[1]).toBeGreaterThan(0.6);
+  expect(frames.words.length).toBeGreaterThan(1);
+  expect(frames.words.every((w) => /^\S+$/u.test(w))).toBe(true);
+  expect(frames.start.every((v) => v === 0)).toBe(true);
+  expect(frames.early[0]).toBeGreaterThan(0);
+  expect(frames.later[0]).toBeGreaterThan(frames.early[0]);
+  expect(frames.later[0]).toBeLessThan(1);
+  expect(frames.middle[0]).toBe(1);
+  expect(frames.middle.filter((v) => v > 0 && v < 1).length).toBeGreaterThan(1);
+  expect(frames.middle.at(-1)).toBe(0);
+  expect(frames.middle).toEqual([...frames.middle].sort((a, b) => b - a));
   const skip = sample.getByRole('button', { name: 'Mostrar tudo' });
   await skip.focus();
   await skip.press('Enter');
@@ -113,6 +131,23 @@ test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento re
   expect(external).toBe(0);
   expect(await page.evaluate((k) => sessionStorage.getItem(k), key)).toBeNull();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('o link de demonstração abre o exemplo diretamente e volta ao chat sem enviar uma pergunta', async ({
+  page,
+}) => {
+  const m = await provider(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/assistente/exemplo');
+  const sample = page.getByRole('dialog', { name: 'Exemplo de resposta' });
+  await expect(sample).toContainText('SEM IA');
+  await expect(sample.getByRole('button', { name: 'Rever efeito' })).toBeVisible();
+  await sample.getByRole('button', { name: 'Fechar janela' }).click();
+  await expect(page).toHaveURL(/#\/assistente$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(draft(page)).toBeEditable();
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), key)).toBeNull();
+  expect(m.counts()).toEqual([0, 0]);
 });
 
 test('Enter deliberado envia uma vez: espaço em branco, quebra de linha, composição e tecla mantida não iniciam geração', async ({
@@ -147,7 +182,7 @@ test('Enter deliberado envia uma vez: espaço em branco, quebra de linha, compos
   expect(m.counts()).toEqual([1, 1]);
 });
 
-test('a espera usa o prisma; só a nova resposta aceita recebe a onda, sem bloquear a leitura nem repetir no histórico', async ({
+test('a espera usa o prisma; o aparecimento das palavras só começa no texto aceito e não se repete no histórico', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -173,10 +208,18 @@ test('a espera usa o prisma; só a nova resposta aceita recebe a onda, sem bloqu
   expect(
     JSON.parse((await page.evaluate((k) => sessionStorage.getItem(k), key))!)[0].turns[0].reply,
   ).toBe(reply);
-  await expect(turn.locator('.ink-token').first()).toHaveCSS('animation-name', 'prism-ink-flow');
+  await expect(turn.locator('.ink-token').last()).toHaveCSS('opacity', '0');
+  expect(await turn.locator('ol').ariaSnapshot()).toContain('Descreva o que mudou.');
+  const markerColor = () =>
+    turn
+      .locator('ol li')
+      .last()
+      .evaluate((el) => getComputedStyle(el, '::marker').color);
+  expect(await markerColor()).toBe('rgba(0, 0, 0, 0)');
   await hold.evaluate((el) => (el as HTMLStyleElement).remove());
   await expect(turn.locator('.ink-skip,[data-ink-flow]')).toHaveCount(0);
   await expect(turn.locator('.ink-token').last()).toHaveCSS('opacity', '1');
+  expect(await markerColor()).not.toBe('rgba(0, 0, 0, 0)');
   await expect(turn.locator('p')).toContainText('sair do vidro. 🌈');
   expect(
     await turn.locator('p').evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
@@ -294,7 +337,8 @@ test('onda curta mesmo em resposta extensa: orçamento de grupos, seleção, lar
   expect(timings.length).toBeLessThanOrEqual(64);
   expect(timings[0].delay).toBe(0);
   expect(timings.at(-1)!.delay).toBeGreaterThan(0);
-  expect(Math.max(...timings.map((t) => Number(t.endTime)))).toBeLessThanOrEqual(840);
+  // The CSS values are integer milliseconds; Chromium converts via seconds.
+  expect(Math.round(Math.max(...timings.map((t) => Number(t.endTime))))).toBeLessThanOrEqual(1400);
   const frame = () =>
     page
       .locator('.reply-prose')
@@ -365,4 +409,29 @@ test('muitos blocos curtos conservam a formatação sem multiplicar animações'
   await expect(turn.locator('ol li').last()).toHaveText('Ponto 80: observe.');
   await expect(turn.locator('.ink-token,.ink-skip,[data-ink-flow]')).toHaveCount(0);
   expect(m.counts()).toEqual([1, 1]);
+});
+
+test('a impressão não congela palavras invisíveis; as cores forçadas dão acesso imediato ao texto', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const m = await provider(page, 'Observe.');
+  await page.goto('/#/assistente');
+  await holdInk(page);
+  await submitChat(page, 'Uma palavra?');
+  m.deliver();
+  const token = page.locator('.chat-reply .ink-token');
+  await expect(token).toHaveCount(1);
+  await expect(token).toHaveCSS('opacity', '0');
+  await page.emulateMedia({ media: 'print' });
+  await expect(token).toHaveCSS('opacity', '1');
+  await expect(page.locator('.ink-skip,[data-ink-flow]')).toHaveCount(0);
+  await page.emulateMedia({ media: 'screen', forcedColors: 'active' });
+  await submitChat(page, 'E agora?');
+  const replies = page.locator('.chat-reply');
+  await expect(replies).toHaveCount(2);
+  await expect(replies.last().locator('.reply-prose')).toHaveText('Observe.');
+  await page.emulateMedia({ forcedColors: 'none' });
+  await expect(replies.last().locator('.ink-skip,.ink-token')).toHaveCount(0);
+  expect(m.counts()).toEqual([1, 2]);
 });

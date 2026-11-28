@@ -12,22 +12,19 @@ import { Icon } from '../components/Marks';
 import type { Source } from './research';
 
 export const motionQuery = '(prefers-reduced-motion: no-preference)';
-// These are visual tokens (whole words or short runs), NOT inference tokens.
-// Always lay out the complete, accepted answer first. No character timers,
-// per-frame React updates or line reflow as the wave travels through the text.
-const groupTarget = 36,
-  groupLimit = 64,
-  maxStaggerMs = 480;
+const entranceQuery = `screen and ${motionQuery} and (forced-colors: none)`;
+// Visual tokens, not inference tokens. The accepted text is laid out once;
+// only its paint changes. Short answers get one entrance per word.
+const tokenLimit = 64,
+  maxStaggerMs = 1080;
 function layOut(
   text: string,
   decorate: boolean,
   sources: Source[] | undefined,
   onSettled: () => void,
 ) {
-  const batch = decorate
-    ? Math.max(1, Math.ceil((text.match(/\S+/gu)?.length || 1) / groupTarget))
-    : 1;
-  let count = 0;
+  let wordCount = 0,
+    segments = 0;
   function inline(line: string) {
     return line.split(/(\*\*[^*\n]+\*\*)/g).flatMap((part, i) => {
       const bold = i % 2 === 1,
@@ -35,13 +32,13 @@ function layOut(
       return (sources ? plain.split(/(\[[123]\])/g) : [plain]).filter(Boolean).map((value) => {
         const citation = /^\[([123])\]$/.exec(value);
         const source = citation ? sources?.[Number(citation[1]) - 1] : undefined;
-        // Links stay at full contrast even while adjacent words are settling.
-        const words = decorate && !source && value.trim() ? value.match(/\S+\s*|\s+/gu) || [] : [];
-        const runs: string[] = [],
-          startAt = count;
-        for (let j = 0; j < words.length; j += batch) runs.push(words.slice(j, j + batch).join(''));
-        count += runs.length;
-        return { value, bold, source, runs, startAt };
+        // Keep links visible. Attach whitespace to words so a formatting
+        // boundary never loses a space or costs an empty animation beat.
+        const words = decorate && !source && value.trim() ? value.match(/\s*\S+\s*/gu) || [] : [];
+        const firstWord = wordCount;
+        wordCount += words.length;
+        if (words.length) segments++;
+        return { value, bold, source, words, firstWord };
       });
     });
   }
@@ -57,30 +54,39 @@ function layOut(
       };
     return { kind: 'p' as const, rows: [inline(p)] };
   });
-  // Formatting boundaries can split runs. Prefer plain text to hundreds of animated spans.
-  const canFlow = count > 0 && count <= groupLimit,
-    stepMs = Math.min(28, maxStaggerMs / Math.max(1, count - 1));
+  // For long answers reserve room for a partial batch at each formatting
+  // boundary. If even one span per segment exceeds the budget, stay static.
+  const canFlow = wordCount > 0 && segments <= tokenLimit;
+  const batch =
+    wordCount <= tokenLimit ? 1 : Math.ceil(wordCount / Math.max(1, tokenLimit - segments + 1));
+  const stepMs = Math.min(36, maxStaggerMs / Math.max(1, wordCount - 1));
+  const delayAt = (word: number) =>
+    ({ '--ink-at': `${Math.round(word * stepMs)}ms` }) as CSSProperties;
+  function ink(value: string, words: string[], firstWord: number) {
+    if (!canFlow || !words.length) return value;
+    const tokens = [];
+    for (let i = 0; i < words.length; i += batch) {
+      const end = Math.min(i + batch, words.length);
+      tokens.push(
+        <span
+          key={i}
+          className="ink-token"
+          style={delayAt(firstWord + i)}
+          onAnimationEnd={firstWord + end === wordCount ? onSettled : undefined}
+        >
+          {words.slice(i, end).join('')}
+        </span>,
+      );
+    }
+    return tokens;
+  }
   return {
     canFlow,
     blocks: blocks.map(({ kind, start, rows }) => {
       const content = rows.map((row) =>
-        row.map(({ value, bold, source, runs, startAt }, i) => {
-          const words =
-            canFlow && runs.length
-              ? runs.map((run, j) => (
-                  <span
-                    key={j}
-                    className="ink-token"
-                    style={
-                      { '--ink-at': `${Math.round((startAt + j) * stepMs)}ms` } as CSSProperties
-                    }
-                    onAnimationEnd={startAt + j === count - 1 ? onSettled : undefined}
-                  >
-                    {run}
-                  </span>
-                ))
-              : value;
-          const bits = bold ? <strong>{words}</strong> : words;
+        row.map(({ value, bold, source, words, firstWord }, i) => {
+          const text = ink(value, words, firstWord);
+          const bits = bold ? <strong>{text}</strong> : text;
           return source ? (
             <a
               key={i}
@@ -101,7 +107,20 @@ function layOut(
       return {
         kind,
         start,
-        children: kind === 'p' ? content[0] : content.map((line, j) => <li key={j}>{line}</li>),
+        children:
+          kind === 'p'
+            ? content[0]
+            : content.map((line, j) => {
+                // Don't show detached bullets or numbers ahead of the words they introduce.
+                const first = rows[j].find((part) => part.value.trim());
+                const marker =
+                  canFlow && first?.words.length ? delayAt(first.firstWord) : undefined;
+                return (
+                  <li key={j} className={marker ? 'ink-row' : undefined} style={marker}>
+                    {line}
+                  </li>
+                );
+              }),
       };
     }),
   };
@@ -118,7 +137,7 @@ export const ReplyText = memo(function ReplyText({
   // An answer opened from history (or received while hidden / in reduced motion)
   // must not start playing later on a re-render or a change of system settings.
   const [eligible] = useState(
-    () => reveal && !document.hidden && window.matchMedia(motionQuery).matches,
+    () => reveal && !document.hidden && window.matchMedia(entranceQuery).matches,
   );
   const [settled, setSettled] = useState(false),
     skip = useRef<HTMLButtonElement>(null);
@@ -136,7 +155,7 @@ export const ReplyText = memo(function ReplyText({
   const flowing = canFlow && !settled;
   useEffect(() => {
     if (!flowing) return;
-    const media = window.matchMedia(motionQuery);
+    const media = window.matchMedia(entranceQuery);
     const check = () => {
       if (!media.matches || document.hidden) finish();
     };

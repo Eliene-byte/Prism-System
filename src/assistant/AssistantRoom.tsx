@@ -130,7 +130,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const [railHidden, setRailHidden] = useState(false);
   const [panel, setPanel] = useState<
       'historico' | 'estudo' | 'ficha' | 'acervo' | 'amostra' | 'contexto' | DeleteRequest | null
-    >(null),
+    >(entry === 'exemplo' ? 'amostra' : null),
     [sources, setSources] = useState<ChatSources>(conversationOnly),
     [creation, setCreation] = useState<Creation | null>(null),
     [view, setView] = useState<PieceRef | null>(null),
@@ -990,7 +990,14 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         />
       )}
       {panel === 'ficha' && card()}
-      {panel === 'amostra' && <ReplySample close={() => setPanel(null)} />}
+      {panel === 'amostra' && (
+        <ReplySample
+          close={() => {
+            if (entry === 'exemplo') location.replace('#/assistente');
+            else setPanel(null);
+          }}
+        />
+      )}
       {panel === 'acervo' && (
         <Dialog
           className="ai-review studio-shelf"
