@@ -1,3 +1,7 @@
+import type { Offer } from './generative/tools';
+import type { ToolProgress } from './generative/stream';
+import type { View } from './generative/schema';
+import type { AIMode } from './aiMode';
 import { ChatCatalogue, readCards, selectRoute, type Policy } from './modelRoute';
 import { readChatStream } from './chatStream';
 const base = 'https://oai.aihorde.net/v1';
@@ -11,11 +15,13 @@ export async function complete(
   signal: AbortSignal,
   options: Policy & {
     chat?: { catalogue: ChatCatalogue; progress: (s: string) => void };
+    offer?: Offer;
+    onShape?: (shape: ToolProgress) => void;
     completeAtLimit?: (content: string) => boolean;
     onDispatch?: () => void;
     verify?: () => Promise<void>;
   },
-) {
+): Promise<{ aiMode: AIMode; content: string; view?: View }> {
   // The Horde chat front's anonymous tier has no currency billing, key or account.
   // It refuses over-allowance requests. Never attach credentials, upgrade, follow
   // redirects, call a default model, or retry a submission in this transport.
@@ -63,17 +69,19 @@ export async function complete(
   const size = messages.reduce((sum, m) => sum + m.content.length, 0);
   if (size > 20000)
     throw new Error('O envio ficou longo demais. Reduza a mensagem ou desmarque o histórico.');
-  const chat = options.chat;
+  const chat = options.chat,
+    offer = chat && options.offer,
+    toolChars = offer ? JSON.stringify(offer.definition).length : 0;
   await options.verify?.();
   signal.throwIfAborted();
   const cached = chat?.catalogue.read();
-  const input = Math.ceil(size / 2) + messages.length * 4 + 16;
-  let route = cached && selectRoute(cached, input, options, true);
+  const input = Math.ceil((size + (offer ? 160 : 0)) / 2) + messages.length * 4 + 16;
+  let route = cached && selectRoute(cached, input, options, true, toolChars);
   if (!route) {
     // A longer follow-up can outgrow all cached cards. Refresh the public list
     // once if needed; no prompt has left the browser at this point.
     const cards = readCards((await json(await request('/models')))?.data);
-    route = selectRoute(cards, input, options, !!chat);
+    route = selectRoute(cards, input, options, !!chat, toolChars);
     if (!route) {
       chat?.catalogue.clear();
       throw new ProviderUnavailable(
@@ -94,18 +102,42 @@ export async function complete(
     headers: { 'Content-Type': 'application/json', 'X-Title': 'Sistema Prisma' },
     body: JSON.stringify({
       ...(ids.length === 1 ? { model: ids[0] } : { models: ids }),
-      messages,
+      messages: offer
+        ? [
+            {
+              ...messages[0],
+              content:
+                messages[0].content +
+                (route.tools
+                  ? `\nNeste envio, a ferramenta ${offer.name} está disponível.`
+                  : route.json
+                    ? '\nNeste envio, use o formato JSON de argumentos descrito acima.'
+                    : '\nNeste envio, o modelo não oferece ferramentas nem JSON: responda apenas em texto comum.'),
+            },
+            ...messages.slice(1),
+          ]
+        : messages,
       max_tokens: route.tokens,
       temperature: options.json && options.budget === 'standard' ? 0.55 : 0.2,
       horde: { availability_mode: 'fail_fast', trusted_workers: true, include_reasoning: false },
       ...(chat ? { stream: true } : {}),
+      ...(route.tools && offer ? { tools: [offer.definition] } : {}),
       ...(route.json ? { response_format: { type: 'json_object' } } : {}),
       ...(route.effort ? { reasoning_effort: route.effort } : {}),
     }),
   });
+  const adapter =
+    offer && (route.tools || route.json) ? await import('./generative/stream') : undefined;
+  signal.throwIfAborted();
   const response =
     chat && res.headers.get('content-type')?.split(';')[0].trim() === 'text/event-stream'
-      ? await readChatStream(res, signal, chat.progress)
+      ? await readChatStream(
+          res,
+          signal,
+          chat.progress,
+          offer && route.tools ? adapter?.toolStream(offer.name, options.onShape) : undefined,
+          offer && route.json ? adapter?.projectStructure(offer.name, options.onShape) : undefined,
+        )
       : await json(res);
   const choice = response?.choices?.[0],
     msg = choice?.message,
@@ -114,10 +146,39 @@ export async function complete(
     throw new Error('A resposta não corresponde ao modelo solicitado. Nada foi substituído.');
   if (choice.finish_reason === 'content_filter' || msg?.refusal)
     throw new Error('O provedor não liberou esse conteúdo. Nada foi substituído.');
+  if (offer && route.tools && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
+    const call = msg.tool_calls[0];
+    if (
+      response.choices.length !== 1 ||
+      msg.tool_calls.length !== 1 ||
+      msg.function_call ||
+      (msg.role != null && msg.role !== 'assistant') ||
+      !['tool_calls', 'length'].includes(choice.finish_reason) ||
+      !adapter?.validCallId(call?.id) ||
+      call.type !== 'function' ||
+      call.function?.name !== offer.name ||
+      typeof call.function.arguments !== 'string' ||
+      call.function.arguments.length > 6000 ||
+      (content != null && (typeof content !== 'string' || content.length > 6000))
+    )
+      throw Error('A ferramenta recebida não corresponde ao pedido. Nada foi executado.');
+    if (choice.finish_reason === 'length')
+      throw new OutputBudgetError(
+        'O modelo atingiu o limite de saída antes de concluir a interface. Seu pedido foi preservado.',
+      );
+    let args: unknown;
+    try {
+      args = JSON.parse(call.function.arguments);
+    } catch {
+      throw Error('A ferramenta recebeu argumentos JSON incompletos. Nada foi executado.');
+    }
+    const view = await offer.decode(args);
+    return { aiMode: options.aiMode, content: view.props.resumo, view };
+  }
   if (
     !msg ||
     (msg.role != null && msg.role !== 'assistant') ||
-    msg.tool_calls?.length ||
+    (msg.tool_calls != null && (!Array.isArray(msg.tool_calls) || msg.tool_calls.length)) ||
     msg.function_call ||
     !['stop', 'length'].includes(choice.finish_reason)
   )
@@ -136,6 +197,20 @@ export async function complete(
     throw new OutputBudgetError('O modelo terminou sem texto visível. Seu pedido foi preservado.');
   if (typeof content !== 'string' || content.length > 6000)
     throw new Error('A resposta tem formato ou tamanho incompatível. Nada foi substituído.');
+  if (offer && route.json) {
+    const raw = parseModelJson(content);
+    if (
+      raw &&
+      typeof raw === 'object' &&
+      'texto' in raw &&
+      Object.keys(raw).length === 1 &&
+      typeof raw.texto === 'string' &&
+      raw.texto.trim()
+    )
+      return { aiMode: options.aiMode, content: raw.texto.trim() };
+    const view = await offer.decode(raw);
+    return { aiMode: options.aiMode, content: view.props.resumo, view };
+  }
   return { aiMode: options.aiMode, content: content.trim() };
 }
 export function parseModelJson(content: string): unknown {

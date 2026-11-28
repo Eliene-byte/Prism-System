@@ -1,0 +1,582 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+import { examples } from '../src/assistant/generative/examples';
+import { prompts, type ToolName } from '../src/assistant/generative/kinds';
+import { checkDocument } from '../src/assistant/generative/miniDocument';
+import { readView } from '../src/assistant/generative/schema';
+import { offer } from '../src/assistant/generative/tools';
+import { projectStructure, toolStream } from '../src/assistant/generative/stream';
+import { readChatStream } from '../src/assistant/chatStream';
+import { readCards, selectRoute } from '../src/assistant/modelRoute';
+import { restoreThreads } from '../src/assistant/chat';
+
+const origin = 'https://oai.aihorde.net/v1',
+  model = 'prisma-teste',
+  history = 'sistema-prisma:assistente:v1:estudo-livre:conversas';
+const card = (features: string[], id = model) => ({
+  id,
+  owned_by: 'aihorde',
+  context_length: 16384,
+  top_provider: { max_completion_tokens: 1536 },
+  x_horde: { workers: 2, queued: 0 },
+  supported_parameters: features,
+});
+const call = (name: string, props: unknown) => ({
+  id: 'call_1',
+  type: 'function',
+  function: { name, arguments: JSON.stringify(props) },
+});
+const completion = (message: object, finish_reason = 'stop') => ({
+  model,
+  choices: [{ finish_reason, message: { role: 'assistant', ...message } }],
+});
+const toolReply = (name: ToolName, props: unknown = examples[name].props) =>
+  completion({ content: null, tool_calls: [call(name, props)] }, 'tool_calls');
+const event = (delta: object, finish_reason: string | null = null) =>
+  'data: ' + JSON.stringify({ model, choices: [{ index: 0, delta, finish_reason }] }) + '\n\n';
+const end = event({}, 'tool_calls') + 'data: [DONE]\n\n';
+const box = (p: Page) => p.getByLabel('Sua mensagem ao assistente');
+const send = async (p: Page, ask: string) => {
+  await box(p).fill(ask);
+  await box(p).press('Enter');
+};
+type Body = {
+  messages: { role: string; content: string }[];
+  tools?: { type: string; function: { name: string; parameters: unknown } }[];
+  model?: string;
+  models?: string[];
+  response_format?: unknown;
+};
+async function mock(
+  p: Page,
+  features: string[],
+  reply: (r: Route, b: Body, n: number) => Promise<void>,
+  mixed = false,
+) {
+  const requests: Body[] = [];
+  await p.route(origin + '/models', (r) =>
+    r.fulfill({
+      json: {
+        data: [
+          ...(mixed ? [card([], 'somente-texto'), card(['response_format'], 'json')] : []),
+          card(features),
+        ],
+      },
+    }),
+  );
+  await p.route(origin + '/chat/completions', (r) => {
+    const b = r.request().postDataJSON() as Body;
+    requests.push(b);
+    return reply(r, b, requests.length);
+  });
+  return requests;
+}
+
+test('catálogo tipado, árvores fechadas, HTML inerte e degradação segura de um histórico antigo', async () => {
+  for (const k of Object.keys(examples) as ToolName[]) {
+    const t = await offer(k);
+    expect(t.definition).toMatchObject({
+      type: 'function',
+      function: { name: k, parameters: { type: 'object', additionalProperties: false } },
+    });
+    expect(await t.decode(examples[k].props)).toEqual(examples[k]);
+  }
+  const p = examples.painel.props,
+    head = { titulo: p.titulo, resumo: p.resumo };
+  const leaf = { id: 'texto', component: 'Text', text: 'Oi.' };
+  for (const nodes of [
+    [leaf],
+    [{ id: 'root', component: 'Card', children: ['root'] }, leaf],
+    [{ id: 'root', component: 'Card', children: ['outro'] }, leaf],
+    [{ id: 'root', component: 'Card', children: ['texto', 'texto'] }, leaf],
+    [{ id: 'root', component: 'Card', children: ['texto'] }, leaf, { ...leaf, id: 'solto' }],
+    [
+      { id: 'root', component: 'Card', children: ['texto'] },
+      { ...leaf, component: 'Image' },
+    ],
+    [
+      { id: 'root', component: 'Card', children: ['texto'] },
+      { ...leaf, text: { path: '/private' } },
+    ],
+  ])
+    expect(() => readView('painel', { ...head, components: nodes })).toThrow();
+  for (const change of [
+    { html: '<iframe></iframe>' },
+    { html: '<input id="a"><output></output>' },
+    { html: '<button id="a">ok</button><button id="a">ok</button><output/>' },
+    { css: 'p {background-image:url(https://example.invalid/image);}' },
+    { css: '@import "colors.css";' },
+  ])
+    expect(() => checkDocument({ ...examples.miniapp.props, ...change })).toThrow();
+  expect(() =>
+    readView('grafico', { ...examples.grafico.props, dados: [{ rotulo: 'A', valor: Infinity }] }),
+  ).toThrow();
+  const thread = {
+    id: 'ba1a169f-d69d-445e-8169-3119486e9dfd',
+    turns: [
+      {
+        kind: 'livre',
+        ask: 'Uma ficha',
+        reply: 'Resumo preservado.',
+        device: false,
+        schoolStamp: '',
+        aiMode: 'auto',
+        view: { tool: 'painel', props: { ...head, components: [] } },
+      },
+    ],
+  };
+  const restored = restoreThreads([thread]);
+  expect(restored[0].turns[0]).toMatchObject({ reply: 'Resumo preservado.' });
+  expect(restored[0].turns[0]).not.toHaveProperty('view');
+  const small = readCards([{ ...card(['tools', 'response_format']), context_length: 1024 }]);
+  expect(selectRoute(small, 800, { aiMode: 'auto' }, true, 1200)).toMatchObject({
+    ids: [model],
+    tools: false,
+    json: true,
+    tokens: 224,
+  });
+});
+
+test('eventos AG-UI de uma chamada: os argumentos só se completam com o fim e DONE; parciais transmitem só a estrutura', async () => {
+  const args = JSON.stringify(examples.grafico.props),
+    start = event({
+      tool_calls: [
+        {
+          index: 0,
+          id: 'call_1',
+          type: 'function',
+          function: { name: 'grafico', arguments: args.slice(0, 38) },
+        },
+      ],
+    }),
+    rest = event({ tool_calls: [{ index: 0, function: { arguments: args.slice(38) } }] });
+  const ac = new AbortController(),
+    shapes: unknown[] = [];
+  const stream = (data: string) =>
+    readChatStream(
+      new Response(data),
+      ac.signal,
+      () => {},
+      toolStream('grafico', (s) => shapes.push(s)),
+    );
+  const good = await stream(start + rest + end);
+  expect(good.choices[0].message.tool_calls).toEqual([call('grafico', examples.grafico.props)]);
+  expect(shapes).toEqual([
+    { name: 'grafico', slots: 1 },
+    { name: 'grafico', slots: 5 },
+  ]);
+  for (const bad of [
+    start + rest,
+    start + rest + event({}, 'tool_calls'),
+    start + rest + 'data: {"error":true}\n\n' + end,
+    start + start + end,
+    start + event({ tool_calls: [{ index: 1, function: { arguments: '{}' } }] }) + end,
+    start +
+      event({ tool_calls: [{ index: 0, function: { name: 'miniapp', arguments: '{}' } }] }) +
+      end,
+    start + event({ refusal: 'não' }) + end,
+  ]) {
+    await expect(stream(bad)).rejects.toThrow();
+  }
+});
+
+test('JSON em SSE: as silhuetas A2UI mudam com os componentes, sem expor labels, ações nem dados de campos', async () => {
+  const shapes: unknown[] = [];
+  const project = projectStructure('painel', (s) => shapes.push(s));
+  const first =
+      '{"components":[{"id":"root","component":"Card","children":["campo","pista"]},{"id":"campo","component":"TextField","label":"Manter privado"}',
+    other = ',{"id":"pista","component":"Button","label":"Ver","reveal":"Ajuda"}]}';
+  const result = await readChatStream(
+    new Response(
+      event({ content: first }) +
+        event({ content: other }) +
+        event({}, 'stop') +
+        'data: [DONE]\n\n',
+    ),
+    new AbortController().signal,
+    () => {},
+    undefined,
+    project,
+  );
+  expect(result.choices[0].message.content).toBe(first + other);
+  expect(shapes).toEqual([
+    { name: 'painel', slots: 2, blocks: ['TextField'] },
+    { name: 'painel', slots: 3, blocks: ['TextField', 'Button'] },
+  ]);
+});
+
+test('bancada local no celular: quatro instrumentos, preparo do rascunho e nenhum pedido à IA', async ({
+  page,
+}) => {
+  let external = 0;
+  await page.route(origin + '/**', (r) => {
+    external++;
+    return r.abort();
+  });
+  await page.setViewportSize({ width: 320, height: 770 });
+  await page.goto('/#/assistente/bancada');
+  const d = page.getByRole('dialog', { name: 'Bancada interativa' }),
+    tabs = d.getByRole('group', { name: 'Instrumentos' });
+  await d.getByRole('button', { name: '12h: 18 cm' }).click();
+  await expect(d.locator('.gen-reading')).toContainText('12h · 18 cm');
+  await d.getByRole('button', { name: 'Tabela', exact: true }).click();
+  await expect(d.getByRole('table')).toContainText('96');
+  await tabs.getByRole('button', { name: /Calculadora/ }).click();
+  await d.getByLabel('Primeiro valor').fill('6');
+  await expect(d.getByLabel('Resultado')).toContainText('150');
+  await d.getByLabel('Operação').selectOption('dividir');
+  await d.getByLabel('Segundo valor').fill('0');
+  await expect(d.getByLabel('Resultado')).toContainText('dividir por zero');
+  await tabs.getByRole('button', { name: /Ficha/ }).click();
+  await d.getByLabel('Minha hipótese').fill('Somente local.');
+  await d.getByLabel('Comparei dois horários.').check();
+  await d.getByRole('button', { name: 'Alternar pista' }).press('Enter');
+  await expect(d.getByText(/Observe a direção/)).toBeVisible();
+  await tabs.getByRole('button', { name: /Miniapp/ }).click();
+  await expect(d.locator('iframe')).toHaveCount(0);
+  await d.getByRole('button', { name: 'Executar miniapp' }).click();
+  const f = d.frameLocator('iframe');
+  await expect(f.locator('output')).toContainText('0,75 s');
+  await f.getByLabel(/Andamento/).press('End');
+  await expect(f.locator('output')).toContainText('0,38 s');
+  expect(await d.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await d.getByRole('button', { name: 'Encerrar miniapp' }).click();
+  await expect(d.locator('iframe')).toHaveCount(0);
+  await d.getByRole('button', { name: 'Preparar pedido no chat' }).click();
+  await expect(page).toHaveURL(/#\/assistente$/);
+  await expect(box(page)).toHaveValue(prompts.miniapp);
+  await expect(box(page)).toBeFocused();
+  await box(page).fill('Já escrevi minha pergunta.');
+  await page.getByRole('button', { name: 'Abrir bancada interativa' }).click();
+  await page.getByRole('button', { name: 'Usar no meu rascunho' }).click();
+  await expect(box(page)).toHaveValue('Já escrevi minha pergunta.');
+  await expect(page.locator('.gen-draft-format')).toContainText('Gráfico');
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).toBeNull();
+  expect(external).toBe(0);
+});
+
+test('chat real com modelo simulado: escolhe o modelo de tools, monta gráfico de deltas SSE e restaura sem revelar de novo', async ({
+  page,
+}) => {
+  const f = call('grafico', examples.grafico.props),
+    args = f.function.arguments;
+  const requests = await mock(
+    page,
+    ['tools', 'response_format'],
+    async (r, b, n) => {
+      if (n > 1)
+        return r.fulfill({
+          json: {
+            ...completion({ content: 'Continuamos com texto.' }),
+            model: b.models?.[0] || b.model,
+          },
+        });
+      return r.fulfill({
+        contentType: 'text/event-stream',
+        body:
+          event({ role: 'assistant' }) +
+          event({
+            tool_calls: [
+              { ...f, index: 0, function: { name: 'grafico', arguments: args.slice(0, 120) } },
+            ],
+          }) +
+          event({ tool_calls: [{ index: 0, function: { arguments: args.slice(120) } }] }) +
+          end,
+      });
+    },
+    true,
+  );
+  await page.goto('/#/assistente');
+  await send(page, 'Monte um gráfico de barras ilustrativo.');
+  await expect(page.locator('.chat-reply .gen-view')).toContainText(examples.grafico.props.titulo);
+  expect(requests[0].model).toBe(model);
+  expect(requests[0].tools?.map((t) => t.function.name)).toEqual(['grafico']);
+  expect(requests[0].response_format).toBeUndefined();
+  await page.getByRole('button', { name: '10h: 48 cm' }).click();
+  await expect(page.locator('.gen-reading')).toContainText('48 cm');
+  await page.reload();
+  await expect(page.getByRole('button', { name: '8h: 96 cm' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('[data-ink-flow]')).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+  await send(page, 'O que significa a palavra sombra?');
+  await expect(page.locator('.chat-reply')).toHaveCount(2);
+  expect(requests[1].tools).toBeUndefined();
+  expect(JSON.stringify(requests[1].messages)).not.toContain('rotulo');
+  expect(requests[1].messages.filter((x) => x.role === 'assistant')).toEqual([
+    { role: 'assistant', content: examples.grafico.props.resumo },
+  ]);
+});
+
+test('modelo sem tools aceita JSON A2UI; controles, rascunhos e ações de uma ficha não vão ao histórico nem à geração seguinte', async ({
+  page,
+}) => {
+  const requests = await mock(page, ['response_format'], (r) =>
+    r.fulfill({ json: completion({ content: JSON.stringify(examples.painel.props) }) }),
+  );
+  await page.goto('/#/assistente');
+  await send(page, 'Monte uma ficha interativa sobre sombras.');
+  await page.getByLabel('Minha hipótese').fill('Anotação exclusivamente local.');
+  await page.getByLabel('Comparei dois horários.').check();
+  await page.getByRole('button', { name: 'Alternar pista' }).click();
+  await expect(page.locator('.gen-hint')).toBeVisible();
+  expect(requests[0].tools).toBeUndefined();
+  expect(requests[0].response_format).toEqual({ type: 'json_object' });
+  expect(requests).toHaveLength(1);
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).not.toContain(
+    'exclusivamente local',
+  );
+  await page.reload();
+  await expect(page.getByLabel('Minha hipótese')).toHaveValue('');
+  await expect(page.getByLabel('Comparei dois horários.')).not.toBeChecked();
+});
+
+for (const mode of ['sem recurso', 'sem chamada', 'somente texto'] as const)
+  test(`fallback ${mode}: uma resposta de texto, sem execução nem repetição`, async ({ page }) => {
+    const req = await mock(page, mode === 'sem recurso' ? [] : ['tools'], (r) =>
+      r.fulfill({ json: completion({ content: 'Quais valores você gostaria de comparar?' }) }),
+    );
+    await page.goto('/#/assistente');
+    await box(page).fill('Quero um gráfico de barras.');
+    if (mode === 'somente texto')
+      await page.getByRole('button', { name: 'Usar somente texto neste envio' }).click();
+    await box(page).press('Enter');
+    await expect(page.locator('.reply-prose')).toContainText('Quais valores');
+    await expect(page.locator('.gen-view')).toHaveCount(0);
+    expect(req).toHaveLength(1);
+    expect(!!req[0].tools).toBe(mode === 'sem chamada');
+    expect(req[0].response_format).toBeUndefined();
+  });
+
+test('miniapp gerado: somente após um clique; VM sem APIs do navegador e descarte da instância ao rever o histórico', async ({
+  page,
+}) => {
+  const props = {
+    ...examples.miniapp.props,
+    titulo: 'Pulso independente',
+    js: 'function atualizar(acao,campos){return [typeof document, typeof fetch, typeof localStorage, campos.bpm].join(" / ")}',
+  };
+  const req = await mock(page, ['tools'], (r) => r.fulfill({ json: toolReply('miniapp', props) }));
+  await page.goto('/#/assistente');
+  await send(page, 'Quero um miniapp de ritmo.');
+  const start = page.getByRole('button', { name: 'Executar miniapp' });
+  await expect(start).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await start.click();
+  const f = page.frameLocator('iframe');
+  await expect(f.locator('output')).toHaveText('undefined / undefined / undefined / 80');
+  await expect(page.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  await f.getByLabel(/Andamento/).press('End');
+  await expect(f.locator('output')).toContainText('/ 160');
+  await page.reload();
+  await expect(start).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(req).toHaveLength(1);
+});
+
+test('modelo não autorizado, chamada desconhecida, esquema inválido, recusa e miniapp externo nunca viram interface', async ({
+  page,
+}) => {
+  const bad = [
+    { ...toolReply('grafico'), model: 'outro' },
+    toolReply('calculadora'),
+    toolReply('grafico', { titulo: 'incompleto' }),
+    completion(
+      { refusal: 'Não liberado', tool_calls: [call('grafico', examples.grafico.props)] },
+      'tool_calls',
+    ),
+    toolReply('miniapp', {
+      ...examples.miniapp.props,
+      html: '<script src="/recurso.js"></script>',
+    }),
+  ];
+  const req = await mock(page, ['tools'], (r, b, n) => r.fulfill({ json: bad[n - 1] }));
+  await page.goto('/#/assistente');
+  for (const [i, msg] of [
+    'modelo solicitado',
+    'não corresponde',
+    'formato solicitado',
+    'não liberou',
+    'formato solicitado',
+  ].entries()) {
+    const ask = i === 4 ? 'Crie um miniapp.' : `Monte um gráfico de barras: tentativa ${i}.`;
+    await send(page, ask);
+    await expect(page.locator('.chat-status')).toContainText(msg);
+    await expect(box(page)).toHaveValue(ask);
+    await expect(page.locator('.chat-reply,iframe')).toHaveCount(0);
+  }
+  expect(req).toHaveLength(5);
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).toBeNull();
+});
+
+test('cancelar e perder a conta depois do POST descartam a interface sem mostrar nem persistir os argumentos', async ({
+  page,
+}) => {
+  // No school needs to be provisioned. Revocation is observed by the final
+  // viewer-bound /sessao check, not by a test-triggered rerender.
+  let revoked = false,
+    refused = 0;
+  await page.route('**/api/escola/sessao', (r) => {
+    if (revoked && r.request().headers()['x-prisma-pessoa']) {
+      refused++;
+      return r.fulfill({ status: 403, json: { error: 'Acesso revogado.' } });
+    }
+    return r.fulfill({
+      json: {
+        me: revoked ? null : { id: 'perfil-teste', role: 'familia', name: 'Pessoa de teste' },
+      },
+    });
+  });
+  let release = () => {};
+  const requests = await mock(page, ['tools'], async (r) => {
+    await new Promise<void>((done) => (release = done));
+    await r.fulfill({ json: toolReply('calculadora') }).catch(() => {});
+  });
+  await page.goto('/#/assistente');
+  const ask = 'Faça uma calculadora para escala.';
+  await send(page, ask);
+  await expect.poll(() => requests.length).toBe(1);
+  await page.getByRole('button', { name: 'Cancelar espera' }).click();
+  release();
+  await expect(page.locator('.chat-status')).toContainText('cancelada');
+  await expect(box(page)).toHaveValue(ask);
+  await box(page).press('Enter');
+  await expect.poll(() => requests.length).toBe(2);
+  revoked = true;
+  release();
+  await expect.poll(() => refused).toBe(1);
+  await expect(page.locator('.chat-rail-bottom')).toContainText('Estudo livre');
+  await expect(page.locator('.gen-view')).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain(
+    examples.calculadora.props.titulo,
+  );
+  expect(requests).toHaveLength(2);
+});
+
+test('stream pausado: os blocos acompanham props recebidas, sem renderizar valores ou publicar uma resposta se o encerramento falhar', async ({
+  page,
+}) => {
+  await page.route(origin + '/models', (r) => r.fulfill({ json: { data: [card(['tools'])] } }));
+  await page.addInitScript(
+    ({ origin }) => {
+      const forward = window.fetch.bind(window);
+      window.fetch = (url, init) => {
+        if (String(url) !== origin + '/chat/completions') return forward(url, init);
+        const stream = new ReadableStream<Uint8Array>({
+          start(controller) {
+            const write = (e: Event) =>
+              controller.enqueue(new TextEncoder().encode((e as CustomEvent<string>).detail));
+            window.addEventListener('bancada:parte', write);
+            init?.signal?.addEventListener(
+              'abort',
+              () => window.removeEventListener('bancada:parte', write),
+              { once: true },
+            );
+            document.documentElement.dataset.readingTool = 'true';
+          },
+        });
+        return Promise.resolve(
+          new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } }),
+        );
+      };
+    },
+    { origin },
+  );
+  const put = (s: string) =>
+    page.evaluate((s) => window.dispatchEvent(new CustomEvent('bancada:parte', { detail: s })), s);
+  await page.goto('/#/assistente');
+  await send(page, 'Crie um gráfico de barras ilustrativo.');
+  await expect(page.locator('html')).toHaveAttribute('data-reading-tool', 'true');
+  await put(
+    event({
+      tool_calls: [
+        {
+          index: 0,
+          id: 'call_1',
+          type: 'function',
+          function: {
+            name: 'grafico',
+            arguments: '{"titulo":"VALOR AINDA PRIVADO","dados":[{"rotulo":"A","valor":8}',
+          },
+        },
+      ],
+    }),
+  );
+  await expect(page.locator('.gen-pending i')).toHaveCount(1);
+  await put(
+    event({ tool_calls: [{ index: 0, function: { arguments: ',{"rotulo":"B","valor":5}]}' } }] }),
+  );
+  await expect(page.locator('.gen-pending i')).toHaveCount(2);
+  await expect(page.locator('body')).not.toContainText('VALOR AINDA PRIVADO');
+  await expect(page.locator('.gen-view')).toHaveCount(0);
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).toBeNull();
+  await put('data: {"error":{"code":"ChatStreamDiverged"}}\n\n');
+  await expect(page.locator('.chat-status')).toContainText('incompleto foi descartado');
+  await expect(page.locator('.gen-pending')).toHaveCount(0);
+  await expect(box(page)).toHaveValue('Crie um gráfico de barras ilustrativo.');
+});
+
+test('o prazo de execução do miniapp não bloqueia o chat e não dispara uma nova geração', async ({
+  page,
+}) => {
+  const req = await mock(page, ['tools'], (r) =>
+    r.fulfill({
+      json: toolReply('miniapp', {
+        ...examples.miniapp.props,
+        js: 'function atualizar() { let n = 0; while (true) n++; }',
+      }),
+    }),
+  );
+  await page.goto('/#/assistente');
+  await send(page, 'Crie um miniapp de ritmo.');
+  await page.getByRole('button', { name: 'Executar miniapp' }).click();
+  await expect(page.getByRole('alert')).toContainText('dentro dos limites');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  await box(page).fill('Ainda posso editar.');
+  expect(req).toHaveLength(1);
+});
+
+test('o corte de argumentos só oferece uma tentativa manual em texto, sem reenviar o fragmento ou a fonte do aparelho', async ({
+  page,
+}) => {
+  const req = await mock(page, ['tools'], (r, b, n) =>
+    r.fulfill({
+      json:
+        n === 1
+          ? completion(
+              {
+                content: null,
+                tool_calls: [
+                  {
+                    id: 'call_x',
+                    type: 'function',
+                    function: { name: 'grafico', arguments: '{"resumo":"Trecho cortado' },
+                  },
+                ],
+              },
+              'length',
+            )
+          : completion({ content: 'Os três números podem ser comparados em ordem crescente.' }),
+    }),
+  );
+  await page.goto('/#/assistente');
+  await box(page).fill('Faça um gráfico de barras: A 1, B 2, C 3.');
+  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await page.getByLabel(/Incluir meu estudo no aparelho/).check();
+  await page.getByRole('button', { name: 'Voltar à mensagem' }).click();
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-status')).toContainText('limite de saída');
+  expect(req).toHaveLength(1);
+  await expect(page.locator('.gen-view')).toHaveCount(0);
+  expect(JSON.stringify(req[0].messages)).toContain('estudo_no_aparelho');
+  await page.getByRole('button', { name: 'Tentar resposta curta' }).click();
+  await expect(page.locator('.reply-prose')).toContainText('três números');
+  expect(req).toHaveLength(2);
+  expect(req[1].tools).toBeUndefined();
+  expect(JSON.stringify(req[1].messages)).not.toMatch(/Trecho cortado|estudo_no_aparelho/);
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).not.toContain(
+    'Trecho cortado',
+  );
+});

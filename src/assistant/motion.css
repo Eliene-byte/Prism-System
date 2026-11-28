@@ -336,7 +336,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .chat-welcome .studio-hero,
-  .chat-shell .dialog[open]:not(.ink-sample) {
+  .chat-shell .dialog[open]:not(.ink-sample, .gen-workbench) {
     /* Don't compound the ink's opacity with a second fade in the demo. */
     animation: prism-surface 0.32s var(--motion-out) backwards;
   }

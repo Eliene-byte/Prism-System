@@ -1,3 +1,4 @@
+import type { toolStream } from './generative/stream';
 // Horde SSE has keepalive comments while queued. Only report provider-supplied
 // progress here. Partial content may still be filtered, diverge, lack citations
 // or belong to a revoked session; it NEVER reaches the UI or history.
@@ -9,6 +10,8 @@ export async function readChatStream(
   res: Response,
   signal: AbortSignal,
   progress: (p: string) => void,
+  tools?: ReturnType<typeof toolStream>,
+  jsonProgress?: (content: string) => Promise<void>,
 ) {
   if (!res.body) throw invalid();
   const reader = res.body.getReader(),
@@ -27,7 +30,7 @@ export async function readChatStream(
       progress(s);
     }
   };
-  function event() {
+  async function event() {
     if (!data.length) return;
     const text = data.join('\n');
     data = [];
@@ -55,16 +58,27 @@ export async function readChatStream(
       typeof d !== 'object' ||
       (c.index != null && c.index !== 0) ||
       (d.role != null && d.role !== 'assistant') ||
-      d.tool_calls?.length ||
+      (d.tool_calls != null && !Array.isArray(d.tool_calls)) ||
       d.function_call ||
       d.refusal
     )
       throw invalid();
+    if (d.tool_calls?.length) {
+      if (!tools) throw invalid();
+      await tools.append(d.tool_calls);
+      signal.throwIfAborted();
+      report('Montando a interface solicitada…');
+    }
     if (d.content != null) {
       if (typeof d.content !== 'string' || content.length + d.content.length > 6000)
         throw invalid();
       content += d.content;
-      if (d.content) report('A IA está escrevendo a resposta…');
+      if (d.content) {
+        await jsonProgress?.(content);
+        report(
+          jsonProgress ? 'Recebendo a interface em JSON…' : 'A IA está escrevendo a resposta…',
+        );
+      }
     }
     if (c.finish_reason != null) {
       if (typeof c.finish_reason !== 'string') throw invalid();
@@ -72,9 +86,9 @@ export async function readChatStream(
       model = chunk.model;
     }
   }
-  function line(s: string) {
+  async function line(s: string) {
     if (!s) {
-      event();
+      await event();
       return;
     }
     if (s.startsWith(':') && !finish && !content) {
@@ -94,8 +108,8 @@ export async function readChatStream(
       signal.throwIfAborted();
       if (piece.done) {
         fragment += decoder.decode();
-        if (fragment) line(fragment.replace(/\r$/, ''));
-        event();
+        if (fragment) await line(fragment.replace(/\r$/, ''));
+        await event();
         break;
       }
       bytes += piece.value.byteLength;
@@ -104,12 +118,21 @@ export async function readChatStream(
       fragment = lines.pop()!;
       if (fragment.length > 65_536) throw invalid();
       for (const l of lines) {
-        line(l.replace(/\r$/, ''));
+        await line(l.replace(/\r$/, ''));
         if (done) break;
       }
     }
     if (!done || !finish) throw invalid();
-    return { model, choices: [{ finish_reason: finish, message: { role: 'assistant', content } }] };
+    const calls = tools?.close();
+    return {
+      model,
+      choices: [
+        {
+          finish_reason: finish,
+          message: { role: 'assistant', content, ...(calls ? { tool_calls: calls } : {}) },
+        },
+      ],
+    };
   } finally {
     signal.removeEventListener('abort', cancel);
     cancel();

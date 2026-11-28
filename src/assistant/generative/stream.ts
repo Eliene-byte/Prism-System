@@ -1,0 +1,114 @@
+import {
+  EventType,
+  type ToolCallArgsEvent,
+  type ToolCallEndEvent,
+  type ToolCallStartEvent,
+} from '@ag-ui/core';
+import { parsePartialJson } from 'ai';
+import type { ToolName } from './kinds';
+import { maxArgs, schemas } from './schema';
+import { record } from '../artifacts';
+
+export const silhouettes = ['Text', 'TextField', 'CheckBox', 'Button'] as const;
+type Silhouette = (typeof silhouettes)[number];
+export type ToolProgress = { name: ToolName; slots: number; blocks?: Silhouette[] };
+type ToolEvent = ToolCallStartEvent | ToolCallArgsEvent | ToolCallEndEvent;
+export type Call = { id: string; type: 'function'; function: { name: string; arguments: string } };
+const invalid = () =>
+  Error('A chamada de ferramenta foi interrompida ou é incompatível. Nada foi executado.');
+export const validCallId = (v: unknown): v is string =>
+  typeof v === 'string' && /^[A-Za-z0-9_.:-]{1,128}$/.test(v);
+
+// A projection shared by native tool calls and json_object content deltas. Raw
+// labels, values and code stay off-screen until the entire choice is accepted.
+export function projectStructure(expected: ToolName, onShape?: (p: ToolProgress) => void) {
+  let shown = '';
+  return async (json: string) => {
+    if (!onShape) return;
+    // Only structural counts cross into the pending UX, never text, numbers,
+    // field content, partial HTML or JS. Only local catalog silhouettes can appear.
+    const { value } = await parsePartialJson(json);
+    const count = record(value)
+      ? expected === 'grafico' && Array.isArray(value.dados)
+        ? value.dados.length
+        : expected === 'painel' && Array.isArray(value.components)
+          ? value.components.length
+          : Object.keys(value).filter((k) => Object.hasOwn(schemas[expected].shape, k)).length
+      : 0;
+    const slots = Math.min(8, count);
+    const blocks =
+      expected === 'painel' && record(value) && Array.isArray(value.components)
+        ? value.components
+            .slice(0, 16)
+            .flatMap((n) =>
+              record(n) && silhouettes.includes(n.component as Silhouette)
+                ? [n.component as Silhouette]
+                : [],
+            )
+            .slice(0, 8)
+        : undefined;
+    const signature = `${slots}:${blocks?.join(',') ?? ''}`;
+    if (slots && signature !== shown) {
+      shown = signature;
+      onShape({ name: expected, slots, ...(blocks ? { blocks } : {}) });
+    }
+  };
+}
+
+// One negotiated call. Translate wire deltas to AG-UI start/args/end. Keep
+// argument values private until finish + [DONE] + validation + permission check.
+export function toolStream(expected: ToolName, onShape?: (p: ToolProgress) => void) {
+  const project = projectStructure(expected, onShape);
+  let call: Call | undefined,
+    ended = false,
+    seen = 0;
+  function apply(event: ToolEvent) {
+    if (ended) throw invalid();
+    if (event.type === EventType.TOOL_CALL_START) {
+      if (call || event.toolCallName !== expected || !validCallId(event.toolCallId))
+        throw invalid();
+      call = {
+        id: event.toolCallId,
+        type: 'function',
+        function: { name: expected, arguments: '' },
+      };
+    } else if (!call || event.toolCallId !== call.id) throw invalid();
+    else if (event.type === EventType.TOOL_CALL_END) ended = true;
+    else {
+      if (call.function.arguments.length + event.delta.length > maxArgs) throw invalid();
+      call.function.arguments += event.delta;
+    }
+  }
+  return {
+    async append(raw: unknown) {
+      if (!Array.isArray(raw) || raw.length !== 1 || ++seen > 800) throw invalid();
+      const d = raw[0];
+      if (
+        !record(d) ||
+        d.index !== 0 ||
+        !record(d.function) ||
+        (d.type != null && d.type !== 'function')
+      )
+        throw invalid();
+      if (!call) {
+        if (!validCallId(d.id) || d.type !== 'function' || d.function.name !== expected)
+          throw invalid();
+        apply({ type: EventType.TOOL_CALL_START, toolCallId: d.id, toolCallName: expected });
+      } else if (d.id != null || d.type != null || d.function.name != null) throw invalid(); // A continuation supplies argument fragments, not a second start.
+      if (d.function.arguments != null) {
+        if (typeof d.function.arguments !== 'string') throw invalid();
+        apply({
+          type: EventType.TOOL_CALL_ARGS,
+          toolCallId: call!.id,
+          delta: d.function.arguments,
+        });
+      }
+      await project(call!.function.arguments);
+    },
+    close() {
+      if (!call) return undefined;
+      apply({ type: EventType.TOOL_CALL_END, toolCallId: call.id });
+      return [call];
+    },
+  };
+}

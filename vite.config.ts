@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import school from './server/vite-plugin.mjs';
 
 export default defineConfig({
+  worker: { format: 'es' },
   plugins: [react(), school()],
   server: {
     fs: {

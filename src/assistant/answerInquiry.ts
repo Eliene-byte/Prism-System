@@ -1,3 +1,6 @@
+import type { View } from './generative/schema';
+import type { ToolName } from './generative/kinds';
+import type { ToolProgress } from './generative/stream';
 import type { ChatCatalogue } from './modelRoute';
 import { reviewPortuguese } from './portuguese';
 import type { AIMode } from './aiMode';
@@ -49,10 +52,12 @@ export function citesReadings(text: string, count: number) {
     text.replace(/\[\d+\]/g, '').trim().length >= 10
   );
 }
-type Answer = { aiMode: AIMode; content: string; readings?: Readings };
+type Answer = { aiMode: AIMode; content: string; view?: View; readings?: Readings };
 export async function answerInquiry({
   messages,
   catalogue,
+  tool,
+  onShape,
   aiMode,
   plan,
   compact,
@@ -62,6 +67,8 @@ export async function answerInquiry({
 }: {
   messages: AIMessage[];
   catalogue: ChatCatalogue;
+  tool?: ToolName;
+  onShape?: (shape: ToolProgress) => void;
   aiMode: AIMode;
   plan: Inquiry;
   compact: boolean;
@@ -83,6 +90,8 @@ export async function answerInquiry({
   const generate = async (input: AIMessage[], grounded: boolean) => {
     const answer = await complete(input, signal, {
       chat: { catalogue, progress },
+      offer: !grounded && tool ? await (await import('./generative/tools')).offer(tool) : undefined,
+      onShape,
       aiMode,
       budget: compact ? 'compact' : 'standard',
       verify: check,
@@ -118,7 +127,7 @@ export async function answerInquiry({
   if (!searchedFirst) {
     const first = await generate(messages, false);
     await check();
-    if (!needsEvidence(first.content)) return first;
+    if (first.view || !needsEvidence(first.content)) return first;
     if (!plan.query) {
       if (!first.content.toUpperCase().includes(lookupSignal)) return first;
       throw Error(

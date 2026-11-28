@@ -75,11 +75,12 @@ export function StudioHero({
             <path d="m77 45 29 12" stroke="#ae9cbf" />
           </g>
         </svg>
-        <h1>O que vamos estudar hoje?</h1>
+        <span className="gen-eyebrow gen-hero-label">Caderno interativo · Prisma</span>
+        <h1>O que vamos explorar hoje?</h1>
         <p>
           {linked
             ? 'Seu capítulo está vinculado. Por onde você quer começar?'
-            : 'Traga uma dúvida ou escolha uma ideia para começar.'}
+            : 'Peça uma explicação, compare dados em um gráfico ou crie um pequeno simulador.'}
         </p>
       </header>
     );

@@ -1,6 +1,8 @@
 import { AIChooser, useAIChoice } from './AIChooser';
 import type { AIMode } from './aiMode';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { kinds, prompts, type ToolName } from './generative/kinds';
+import type { ToolProgress } from './generative/stream';
 import Dialog from '../components/Dialog';
 import { Brand, Icon, PrismMark } from '../components/Marks';
 import type { AtlasState } from '../learning/useAtlas';
@@ -57,6 +59,8 @@ import './studio.css';
 import './motion.css';
 import './research.css';
 import './conversation.css';
+import './generative/bancada.css';
+const Workbench = lazy(() => import('./generative/Workbench'));
 const evidencePath = '/trilha/indicios';
 const removedNotice = 'Conversa excluída desta aba.';
 const last = (t?: Thread) => t?.turns.at(-1);
@@ -104,7 +108,14 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const book = useScopedRecord(drafts, scope + ':conversas', 'sessionStorage', restoreThreads),
     prefs = useScopedRecord(drafts, scope + ':preferencias', 'localStorage', restorePrefs);
   const [entryTopic, setEntryTopic] = useState(() => topics.find((t) => t.id === entry));
-  const initial = entry ? undefined : book.value[0],
+  // A direct demo hands only its public instrument name to a new draft on the
+  // canonical chat route. Do not put a person's question in a URL or storage.
+  const seedKey = scope + ':preparar';
+  const [seed] = useState(() => {
+    const k = drafts.get(seedKey);
+    return !entry && typeof k === 'string' && Object.hasOwn(kinds, k) ? (k as ToolName) : undefined;
+  });
+  const initial = entry || seed ? undefined : book.value[0],
     first = last(initial);
   const [mode, setMode] = useState<Mode>(() =>
     entry === 'plano'
@@ -120,17 +131,29 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       !!entryTopic || (!!first && first.kind !== 'livre' && first.kind !== 'artefato'),
     ),
     [texts, setTexts] = useState<Record<string, string>>(() => ({
-      'conversa:nova': entryTopic
-        ? `Como posso revisar “${entryTopic.label}” e verificar o que aprendi?`
-        : '',
+      'conversa:nova': seed
+        ? prompts[seed]
+        : entryTopic
+          ? `Como posso revisar “${entryTopic.label}” e verificar o que aprendi?`
+          : '',
     }));
   const thread = book.value.find((t) => t.id === threadId),
     textKey = mode + ':' + (thread?.id || 'nova'),
     text = texts[textKey] || '';
   const [railHidden, setRailHidden] = useState(false);
   const [panel, setPanel] = useState<
-      'historico' | 'estudo' | 'ficha' | 'acervo' | 'amostra' | 'contexto' | DeleteRequest | null
-    >(entry === 'exemplo' ? 'amostra' : null),
+      | 'historico'
+      | 'estudo'
+      | 'ficha'
+      | 'acervo'
+      | 'amostra'
+      | 'bancada'
+      | 'contexto'
+      | DeleteRequest
+      | null
+    >(entry === 'exemplo' ? 'amostra' : entry === 'bancada' ? 'bancada' : null),
+    [widgetChoice, setWidgetChoice] = useState<ToolName | 'texto' | undefined>(seed),
+    [shape, setShape] = useState<ToolProgress>(),
     [sources, setSources] = useState<ChatSources>(conversationOnly),
     [creation, setCreation] = useState<Creation | null>(null),
     [view, setView] = useState<PieceRef | null>(null),
@@ -187,11 +210,19 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   function focus() {
     requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
   }
+  useEffect(() => {
+    if (seed) {
+      drafts.delete(seedKey);
+      focus();
+    }
+  }, [drafts, seedKey, seed]);
   function choose(id: string | null, next: Mode = mode) {
     if (busy) return;
     const t = book.value.find((x) => x.id === id),
       tail = last(t);
     setThreadId(id);
+    setWidgetChoice(undefined);
+    setShape(undefined);
     setArrival(null);
     const target = t ? modeOf(t) : next;
     setMode(target === 'criar' && !teacher ? 'conversa' : target);
@@ -274,8 +305,10 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       compact,
       { web: prefs.value.web, attached: !!sources.school || !!sources.device },
       aiMode,
+      widgetChoice,
     );
   }
+  const draftTool = mode === 'conversa' && !busy ? payload(text.trim()).tool : undefined;
   function submitDraft(compact = false) {
     const ask = text.trim();
     if (busy || panel || creation || limit || !ask || ask.length > maxQuestion) return;
@@ -301,9 +334,10 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   function sendChat(ask: string, id: string, compact: boolean) {
     // Materialize the request before clearing the one-send choices. Retries
     // must not reuse attachments or a fragment of an incomplete answer.
-    const { messages, plan } = payload(ask, compact),
+    const { messages, plan, tool } = payload(ask, compact),
       selectedSchool = sources.school,
       device = !!sources.device;
+    setShape(undefined);
     const changed =
       'O histórico escolar mudou. Se quiser incluí-lo, selecione a fonte novamente em Contexto.';
     setSources(conversationOnly);
@@ -324,6 +358,10 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         try {
           return await answerInquiry({
             messages,
+            tool,
+            onShape: (s) => {
+              if (!signal.aborted) setShape(s);
+            },
             catalogue,
             aiMode,
             plan,
@@ -347,10 +385,13 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           throw e;
         }
       },
-      ({ aiMode, content, readings }) => {
+      ({ aiMode, content, readings, view }) => {
+        setWidgetChoice(undefined);
+        setShape(undefined);
         store(id, {
           approach: plan.approach,
           ...(readings ? { readings } : {}),
+          ...(view ? { view } : tool && !readings ? { textFor: tool } : {}),
           ask,
           reply: content,
           aiMode,
@@ -648,6 +689,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 arrival={arrival}
                 pending={text}
                 busy={generate.busy}
+                shape={shape}
                 pupil={schoolPractice}
                 openPiece={(i) => {
                   const t = thread?.turns[i];
@@ -690,6 +732,23 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       onClick={() => setBase(undefined)}
                     >
                       <Icon name="close" size={14} />
+                    </button>
+                  </div>
+                )}
+                {draftTool && (
+                  <div className="gen-draft-format">
+                    <Icon name={kinds[draftTool].icon} size={14} /> Formato:{' '}
+                    <b>{kinds[draftTool].label}</b>
+                    <button
+                      type="button"
+                      aria-label="Usar somente texto neste envio"
+                      title="Usar somente texto"
+                      onClick={() => {
+                        setWidgetChoice('texto');
+                        focus();
+                      }}
+                    >
+                      <Icon name="close" size={13} />
                     </button>
                   </div>
                 )}
@@ -862,8 +921,38 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                   </div>
                 </div>
               )}
+              {mode === 'conversa' && !thread && !busy && !generate.error && (
+                <button
+                  type="button"
+                  className="gen-invite"
+                  onClick={() => setPanel('bancada')}
+                  aria-haspopup="dialog"
+                >
+                  <span className="gen-invite-figure" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span>
+                    <b>Abrir bancada interativa</b>
+                    <small>Experimente gráficos, fichas e miniapps sem usar IA.</small>
+                  </span>
+                  <Icon name="arrow" size={18} />
+                </button>
+              )}
               {mode === 'conversa' && (
                 <div className="chat-local-actions">
+                  {(thread || generate.error) && !busy && (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={() => setPanel('bancada')}
+                    >
+                      <Icon name="flask" size={14} />
+                      Abrir bancada interativa
+                    </button>
+                  )}
                   {!thread && !busy && (
                     <button type="button" onClick={() => setPanel('amostra')}>
                       <Icon name="play" size={13} />
@@ -990,6 +1079,34 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         />
       )}
       {panel === 'ficha' && card()}
+      {panel === 'bancada' && (
+        <Suspense
+          fallback={
+            <Dialog title="Bancada interativa" onDismiss={() => setPanel(null)}>
+              <p role="status">Abrindo a bancada…</p>
+            </Dialog>
+          }
+        >
+          <Workbench
+            hasDraft={!!text.trim()}
+            close={() => {
+              if (entry === 'bancada' && !thread && !text) location.replace('#/assistente');
+              else setPanel(null);
+            }}
+            prepare={(name, prompt) => {
+              if (entry === 'bancada' && !text && !thread) {
+                drafts.set(seedKey, name);
+                location.replace('#/assistente');
+                return;
+              }
+              if (!text.trim()) draft(prompt);
+              setWidgetChoice(name);
+              setPanel(null);
+              focus();
+            }}
+          />
+        </Suspense>
+      )}
       {panel === 'amostra' && (
         <ReplySample
           close={() => {

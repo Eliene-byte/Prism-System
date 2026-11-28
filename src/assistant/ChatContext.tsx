@@ -1,3 +1,4 @@
+import { kinds } from './generative/kinds';
 import { useEffect, useState } from 'react';
 import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
@@ -169,6 +170,13 @@ export function ChatContext({
           </p>
         )}
       </section>
+      {preview.tool && (
+        <p>
+          <b>Formato solicitado: {kinds[preview.tool].label}.</b> O modelo recebe a descrição da
+          ferramenta, um pedido de JSON ou uma instrução de texto, conforme o suporte disponível. O
+          código e as interações de interfaces anteriores não acompanham o histórico.
+        </p>
+      )}
       {!stale && (
         <>
           <details className="ai-inspect">

@@ -8,6 +8,7 @@ type Card = {
   pressure: number;
   reasoning: boolean;
   json: boolean;
+  tools: boolean;
 };
 export type Policy = {
   aiMode: AIMode;
@@ -59,28 +60,39 @@ export function readCards(raw: unknown): Card[] {
             : Infinity,
         reasoning: c.supported_parameters.includes('reasoning_effort'),
         json: c.supported_parameters.includes('response_format'),
+        tools: c.supported_parameters.includes('tools'),
       },
     ];
   });
 }
-export function selectRoute(cards: Card[], input: number, p: Policy, chat: boolean) {
+export function selectRoute(cards: Card[], input: number, p: Policy, chat: boolean, toolChars = 0) {
   const fast = p.aiMode === 'rapido',
     pro = p.aiMode === 'pro';
   function outputTarget() {
     if (!chat) return p.budget === 'standard' && !fast ? 1024 : 512;
+    if (toolChars) return fast ? 512 : pro ? 1024 : 768;
     if (fast && p.budget === 'compact') return 200;
     if (fast || p.budget === 'compact') return 256; // One complete idea, up to 45 words.
     if (pro) return 1024;
     return p.effort === 'low' ? 768 : 512; // Room for analysis or source citations when needed.
   }
   const wanted = outputTarget();
-  const budget = (c: Card) => Math.floor(Math.min(wanted, c.output, c.context - input));
+  const budgetWith = (c: Card, extra = 0) =>
+    Math.floor(Math.min(wanted, c.output, c.context - input - extra));
+  const descriptorTokens = Math.ceil(toolChars / 2);
+  const formatTier = (c: Card) =>
+    toolChars && c.tools && budgetWith(c, descriptorTokens) >= 200
+      ? 2
+      : toolChars || p.json
+        ? Number(c.json)
+        : 0;
+  const budget = (c: Card) => budgetWith(c, formatTier(c) === 2 ? descriptorTokens : 0);
   // Beyond this tier, a still bigger context need not mean a longer wait for Pro.
   const contextTier = (c: Card) => (chat ? Math.min(c.context, 32768) : c.context);
   const ranked = cards
     .filter((c) => budget(c) >= 200)
     .sort((a, b) => {
-      const format = p.json ? Number(b.json) - Number(a.json) : 0,
+      const format = formatTier(b) - formatTier(a),
         capacity = budget(b) - budget(a),
         reason = Number(b.reasoning) - Number(a.reasoning),
         queue = a.pressure - b.pressure || b.workers - a.workers;
@@ -100,7 +112,7 @@ export function selectRoute(cards: Card[], input: number, p: Policy, chat: boole
         .filter(
           (c) =>
             budget(c) >= tokens &&
-            (!p.json || !first.json || c.json) &&
+            formatTier(c) === formatTier(first) &&
             (!pro || contextTier(c) >= contextTier(first)) &&
             (!(first.reasoning && (pro || p.effort === 'low')) || c.reasoning) &&
             (!fast || c.pressure <= first.pressure + 1),
@@ -110,7 +122,8 @@ export function selectRoute(cards: Card[], input: number, p: Policy, chat: boole
   return {
     ids: compatible.map((c) => c.id),
     tokens,
-    json: p.json && first.json,
+    tools: formatTier(first) === 2,
+    json: formatTier(first) === 1,
     effort: compatible.every((c) => c.reasoning)
       ? p.budget === 'standard' && tokens >= 768
         ? pro && !p.json

@@ -1,5 +1,8 @@
+import { kinds } from './generative/kinds';
+import { ViewCard } from './generative/ViewCard';
+import type { ToolProgress } from './generative/stream';
 import { aiModes } from './aiMode';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, PrismMark } from '../components/Marks';
 import type { Thread } from './chat';
 import { topics } from './study';
@@ -10,6 +13,8 @@ import { approaches } from './inquiry';
 import { WaitingSignal } from './WaitingSignal';
 import { SourceNotes } from './SourceNotes';
 import type { Readings } from './research';
+
+const PendingShape = lazy(() => import('./generative/PendingShape'));
 
 function CopyReply({ text, readings }: { text: string; readings?: Readings }) {
   const [notice, setNotice] = useState('');
@@ -47,6 +52,7 @@ function CopyReply({ text, readings }: { text: string; readings?: Readings }) {
 export function Transcript({
   thread,
   pending,
+  shape,
   busy,
   arrival,
   pupil,
@@ -54,6 +60,7 @@ export function Transcript({
 }: {
   thread?: Thread;
   pending: string;
+  shape?: ToolProgress;
   busy: string;
   arrival: string | null;
   pupil: boolean;
@@ -161,6 +168,12 @@ export function Transcript({
                         sources={t.readings?.sources}
                       />
                     )}
+                    {t.kind !== 'artefato' && t.view && <ViewCard key={token} view={t.view} />}
+                    {t.kind !== 'artefato' && t.textFor && !t.view && (
+                      <p className="gen-text-note">
+                        Formato solicitado: {kinds[t.textFor].label}. A resposta veio em texto.
+                      </p>
+                    )}
                     <div className="reply-tools">
                       <small className="reply-source">
                         {t.kind !== 'artefato' && t.readings
@@ -187,7 +200,14 @@ export function Transcript({
                       )}
                   </article>
                 ) : (
-                  <WaitingSignal anchor={waiting} message={busy} />
+                  <>
+                    <WaitingSignal anchor={waiting} message={busy} />
+                    {shape && (
+                      <Suspense fallback={null}>
+                        <PendingShape shape={shape} />
+                      </Suspense>
+                    )}
+                  </>
                 )}
               </section>
             );
