@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Icon } from '../../components/Marks';
 import { ViewCard } from '../generative/ViewCard';
 import { ReplyText } from '../ReplyText';
+import type { ChatTurn } from '../turn';
 import { SourceNotes } from '../SourceNotes';
 import { firstPageTurn, openPage, pageSize, type Memory } from './archive';
 import './memory.css';
 
-function Blocks({ m }: { m: Memory }) {
+type OpenReader = { read?: (t: ChatTurn) => void };
+function Blocks({ m, read }: { m: Memory } & OpenReader) {
   const [selected, select] = useState<number>();
   const blocks = m.spans.length + m.pages.length;
   if (!blocks) return <p>Não há blocos legíveis nesta cópia da conversa.</p>;
@@ -55,6 +57,11 @@ function Blocks({ m }: { m: Memory }) {
               </p>
               <b>Prisma</b>
               <ReplyText text={p.reply} reveal={false} sources={t?.readings?.sources} />
+              {read && t && (
+                <button type="button" className="output-action" onClick={() => read(t)}>
+                  Abrir leitor
+                </button>
+              )}
               {t?.view && <ViewCard view={t.view} />}
               {t?.readings && <SourceNotes pack={t.readings} />}
             </section>
@@ -66,7 +73,7 @@ function Blocks({ m }: { m: Memory }) {
     </div>
   );
 }
-export function MemoryShelf({ memory }: { memory: Memory }) {
+export function MemoryShelf({ memory, read }: { memory: Memory } & OpenReader) {
   const [open, setOpen] = useState(false);
   return (
     <details className="chat-memory" onToggle={(e) => setOpen(e.currentTarget.open)}>
@@ -86,7 +93,7 @@ export function MemoryShelf({ memory }: { memory: Memory }) {
             Os blocos mais recentes guardam as mensagens completas. Quando falta espaço, os mais
             antigos passam a guardar só trechos. Abrir um bloco não envia nada à IA.
           </p>
-          <Blocks m={memory} />
+          <Blocks m={memory} read={read} />
         </>
       )}
     </details>

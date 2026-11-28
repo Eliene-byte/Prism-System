@@ -4,6 +4,7 @@ import type { View } from './generative/schema';
 import type { AIMode } from './aiMode';
 import { ChatCatalogue, readCards, fitRoute, maxInputChars, type Policy } from './modelRoute';
 import { readChatStream } from './chatStream';
+import { ordinaryChars, pageChars } from './output/limits';
 const base = 'https://oai.aihorde.net/v1';
 export type AIMessage = { role: 'user' | 'assistant' | 'system'; content: string };
 // Only a definite output limit/empty visible completion or an explicit anonymous
@@ -69,6 +70,7 @@ export async function complete(
   const chat = options.chat,
     offer = chat && options.offer,
     toolChars = offer ? JSON.stringify(offer.definition).length : 0;
+  const textLimit = chat && options.page && !offer ? pageChars : ordinaryChars;
   const mandatory = chat?.priorities?.length ? [messages[0], messages.at(-1)!] : messages;
   if (mandatory.reduce((sum, m) => sum + m.content.length, offer ? 160 : 0) > maxInputChars)
     throw new Error(
@@ -141,12 +143,13 @@ export async function complete(
           chat.progress,
           offer && route.tools ? adapter?.toolStream(offer.name, options.onShape) : undefined,
           offer && route.json ? adapter?.projectStructure(offer.name, options.onShape) : undefined,
+          textLimit,
         )
       : await json(res);
   const choice = response?.choices?.[0],
     msg = choice?.message,
     content = msg?.content;
-  if (!ids.includes(response?.model) || !choice)
+  if (!ids.includes(response?.model) || !choice || (options.page && response.choices.length !== 1))
     throw new Error('A resposta não corresponde ao modelo solicitado. Nada foi substituído.');
   if (choice.finish_reason === 'content_filter' || msg?.refusal)
     throw new Error('O provedor não liberou esse conteúdo. Nada foi substituído.');
@@ -199,7 +202,7 @@ export async function complete(
   }
   if (content === null || content === '' || (typeof content === 'string' && !content.trim()))
     throw new OutputBudgetError('O modelo terminou sem texto visível. Seu pedido foi preservado.');
-  if (typeof content !== 'string' || content.length > 6000)
+  if (typeof content !== 'string' || content.length > textLimit)
     throw new Error('A resposta tem formato ou tamanho incompatível. Nada foi substituído.');
   if (offer && route.json) {
     const raw = parseModelJson(content);

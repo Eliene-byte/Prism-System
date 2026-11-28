@@ -141,18 +141,28 @@ export function ChatContext({
             />{' '}
             Recuperar trechos de trocas mais antigas.
           </label>
-          <p>
-            {preview.pairs === 0
-              ? preview.recalled.length
-                ? 'Nenhuma troca recente completa.'
-                : 'Nenhuma troca anterior no envio.'
-              : preview.pairs === 1
-                ? 'Uma troca anterior no envio.'
-                : `${preview.pairs} trocas anteriores no envio.`}{' '}
-            {preview.recalled.length
-              ? `Memória selecionada: ${preview.recalled.map((n) => `troca ${n}`).join(', ')}.`
-              : 'Nenhum trecho antigo selecionado.'}
-          </p>
+          {preview.issue ? (
+            <p role="status">{preview.issue}</p>
+          ) : preview.parent ? (
+            <p>
+              <b>Retomada da parte {preview.parent.folio.part}.</b> Vão o pedido inicial, até seis
+              títulos e os últimos 720 caracteres da parte anterior, além da sua orientação. Veja o
+              conteúdo em “Ver as mensagens de base”. O restante do caderno não será enviado.
+            </p>
+          ) : (
+            <p>
+              {preview.pairs === 0
+                ? preview.recalled.length
+                  ? 'Nenhuma troca recente completa.'
+                  : 'Nenhuma troca anterior no envio.'
+                : preview.pairs === 1
+                  ? 'Uma troca anterior no envio.'
+                  : `${preview.pairs} trocas anteriores no envio.`}{' '}
+              {preview.recalled.length
+                ? `Memória selecionada: ${preview.recalled.map((n) => `troca ${n}`).join(', ')}.`
+                : 'Nenhum trecho antigo selecionado.'}
+            </p>
+          )}
           {!stale && preview.selected.length > 0 && (
             <details className="ai-inspect">
               <summary>Ler os trechos recuperados</summary>
@@ -165,11 +175,19 @@ export function ChatContext({
               ))}
             </details>
           )}
-          <p>
-            A busca é feita nesta aba, só nesta conversa. Desmarque a primeira opção para enviar sem
-            histórico. Respostas que dependem de uma fonte desmarcada ficam de fora. Se o modelo
-            tiver pouco espaço, pode receber menos trocas que as da prévia.
-          </p>
+          {preview.page && (preview.parent || preview.issue) ? (
+            <p>
+              O ponto de retomada é necessário para continuar este caderno. Para escrever sem ele,
+              escolha outra saída.
+            </p>
+          ) : (
+            <p>
+              A busca é feita nesta aba, só nesta conversa. Desmarque a primeira opção para enviar
+              sem histórico. Respostas que dependem de uma fonte desmarcada ficam de fora. Se o
+              modelo tiver pouco espaço, pode receber menos trocas que as da prévia.
+              {preview.page && ' No caderno, parte da janela é reservada para a resposta longa.'}
+            </p>
+          )}
         </fieldset>
       )}
       <button type="button" className="text-link" onClick={example}>

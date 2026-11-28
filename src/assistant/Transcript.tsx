@@ -9,9 +9,12 @@ import { MemoryShelf } from './memory/MemoryShelf';
 import { topics } from './study';
 import { ArtifactTile } from './ArtifactTile';
 import { StudyLinks } from './StudyControls';
-import { ReplyText, motionQuery } from './ReplyText';
+import { motionQuery } from './ReplyText';
 import { approaches } from './inquiry';
 import { WaitingSignal } from './WaitingSignal';
+import type { ChatTurn } from './turn';
+import { isLeaf, type Leaf } from './output/folio';
+import { OutputBody } from './output/OutputBody';
 import { SourceNotes } from './SourceNotes';
 import type { Readings } from './research';
 
@@ -58,6 +61,8 @@ export function Transcript({
   arrival,
   pupil,
   openPiece,
+  read,
+  prepare,
 }: {
   thread?: Thread;
   pending: string;
@@ -65,6 +70,8 @@ export function Transcript({
   busy: string;
   arrival: string | null;
   pupil: boolean;
+  read: (t: ChatTurn) => void;
+  prepare?: (t: Leaf) => void;
   openPiece: (i: number) => void;
 }) {
   const transcript = useRef<HTMLElement>(null),
@@ -137,7 +144,7 @@ export function Transcript({
         ref={transcript}
       >
         <div className="chat-measure">
-          {thread?.memory && <MemoryShelf key={thread.id} memory={thread.memory} />}
+          {thread?.memory && <MemoryShelf key={thread.id} memory={thread.memory} read={read} />}
           {/* Keep the outgoing bubble in place as its pending row becomes a reply. */}
           {Array.from({ length: count + Number(isPending) }, (_, i) => {
             const t = thread?.turns[i],
@@ -168,12 +175,7 @@ export function Transcript({
                     {t.kind === 'artefato' ? (
                       <ArtifactTile art={t.artifact} open={() => openPiece(i)} />
                     ) : (
-                      <ReplyText
-                        key={token}
-                        text={t.reply}
-                        reveal={fresh}
-                        sources={t.readings?.sources}
-                      />
+                      <OutputBody key={token} turn={t} fresh={fresh} past={i < count - 1} />
                     )}
                     {t.kind !== 'artefato' && t.view && <ViewCard key={token} view={t.view} />}
                     {t.kind !== 'artefato' && t.textFor && !t.view && (
@@ -190,6 +192,25 @@ export function Transcript({
                             : ''}
                         IA · {aiModes[t.aiMode].label}
                       </small>
+                      {t.kind !== 'artefato' && (
+                        <button
+                          type="button"
+                          className="output-action"
+                          disabled={isPending}
+                          onClick={() => read(t)}
+                        >
+                          <Icon name="book" size={15} /> Abrir leitor
+                        </button>
+                      )}
+                      {prepare && i === count - 1 && !isPending && isLeaf(t) && (
+                        <button
+                          type="button"
+                          className="output-action continue"
+                          onClick={() => prepare(t)}
+                        >
+                          Preparar próxima parte <Icon name="arrow" size={15} />
+                        </button>
+                      )}
                       {t.kind !== 'artefato' && (
                         <CopyReply key={token} text={t.reply} readings={t.readings} />
                       )}

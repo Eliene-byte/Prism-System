@@ -1,0 +1,256 @@
+.dialog.output-reader {
+  --page-edge: clamp(16px, 4.2vw, 42px);
+  color: #21372c;
+  background: #fcfcf7;
+  border: 1px solid #c2cfc1;
+  border-radius: 13px;
+  width: min(730px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100dvh - 26px);
+  font:
+    0.96rem/1.5 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+.output-reader::backdrop {
+  background: #142620a3;
+}
+.output-reader .dialog-inner {
+  padding: 0 var(--page-edge) 24px;
+}
+.output-reader .dialog-top {
+  margin: 0 calc(-1 * var(--page-edge)) 0;
+  padding: 7px max(12px, calc(var(--page-edge) - 6px));
+  background: #f3f5ef;
+  border-color: #d3dace;
+}
+.output-reader .dialog-top span {
+  color: #405549;
+}
+.output-reader .dialog-top button {
+  min-height: 39px;
+  min-width: 39px;
+}
+.output-mast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 9px;
+  font:
+    680 0.66rem/1.4 'DM Sans',
+    sans-serif;
+  letter-spacing: 0.12em;
+  color: #4b624f;
+}
+.output-mast span {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.output-mast::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #b8c7b7;
+}
+.output-mast b {
+  order: 1;
+  white-space: nowrap;
+}
+.output-reader h2 {
+  color: #203d2c;
+  margin: 6px 0;
+  font:
+    510 clamp(1.85rem, 4vw, 2.55rem) / 1.08 Newsreader,
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 62px;
+}
+.output-byline {
+  margin: 0 0 14px;
+  color: #526258;
+  font-size: 0.8rem;
+}
+.output-byline i {
+  padding: 0 0.3em;
+  font-style: normal;
+}
+.output-pagination,
+.output-toolbar,
+.output-export > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.output-pagination {
+  background: #edf2e9;
+  border-block: 1px solid #cbd6c9;
+  padding: 6px;
+  flex-wrap: nowrap;
+}
+.output-reader :is(.output-pagination, .output-toolbar, .output-export) :is(select, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 100%;
+  color: #2e4937;
+  border: 1px solid #c3cfc2;
+  border-radius: 5px;
+  background: #fcfcf7;
+  padding: 6px 9px;
+  font:
+    600 0.77rem/1.35 'DM Sans',
+    sans-serif;
+}
+.output-reader button:disabled {
+  opacity: 0.5;
+}
+.output-reader
+  :is(.output-pagination, .output-toolbar, .output-export)
+  button:hover:not(:disabled) {
+  border-color: #597b62;
+  background: #f1f6ed;
+}
+.output-pagination label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.74rem;
+}
+.output-pagination label span {
+  flex: none;
+}
+.output-pagination label select {
+  width: 100%;
+  min-width: 0;
+}
+.output-toolbar {
+  padding: 9px 0;
+  border-bottom: 1px solid #d5ded2;
+  margin-bottom: 18px;
+}
+.output-toolbar label {
+  margin-inline-start: auto;
+  font-size: 0.75rem;
+}
+.output-toolbar select {
+  max-width: 170px !important;
+}
+.output-reader .output-toolbar button[aria-pressed='true'] {
+  background: #d9e6d8;
+}
+.output-voice-note,
+.output-gap,
+.output-export small {
+  color: #56665b;
+  font-size: 0.76rem;
+}
+.output-gap {
+  margin: 8px 0;
+}
+.output-sheet {
+  min-width: 0;
+  font:
+    1.13rem/1.62 Newsreader,
+    Georgia,
+    serif;
+}
+.output-sheet .output-document h3 {
+  font-size: 1.35rem;
+}
+.output-sheet > pre {
+  font:
+    0.88rem/1.6 ui-monospace,
+    monospace;
+}
+.output-export {
+  margin-top: 23px;
+  padding-top: 12px;
+  border-top: 2px solid #bccbbd;
+}
+.output-export p {
+  margin: 0 0 10px;
+  color: #4a5f50;
+  font-size: 0.83rem;
+}
+.output-export p b {
+  font:
+    590 1.15rem/1.3 Newsreader,
+    Georgia,
+    serif;
+  color: #2c4834;
+}
+.output-reader :is(h2, h3, h4, [tabindex='0']):focus-visible {
+  outline: 2px solid #345d43;
+  outline-offset: 2px;
+}
+@media (max-width: 540px) {
+  .output-reader :is(.output-toolbar, .output-pagination, .output-export) :is(select, button) {
+    min-height: 42px;
+  }
+  .output-pagination label {
+    display: block;
+  }
+  .output-pagination label span {
+    display: none;
+  }
+  .output-toolbar label {
+    margin-inline-start: 0;
+  }
+  .output-reader .dialog-top > span {
+    gap: 5px;
+    font-size: 0.74rem;
+  }
+}
+@media print {
+  html:has(body > .output-reader[open]),
+  body:has(> .output-reader[open]) {
+    overflow: visible !important;
+    height: auto !important;
+    background: white;
+  }
+  body:has(> .output-reader[open]) > :not(.output-reader) {
+    display: none !important;
+  }
+  dialog.output-reader[open] {
+    position: static;
+    inset: auto;
+    overflow: visible;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    box-shadow: none;
+    background: white;
+  }
+  .output-reader .dialog-inner {
+    padding: 0;
+  }
+  .output-reader::backdrop {
+    display: none;
+  }
+  .output-reader
+    :is(.dialog-top, .output-toolbar, .output-export, .output-pagination, .output-gap) {
+    display: none;
+  }
+  .output-reader .output-mast {
+    margin-top: 0;
+  }
+  .output-sheet :is(h3, h4) {
+    break-after: avoid;
+  }
+  .output-sheet :is(pre, .output-math, .output-table) {
+    white-space: pre-wrap;
+    overflow: visible;
+  }
+}

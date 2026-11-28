@@ -1,3 +1,4 @@
+import { ordinaryChars } from './output/limits';
 // Deliberately small, unambiguous corrections for ordinary PT-BR chat prose.
 // No remote proofreading service, second inference, rewriting of the question,
 // blanket accent restoration (e.g. esta/está), or alteration of quoted evidence.
@@ -49,7 +50,7 @@ function prose(line: string) {
     )
     .join('');
 }
-export function reviewPortuguese(text: string, ask: string) {
+export function reviewPortuguese(text: string, ask: string, maxChars = ordinaryChars) {
   // Spelling exercises, translations, code and transcription may intentionally
   // contain these exact tokens. Prefer a missed correction to a changed example.
   if (
@@ -62,5 +63,5 @@ export function reviewPortuguese(text: string, ask: string) {
     .split(blocks)
     .map((s, i) => (i % 2 ? s : s.split('\n').map(prose).join('\n')))
     .join('');
-  return clean.length <= 6000 ? clean : text;
+  return clean.length <= maxChars ? clean : text;
 }

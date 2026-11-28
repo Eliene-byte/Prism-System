@@ -1,3 +1,4 @@
+import { pageChars } from './output/limits';
 import type { View } from './generative/schema';
 import type { ToolName } from './generative/kinds';
 import type { ToolProgress } from './generative/stream';
@@ -62,6 +63,7 @@ export async function answerInquiry({
   aiMode,
   plan,
   compact,
+  page = false,
   signal,
   verify,
   progress,
@@ -74,6 +76,7 @@ export async function answerInquiry({
   aiMode: AIMode;
   plan: Inquiry;
   compact: boolean;
+  page?: boolean;
   signal: AbortSignal;
   verify: () => Promise<void>;
   progress: (label: string) => void;
@@ -92,7 +95,11 @@ export async function answerInquiry({
   const generate = async (input: AIMessage[], grounded: boolean) => {
     const answer = await complete(input, signal, {
       chat: { catalogue, priorities, progress },
-      offer: !grounded && tool ? await (await import('./generative/tools')).offer(tool) : undefined,
+      page,
+      offer:
+        !page && !grounded && tool
+          ? await (await import('./generative/tools')).offer(tool)
+          : undefined,
       onShape,
       aiMode,
       budget: compact ? 'compact' : 'standard',
@@ -111,8 +118,30 @@ export async function answerInquiry({
       throw new Error(
         'O modelo não separou a resposta das anotações internas. Seu texto foi preservado.',
       );
-    return { ...answer, content: reviewPortuguese(answer.content, messages.at(-1)!.content) };
+    return {
+      ...answer,
+      content: reviewPortuguese(
+        answer.content,
+        messages.at(-1)!.content,
+        page ? pageChars : undefined,
+      ),
+    };
   };
+  // Serial writing is one accepted unit per explicit send. No lookup, tools,
+  // background continuation or recovery from an incomplete stream in this mode.
+  if (page) {
+    if (plan.searchFirst)
+      throw Error(
+        'Para consultar fontes atuais, escolha Resposta direta em Saída e ative a Web. Seu rascunho continua aqui.',
+      );
+    const answer = await generate(messages, false);
+    await check();
+    if (answer.content.includes(lookupSignal))
+      throw Error(
+        'O modelo precisa consultar fontes. Escolha Resposta direta com Web ou reformule a pergunta.',
+      );
+    return answer;
+  }
   if (plan.requested && plan.pause === 'desligada')
     throw Error(
       'A pesquisa na web está desligada. Ative-a para consultar fontes ou faça uma pergunta sem pedir pesquisa.',

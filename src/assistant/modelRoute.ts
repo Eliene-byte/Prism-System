@@ -16,6 +16,7 @@ export type Policy = {
   budget?: 'standard' | 'compact';
   effort?: 'none' | 'low';
   json?: boolean;
+  page?: boolean;
 };
 // Keep only public routing metadata in memory in the mounted conversation room.
 // No prompts, credentials, school records or answers belong in this cache.
@@ -73,6 +74,7 @@ export function selectRoute(cards: Card[], input: number, p: Policy, chat: boole
     if (!chat) return p.budget === 'standard' && !fast ? 1024 : 512;
     if (toolChars) return fast ? 512 : pro ? 1024 : 768;
     if (fast && p.budget === 'compact') return 200;
+    if (p.page && p.budget !== 'compact') return fast ? 768 : pro ? 3072 : 2048;
     if (fast || p.budget === 'compact') return 256; // One complete idea, up to 45 words.
     if (pro) return 1024;
     return p.effort === 'low' ? 768 : 512; // Room for analysis or source citations when needed.
@@ -156,7 +158,7 @@ export function fitRoute(
   };
   const full = attempt(messages);
   if (
-    full ||
+    (full && !p.page) ||
     !chat ||
     !priorities?.length ||
     messages.length !== 2 + priorities.length * 2 ||
@@ -174,13 +176,19 @@ export function fitRoute(
     messages.at(-1)!,
   ];
   let best = attempt(build());
-  if (!best) return null;
+  if (!best) return full;
+  // For a long-form request, don't fill almost the entire worker window
+  // with optional history. Keep at least 3/4 of the achievable page budget.
+  // Continuation's authorized origin + checkpoint pair has no priorities:
+  // it is mandatory and never enters this pruning path.
+  const reserve = p.page ? Math.ceil(best.route.tokens * 0.75) : 0;
+  if (full && full.route.tokens >= reserve) return full;
   for (const { i } of priorities
     .map((weight, i) => ({ weight, i }))
     .sort((a, b) => b.weight - a.weight)) {
     selected.add(i);
     const plan = attempt(build());
-    if (plan) best = plan;
+    if (plan && plan.route.tokens >= reserve) best = plan;
     else selected.delete(i);
   }
   return best;

@@ -1,6 +1,6 @@
 import { AIChooser, useAIChoice } from './AIChooser';
 import type { AIMode } from './aiMode';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { kinds, prompts, type ToolName } from './generative/kinds';
 import type { ToolProgress } from './generative/stream';
 import Dialog from '../components/Dialog';
@@ -31,6 +31,9 @@ import { SourceNotes } from './SourceNotes';
 import type { Readings } from './research';
 import { topics, levels, restorePrefs, suggestion, suggestedLevel, topicReason } from './study';
 import { StudyControls, StudyLinks } from './StudyControls';
+import { finishPart, type OutputChoice, type Leaf } from './output/folio';
+import { readingCopy, type ReadingCopy } from './output/library';
+import { OutputSettings } from './output/OutputSettings';
 import { Transcript } from './Transcript';
 import {
   DeleteThreadPrompt,
@@ -62,6 +65,23 @@ import './motion.css';
 import './research.css';
 import './conversation.css';
 import './generative/bancada.css';
+function ReaderUnavailable({ copy, close }: { copy?: ReadingCopy; close: () => void }) {
+  return (
+    <Dialog title="Leitor de respostas" onDismiss={close}>
+      <p role="status">Não foi possível carregar o leitor neste navegador.</p>
+      {copy && <p className="reply-prose">{copy.pages[copy.index].reply}</p>}
+      <button type="button" className="ai-secondary" onClick={close}>
+        Voltar
+      </button>
+    </Dialog>
+  );
+}
+const Reader = lazy<ComponentType<{ copy: ReadingCopy; close: () => void }>>(() =>
+  import('./output/Reader').catch(() => ({ default: ReaderUnavailable })),
+);
+const ReaderSample = lazy(() =>
+  import('./output/ReaderSample').catch(() => ({ default: ReaderUnavailable })),
+);
 const MemorySample = lazy(() => import('./memory/MemorySample'));
 const Workbench = lazy(() => import('./generative/Workbench'));
 const evidencePath = '/trilha/indicios';
@@ -79,6 +99,15 @@ type Props = {
 export default function AssistantRoom(props: Props) {
   // The direct public example does not mount the real conversation store or
   // school feed (or leave an editable draft behind the example dialog).
+  if (props.entry === 'saida')
+    return (
+      <main className="worktable">
+        <h1 className="sr-only">Leitor de respostas do Chat Prisma</h1>
+        <Suspense fallback={<p role="status">Abrindo o caderno de exemplo…</p>}>
+          <ReaderSample close={() => location.replace('#/assistente')} />
+        </Suspense>
+      </main>
+    );
   if (props.entry === 'memoria')
     return (
       <main className="worktable memory-desk">
@@ -161,12 +190,16 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       | 'ficha'
       | 'acervo'
       | 'amostra'
+      | 'saida'
+      | 'leitor-exemplo'
       | 'memoria'
       | 'bancada'
       | 'contexto'
       | DeleteRequest
       | null
     >(entry === 'exemplo' ? 'amostra' : entry === 'bancada' ? 'bancada' : null),
+    [output, setOutput] = useState<OutputChoice>('direct'),
+    [copy, setCopy] = useState<ReadingCopy | null>(null),
     [widgetChoice, setWidgetChoice] = useState<ToolName | 'texto' | undefined>(seed),
     [shape, setShape] = useState<ToolProgress>(),
     [sources, setSources] = useState<ChatSources>(conversationOnly),
@@ -236,6 +269,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     const t = book.value.find((x) => x.id === id),
       tail = last(t);
     setThreadId(id);
+    setOutput('direct');
+    setCopy(null);
     setWidgetChoice(undefined);
     setShape(undefined);
     setArrival(null);
@@ -325,11 +360,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       },
       aiMode,
       widgetChoice,
+      output,
     );
   }
   // The format badge needs no history lookup while the person is typing.
   const draftTool =
-    mode === 'conversa' && !busy
+    mode === 'conversa' && output === 'direct' && !busy
       ? chatTool(
           text.trim(),
           planInquiry(text, linked ? level : null, prefs.value.web, sourceCount > 0).searchFirst,
@@ -337,9 +373,26 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           widgetChoice,
         )
       : undefined;
+  function chooseOutput(next: OutputChoice) {
+    setOutput(next);
+    if (next !== 'direct') setWidgetChoice(undefined);
+    offerShort(false);
+    generate.clear();
+    setNotice('');
+    setPanel(null);
+    focus();
+  }
+  function prepareNext(t: Leaf) {
+    if (busy || t !== last(thread)) return;
+    chooseOutput({ series: t.folio.series, part: t.folio.part });
+    if (!text.trim()) draft(`Desenvolva a parte ${t.folio.part + 1} sem repetir a anterior.`);
+    setNotice(
+      'Próxima parte preparada, ainda não enviada. Você pode mudar a orientação e conferir o ponto de retomada em Contexto.',
+    );
+  }
   function submitDraft(compact = false) {
     const ask = text.trim();
-    if (busy || panel || creation || limit || !ask || ask.length > maxQuestion) return;
+    if (busy || panel || copy || creation || limit || !ask || ask.length > maxQuestion) return;
     const id = thread?.id || crypto.randomUUID();
     if (mode === 'criar') {
       if (!teacher || !recipe) return;
@@ -362,9 +415,13 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   function sendChat(ask: string, id: string, compact: boolean) {
     // Materialize the request before clearing the one-send choices. Retries
     // must not reuse attachments or a fragment of an incomplete answer.
-    const { messages, plan, tool, priorities } = payload(ask, compact),
+    const { messages, plan, tool, priorities, page, parent, issue } = payload(ask, compact),
       selectedSchool = sources.school,
       device = !!sources.device;
+    if (issue) {
+      generate.report(issue);
+      return;
+    }
     setShape(undefined);
     const changed =
       'O histórico escolar mudou. Se quiser incluí-lo, selecione a fonte novamente em Contexto.';
@@ -395,6 +452,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             aiMode,
             plan,
             compact,
+            page,
             signal,
             verify,
             progress,
@@ -415,9 +473,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         }
       },
       ({ aiMode, content, readings, view }) => {
-        setWidgetChoice(undefined);
-        setShape(undefined);
+        const folio = page ? finishPart(ask, content, parent) : undefined;
         store(id, {
+          ...(folio ? { folio } : {}),
           approach: plan.approach,
           ...(readings ? { readings } : {}),
           ...(view ? { view } : tool && !readings ? { textFor: tool } : {}),
@@ -428,6 +486,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           schoolStamp: selectedSchool?.key || '',
           ...(linked ? { kind: 'estudo', topic: topic.id, level } : { kind: 'livre' }),
         });
+        setOutput('direct');
+        setWidgetChoice(undefined);
+        setShape(undefined);
         setNotice('Resposta recebida.');
       },
     );
@@ -720,6 +781,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 busy={generate.busy}
                 shape={shape}
                 pupil={schoolPractice}
+                read={(t) => setCopy(readingCopy(t, thread))}
+                prepare={mode === 'conversa' ? prepareNext : undefined}
                 openPiece={(i) => {
                   const t = thread?.turns[i];
                   if (t?.kind === 'artefato' && thread)
@@ -759,6 +822,23 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       aria-label="Remover obra de base"
                       disabled={busy}
                       onClick={() => setBase(undefined)}
+                    >
+                      <Icon name="close" size={14} />
+                    </button>
+                  </div>
+                )}
+                {mode === 'conversa' && output !== 'direct' && (
+                  <div className="gen-draft-format output-draft">
+                    <Icon name="notes" size={15} />
+                    <span>
+                      Caderno em partes ·{' '}
+                      <b>Parte {typeof output === 'string' ? 1 : output.part + 1}</b>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      aria-label="Voltar à resposta direta"
+                      onClick={() => chooseOutput('direct')}
                     >
                       <Icon name="close" size={14} />
                     </button>
@@ -872,15 +952,31 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       <button
                         type="button"
                         className="web-setting"
-                        aria-pressed={prefs.value.web}
-                        aria-label={`Pesquisa na web: ${prefs.value.web ? 'automática' : 'desligada'}`}
-                        title={`Pesquisa na web ${prefs.value.web ? 'automática' : 'desligada'}. Alternar a consulta a fontes públicas.`}
-                        disabled={busy}
+                        aria-pressed={output === 'direct' && prefs.value.web}
+                        aria-label={`Pesquisa na web: ${output !== 'direct' ? 'pausada no caderno' : prefs.value.web ? 'automática' : 'desligada'}`}
+                        title={
+                          output !== 'direct'
+                            ? 'O caderno em partes não pesquisa na web.'
+                            : `Pesquisa na web ${prefs.value.web ? 'automática' : 'desligada'}. Alternar a consulta a fontes públicas.`
+                        }
+                        disabled={busy || output !== 'direct'}
                         onClick={() => prefs.update((old) => ({ ...old, web: !old.web }))}
                       >
                         <Icon name="globe" size={16} />
                         <span>Web</span>
                         <i aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        className="output-chip"
+                        aria-haspopup="dialog"
+                        aria-label="Saída da mensagem"
+                        title="Escolher resposta direta ou caderno em partes"
+                        onClick={() => setPanel('saida')}
+                      >
+                        <Icon name="notes" size={16} />
+                        <span>Saída</span>
                       </button>
                     </div>
                   )}
@@ -1020,9 +1116,26 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 <SourceNotes pack={looseReadings} />
               )}
               {canShorten && generate.error && mode === 'conversa' && (
-                <button type="button" className="ai-secondary" onClick={() => submitDraft(true)}>
-                  Tentar resposta curta
-                </button>
+                <div className="output-retry">
+                  {typeof output === 'object' && !sources.history && (
+                    <p>
+                      Para tentar a mesma parte, autorize a retomada novamente em Contexto. As
+                      partes concluídas estão guardadas.
+                    </p>
+                  )}
+                  <button type="button" className="ai-secondary" onClick={() => submitDraft(true)}>
+                    {output !== 'direct' ? 'Tentar parte mais curta' : 'Tentar resposta curta'}
+                  </button>
+                  {output === 'direct' && (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() => chooseOutput('page')}
+                    >
+                      Preparar caderno em partes
+                    </button>
+                  )}
+                </div>
               )}
               {limit && (
                 <p className="chat-limit">
@@ -1054,13 +1167,15 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               Sua mensagem vai para a AI Horde. Evite dados pessoais e confira as respostas.
               {thread &&
                 sources.history &&
-                (sources.recall
-                  ? ' Confira em Contexto as mensagens e os trechos recuperados.'
-                  : ' O envio pode incluir até três trocas recentes.')}
+                (typeof output === 'object'
+                  ? ' Confira em Contexto os dados da retomada.'
+                  : sources.recall
+                    ? ' Confira em Contexto as mensagens e os trechos recuperados.'
+                    : ' O envio pode incluir até três trocas recentes.')}
               <span className="sr-only">
                 {' '}
                 Enter envia; Shift + Enter insere uma nova linha.{' '}
-                {prefs.value.web
+                {prefs.value.web && output === 'direct'
                   ? 'A pesquisa automática pode consultar a Wikipédia e o IBGE.'
                   : 'Pesquisa na web desligada.'}
               </span>
@@ -1133,11 +1248,41 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 return;
               }
               if (!text.trim()) draft(prompt);
+              setOutput('direct');
               setWidgetChoice(name);
               setPanel(null);
               focus();
             }}
           />
+        </Suspense>
+      )}
+      {panel === 'saida' && (
+        <OutputSettings
+          choice={output}
+          change={chooseOutput}
+          close={() => setPanel(null)}
+          example={() => setPanel('leitor-exemplo')}
+        />
+      )}
+      {(copy || panel === 'leitor-exemplo') && (
+        <Suspense
+          fallback={
+            <Dialog
+              title="Leitor de respostas"
+              onDismiss={() => {
+                setCopy(null);
+                setPanel(null);
+              }}
+            >
+              <p role="status">Abrindo o leitor…</p>
+            </Dialog>
+          }
+        >
+          {copy ? (
+            <Reader copy={copy} close={() => setCopy(null)} />
+          ) : (
+            <ReaderSample close={() => setPanel('saida')} />
+          )}
         </Suspense>
       )}
       {panel === 'memoria' && (

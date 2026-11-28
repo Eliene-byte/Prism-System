@@ -6,9 +6,18 @@ import { approaches, type Approach } from './inquiry';
 import { readReadings, type Readings } from './research';
 import { topics, validLevel, type Level } from './study';
 
-export const maxQuestion = 1400;
+import { goalChars, ordinaryChars, pageChars } from './output/limits';
+import { readFolio, type Folio } from './output/folio';
+
+export const maxQuestion = goalChars;
 type Common = { ask: string; reply: string; aiMode: AIMode; device: boolean; schoolStamp: string };
-type ChatInfo = { view?: View; textFor?: ToolName; approach?: Approach; readings?: Readings };
+type ChatInfo = {
+  folio?: Folio;
+  view?: View;
+  textFor?: ToolName;
+  approach?: Approach;
+  readings?: Readings;
+};
 export type Turn = Common &
   (
     | ({ kind?: 'estudo'; topic: string; level: Level } & ChatInfo)
@@ -19,10 +28,12 @@ export type ChatTurn = Exclude<Turn, { kind: 'artefato' }>;
 export const validStamp = (s: unknown): s is string =>
   typeof s === 'string' && /^(?:[a-f0-9]{64})?$/.test(s);
 export function readTurn(x: unknown): Turn | null {
+  if (!record(x)) return null;
+  const folio =
+    x.kind !== 'artefato' && !x.view && !x.readings && !x.textFor ? readFolio(x.folio) : undefined;
   if (
-    !record(x) ||
     !words(x.ask, maxQuestion) ||
-    !words(x.reply, 6000) ||
+    !words(x.reply, folio ? pageChars : ordinaryChars) ||
     typeof x.device !== 'boolean' ||
     !validStamp(x.schoolStamp)
   )
@@ -38,6 +49,7 @@ export function readTurn(x: unknown): Turn | null {
   };
   const readings = readReadings(x.readings);
   const info: ChatInfo = {
+    ...(folio ? { folio } : {}),
     ...(typeof x.textFor === 'string' && Object.hasOwn(kinds, x.textFor)
       ? { textFor: x.textFor as ToolName }
       : {}),

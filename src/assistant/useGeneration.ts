@@ -54,6 +54,7 @@ export function useGeneration() {
     run,
     busy,
     error,
+    report: (message: string) => setError(message),
     clear: () => setError(''),
     cancel: () => active.current?.abort('cancelado'),
   };

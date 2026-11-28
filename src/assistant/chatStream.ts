@@ -1,3 +1,4 @@
+import { ordinaryChars } from './output/limits';
 import type { toolStream } from './generative/stream';
 // Horde SSE has keepalive comments while queued. Only report provider-supplied
 // progress here. Partial content may still be filtered, diverge, lack citations
@@ -12,6 +13,7 @@ export async function readChatStream(
   progress: (p: string) => void,
   tools?: ReturnType<typeof toolStream>,
   jsonProgress?: (content: string) => Promise<void>,
+  maxContent = ordinaryChars,
 ) {
   if (!res.body) throw invalid();
   const reader = res.body.getReader(),
@@ -70,7 +72,7 @@ export async function readChatStream(
       report('Montando a interface solicitada…');
     }
     if (d.content != null) {
-      if (typeof d.content !== 'string' || content.length + d.content.length > 6000)
+      if (typeof d.content !== 'string' || content.length + d.content.length > maxContent)
         throw invalid();
       content += d.content;
       if (d.content) {
