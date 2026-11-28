@@ -15,13 +15,15 @@ import type { ReadingState } from '../useReading';
 import { ChatContext, conversationOnly, type ChatSources } from './ChatContext';
 import {
   chatMessages,
+  chatTool,
   maxQuestion,
   maxThreads,
-  maxTurns,
   restoreThreads,
   type Thread,
   type Turn,
 } from './chat';
+import { appendTurn, compactOnQuota, studioFull, turnCount } from './memory/archive';
+import { planInquiry } from './inquiry';
 import { ChatCatalogue } from './modelRoute';
 import { OutputBudgetError } from './provider';
 import { answerInquiry, ReadingIssue } from './answerInquiry';
@@ -60,6 +62,7 @@ import './motion.css';
 import './research.css';
 import './conversation.css';
 import './generative/bancada.css';
+const MemorySample = lazy(() => import('./memory/MemorySample'));
 const Workbench = lazy(() => import('./generative/Workbench'));
 const evidencePath = '/trilha/indicios';
 const removedNotice = 'Conversa excluída desta aba.';
@@ -74,6 +77,17 @@ type Props = {
   atlas: AtlasState;
 };
 export default function AssistantRoom(props: Props) {
+  // The direct public example does not mount the real conversation store or
+  // school feed (or leave an editable draft behind the example dialog).
+  if (props.entry === 'memoria')
+    return (
+      <main className="worktable memory-desk">
+        <h1 className="sr-only">Exemplo local de memória do Chat Prisma</h1>
+        <Suspense fallback={<p role="status">Abrindo o caderno fictício…</p>}>
+          <MemorySample close={() => location.replace('#/assistente')} />
+        </Suspense>
+      </main>
+    );
   if (props.entry === 'criar' && props.user?.role !== 'docente')
     return (
       <main className="worktable creation-gate">
@@ -147,6 +161,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       | 'ficha'
       | 'acervo'
       | 'amostra'
+      | 'memoria'
       | 'bancada'
       | 'contexto'
       | DeleteRequest
@@ -203,7 +218,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     : user?.noClass
       ? 'Sem turma vinculada, o estudo usa os registros deste aparelho.'
       : 'O histórico da escola só está disponível no acesso individual de estudante.';
-  const limit = thread ? thread.turns.length >= maxTurns : book.value.length >= maxThreads;
+  const limit = thread ? studioFull(thread, mode === 'criar') : book.value.length >= maxThreads;
   useEffect(() => {
     if (generate.error) composer.current?.focus({ preventScroll: true });
   }, [generate.error]);
@@ -300,15 +315,28 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       { ...(sources.device || evidence), escola: evidence.escola },
       !!sources.device,
       staleSchool ? '' : sources.school?.key || '',
-      thread?.turns || [],
+      thread || [],
       sources.history,
       compact,
-      { web: prefs.value.web, attached: !!sources.school || !!sources.device },
+      {
+        web: prefs.value.web,
+        attached: !!sources.school || !!sources.device,
+        recall: sources.recall,
+      },
       aiMode,
       widgetChoice,
     );
   }
-  const draftTool = mode === 'conversa' && !busy ? payload(text.trim()).tool : undefined;
+  // The format badge needs no history lookup while the person is typing.
+  const draftTool =
+    mode === 'conversa' && !busy
+      ? chatTool(
+          text.trim(),
+          planInquiry(text, linked ? level : null, prefs.value.web, sourceCount > 0).searchFirst,
+          false,
+          widgetChoice,
+        )
+      : undefined;
   function submitDraft(compact = false) {
     const ask = text.trim();
     if (busy || panel || creation || limit || !ask || ask.length > maxQuestion) return;
@@ -322,19 +350,19 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   function store(id: string, turn: Turn) {
     const saved = book.update((old) => {
       const t = old.find((t) => t.id === id);
-      if (t ? t.turns.length >= maxTurns : old.length >= maxThreads)
+      if (!t && old.length >= maxThreads)
         throw new Error('O histórico chegou ao limite. Nada foi substituído.');
-      return [{ id, turns: [...(t?.turns || []), turn] }, ...old.filter((t) => t.id !== id)];
-    });
+      return [appendTurn(t ?? { id, turns: [] }, turn), ...old.filter((t) => t.id !== id)];
+    }, compactOnQuota);
     // A one-visit presentation cue, never serialized with the conversation.
-    setArrival(`${id}:${saved[0].turns.length - 1}`);
+    setArrival(`${id}:${turnCount(saved[0]) - 1}`);
     setThreadId(id);
     setTexts((old) => ({ ...old, [textKey]: '' }));
   }
   function sendChat(ask: string, id: string, compact: boolean) {
     // Materialize the request before clearing the one-send choices. Retries
     // must not reuse attachments or a fragment of an incomplete answer.
-    const { messages, plan, tool } = payload(ask, compact),
+    const { messages, plan, tool, priorities } = payload(ask, compact),
       selectedSchool = sources.school,
       device = !!sources.device;
     setShape(undefined);
@@ -358,6 +386,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         try {
           return await answerInquiry({
             messages,
+            priorities,
             tool,
             onShape: (s) => {
               if (!signal.aborted) setShape(s);
@@ -998,7 +1027,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               {limit && (
                 <p className="chat-limit">
                   {thread
-                    ? 'Esta conversa chegou a 20 trocas. Comece uma nova.'
+                    ? 'Esta conversa de criação chegou a 20 trocas. Comece outra para manter todas as obras.'
                     : 'Você já tem 12 conversas nesta aba. Exclua uma para começar outra.'}
                 </p>
               )}
@@ -1023,7 +1052,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             <Icon name="shield" size={13} />
             <span>
               Sua mensagem vai para a AI Horde. Evite dados pessoais e confira as respostas.
-              {thread && sources.history && ' O envio pode incluir até três trocas recentes.'}
+              {thread &&
+                sources.history &&
+                (sources.recall
+                  ? ' Confira em Contexto as mensagens e os trechos recuperados.'
+                  : ' O envio pode incluir até três trocas recentes.')}
               <span className="sr-only">
                 {' '}
                 Enter envia; Shift + Enter insere uma nova linha.{' '}
@@ -1107,6 +1140,17 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           />
         </Suspense>
       )}
+      {panel === 'memoria' && (
+        <Suspense
+          fallback={
+            <Dialog title="Memória da conversa" onDismiss={() => setPanel('contexto')}>
+              <p role="status">Abrindo o exemplo…</p>
+            </Dialog>
+          }
+        >
+          <MemorySample close={() => setPanel('contexto')} />
+        </Suspense>
+      )}
       {panel === 'amostra' && (
         <ReplySample
           close={() => {
@@ -1172,6 +1216,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           school={school}
           evidence={evidence}
           pupil={pupil}
+          example={() => setPanel('memoria')}
           hasPrior={!!thread}
           stale={staleSchool}
           preview={payload(text.trim())}

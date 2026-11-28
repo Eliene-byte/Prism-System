@@ -27,6 +27,7 @@
     "@heyputer/puter.js": "2.6.5",
     "@jitl/quickjs-singlefile-browser-release-sync": "0.32.0",
     "ai": "7.0.184",
+    "fflate": "0.8.2",
     "parse5": "7.3.0",
     "quickjs-emscripten-core": "0.32.0",
     "react": "^19.2.0",
@@ -39,7 +40,6 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.1",
-    "fflate": "^0.8.2",
     "pdf-lib": "^1.17.1",
     "typescript": "^5.9.3",
     "vite": "^7.2.2"

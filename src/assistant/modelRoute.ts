@@ -1,3 +1,4 @@
+import type { AIMessage } from './provider';
 import type { AIMode } from './aiMode';
 
 type Card = {
@@ -132,4 +133,55 @@ export function selectRoute(cards: Card[], input: number, p: Policy, chat: boole
         : 'none'
       : undefined,
   };
+}
+
+export const maxInputChars = 20_000;
+// Plan locally, before the single POST. Only pairs explicitly designated by the
+// chat planner are optional; system rules, selected evidence and the current
+// question (including a synthesis question) cannot be truncated or substituted.
+export function fitRoute(
+  cards: Card[],
+  messages: AIMessage[],
+  p: Policy,
+  chat: boolean,
+  toolChars: number,
+  priorities?: number[],
+) {
+  const attempt = (input: AIMessage[]) => {
+    const size = input.reduce((n, m) => n + m.content.length, toolChars ? 160 : 0);
+    if (size > maxInputChars) return null;
+    const tokens = Math.ceil(size / 2) + input.length * 4 + 16;
+    const route = selectRoute(cards, tokens, p, chat, toolChars);
+    return route && { route, input };
+  };
+  const full = attempt(messages);
+  if (
+    full ||
+    !chat ||
+    !priorities?.length ||
+    messages.length !== 2 + priorities.length * 2 ||
+    messages[0].role !== 'system' ||
+    messages.at(-1)?.role !== 'user' ||
+    !priorities.every(
+      (_, i) => messages[1 + 2 * i].role === 'user' && messages[2 + 2 * i].role === 'assistant',
+    )
+  )
+    return full;
+  const selected = new Set<number>();
+  const build = () => [
+    messages[0],
+    ...messages.slice(1, -1).filter((_, i) => selected.has(Math.floor(i / 2))),
+    messages.at(-1)!,
+  ];
+  let best = attempt(build());
+  if (!best) return null;
+  for (const { i } of priorities
+    .map((weight, i) => ({ weight, i }))
+    .sort((a, b) => b.weight - a.weight)) {
+    selected.add(i);
+    const plan = attempt(build());
+    if (plan) best = plan;
+    else selected.delete(i);
+  }
+  return best;
 }

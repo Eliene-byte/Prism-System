@@ -34,7 +34,7 @@ export function useScopedRecord<T>(
     window.addEventListener('storage', refresh);
     return () => window.removeEventListener('storage', refresh);
   }, [key, kind, restore, drafts]);
-  function update(f: (old: T) => T) {
+  function update(f: (old: T) => T, compactOnQuota?: (next: T) => T | undefined) {
     let prev = current.current;
     if (!drafts.has(key))
       try {
@@ -42,17 +42,26 @@ export function useScopedRecord<T>(
       } catch {
         /* use session copy */
       }
-    const next = f(prev);
-    current.current = next;
-    setValue(next);
+    let next = f(prev);
+    const save = (v: T) => window[kind].setItem(key, JSON.stringify(v));
     try {
-      window[kind].setItem(key, JSON.stringify(next));
+      try {
+        save(next);
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'QuotaExceededError')) throw error;
+        const smaller = compactOnQuota?.(next);
+        if (smaller === undefined) throw error;
+        save(smaller);
+        next = smaller;
+      }
       drafts.delete(key);
       setPersistent(true);
     } catch {
       drafts.set(key, next);
       setPersistent(false);
     }
+    current.current = next;
+    setValue(next);
     return next;
   }
   return { value, update, persistent };

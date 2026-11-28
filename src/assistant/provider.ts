@@ -2,7 +2,7 @@ import type { Offer } from './generative/tools';
 import type { ToolProgress } from './generative/stream';
 import type { View } from './generative/schema';
 import type { AIMode } from './aiMode';
-import { ChatCatalogue, readCards, selectRoute, type Policy } from './modelRoute';
+import { ChatCatalogue, readCards, fitRoute, maxInputChars, type Policy } from './modelRoute';
 import { readChatStream } from './chatStream';
 const base = 'https://oai.aihorde.net/v1';
 export type AIMessage = { role: 'user' | 'assistant' | 'system'; content: string };
@@ -14,7 +14,7 @@ export async function complete(
   messages: AIMessage[],
   signal: AbortSignal,
   options: Policy & {
-    chat?: { catalogue: ChatCatalogue; progress: (s: string) => void };
+    chat?: { catalogue: ChatCatalogue; priorities?: number[]; progress: (s: string) => void };
     offer?: Offer;
     onShape?: (shape: ToolProgress) => void;
     completeAtLimit?: (content: string) => boolean;
@@ -66,23 +66,26 @@ export async function complete(
       throw new Error('Resposta ilegível do provedor. Nada foi substituído.');
     }
   }
-  const size = messages.reduce((sum, m) => sum + m.content.length, 0);
-  if (size > 20000)
-    throw new Error('O envio ficou longo demais. Reduza a mensagem ou desmarque o histórico.');
   const chat = options.chat,
     offer = chat && options.offer,
     toolChars = offer ? JSON.stringify(offer.definition).length : 0;
+  const mandatory = chat?.priorities?.length ? [messages[0], messages.at(-1)!] : messages;
+  if (mandatory.reduce((sum, m) => sum + m.content.length, offer ? 160 : 0) > maxInputChars)
+    throw new Error(
+      'O envio ficou longo demais. Reduza a mensagem ou desmarque as fontes opcionais.',
+    );
   await options.verify?.();
   signal.throwIfAborted();
   const cached = chat?.catalogue.read();
-  const input = Math.ceil((size + (offer ? 160 : 0)) / 2) + messages.length * 4 + 16;
-  let route = cached && selectRoute(cached, input, options, true, toolChars);
-  if (!route) {
+  const fit = (cards: ReturnType<typeof readCards>) =>
+    fitRoute(cards, messages, options, !!chat, toolChars, chat?.priorities);
+  let envelope = cached && fit(cached);
+  if (!envelope) {
     // A longer follow-up can outgrow all cached cards. Refresh the public list
     // once if needed; no prompt has left the browser at this point.
     const cards = readCards((await json(await request('/models')))?.data);
-    route = selectRoute(cards, input, options, !!chat, toolChars);
-    if (!route) {
+    envelope = fit(cards);
+    if (!envelope) {
       chat?.catalogue.clear();
       throw new ProviderUnavailable(
         'Não há modelo de chat gratuito disponível para esta ficha no momento. Nenhum resumo foi enviado.',
@@ -96,6 +99,7 @@ export async function complete(
   }
   signal.throwIfAborted();
   options.onDispatch?.();
+  const { route, input } = envelope;
   const ids = route.ids;
   const res = await request('/chat/completions', {
     method: 'POST',
@@ -105,18 +109,18 @@ export async function complete(
       messages: offer
         ? [
             {
-              ...messages[0],
+              ...input[0],
               content:
-                messages[0].content +
+                input[0].content +
                 (route.tools
                   ? `\nNeste envio, a ferramenta ${offer.name} está disponível.`
                   : route.json
                     ? '\nNeste envio, use o formato JSON de argumentos descrito acima.'
                     : '\nNeste envio, o modelo não oferece ferramentas nem JSON: responda apenas em texto comum.'),
             },
-            ...messages.slice(1),
+            ...input.slice(1),
           ]
-        : messages,
+        : input,
       max_tokens: route.tokens,
       temperature: options.json && options.budget === 'standard' ? 0.55 : 0.2,
       horde: { availability_mode: 'fail_fast', trusted_workers: true, include_reasoning: false },

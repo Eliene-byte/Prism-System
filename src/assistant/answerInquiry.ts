@@ -55,6 +55,7 @@ export function citesReadings(text: string, count: number) {
 type Answer = { aiMode: AIMode; content: string; view?: View; readings?: Readings };
 export async function answerInquiry({
   messages,
+  priorities,
   catalogue,
   tool,
   onShape,
@@ -66,6 +67,7 @@ export async function answerInquiry({
   progress,
 }: {
   messages: AIMessage[];
+  priorities?: number[];
   catalogue: ChatCatalogue;
   tool?: ToolName;
   onShape?: (shape: ToolProgress) => void;
@@ -89,7 +91,7 @@ export async function answerInquiry({
   }
   const generate = async (input: AIMessage[], grounded: boolean) => {
     const answer = await complete(input, signal, {
-      chat: { catalogue, progress },
+      chat: { catalogue, priorities, progress },
       offer: !grounded && tool ? await (await import('./generative/tools')).offer(tool) : undefined,
       onShape,
       aiMode,

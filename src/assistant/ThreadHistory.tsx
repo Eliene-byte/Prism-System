@@ -1,12 +1,8 @@
 import { Icon } from '../components/Marks';
-import type { Thread } from './chat';
+import { threadTitle, turnCount, type Thread } from './memory/archive';
 
 export type HistorySurface = 'rail' | 'drawer';
 export type DeleteRequest = { id: string; from: HistorySurface | 'conversation' };
-function threadTitle(t: Thread) {
-  const ask = t.turns[0].ask.trim().replace(/\s+/g, ' ');
-  return ask.length > 72 ? ask.slice(0, 71).trimEnd() + '…' : ask;
-}
 export const historyButtonId = (
   surface: HistorySurface,
   action: 'new' | 'open' | 'delete',
@@ -85,7 +81,7 @@ export function DeleteThreadPrompt({
         </button>
       </>
     );
-  const count = thread.turns.length;
+  const count = turnCount(thread);
   return (
     <>
       <h2>Excluir esta conversa?</h2>
@@ -101,6 +97,7 @@ export function DeleteThreadPrompt({
           As mensagens serão apagadas do histórico deste perfil nesta aba. Não é possível desfazer
           nem recolher o que já foi enviado à IA.
         </p>
+        {thread.memory && <p>A memória compactada desta conversa também será apagada.</p>}
         {thread.turns.some((t) => t.kind === 'artefato') && (
           <p>
             As obras e versões desta conversa também sairão de <b>Minhas criações</b>.

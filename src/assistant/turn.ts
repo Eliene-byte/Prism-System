@@ -1,0 +1,72 @@
+import { kinds, type ToolName } from './generative/kinds';
+import { readView, type View } from './generative/schema';
+import { modeOfRecord, type AIMode } from './aiMode';
+import { readArtifact, record, words, type Artifact } from './artifacts';
+import { approaches, type Approach } from './inquiry';
+import { readReadings, type Readings } from './research';
+import { topics, validLevel, type Level } from './study';
+
+export const maxQuestion = 1400;
+type Common = { ask: string; reply: string; aiMode: AIMode; device: boolean; schoolStamp: string };
+type ChatInfo = { view?: View; textFor?: ToolName; approach?: Approach; readings?: Readings };
+export type Turn = Common &
+  (
+    | ({ kind?: 'estudo'; topic: string; level: Level } & ChatInfo)
+    | ({ kind: 'livre' } & ChatInfo)
+    | { kind: 'artefato'; artifact: Artifact }
+  );
+export type ChatTurn = Exclude<Turn, { kind: 'artefato' }>;
+export const validStamp = (s: unknown): s is string =>
+  typeof s === 'string' && /^(?:[a-f0-9]{64})?$/.test(s);
+export function readTurn(x: unknown): Turn | null {
+  if (
+    !record(x) ||
+    !words(x.ask, maxQuestion) ||
+    !words(x.reply, 6000) ||
+    typeof x.device !== 'boolean' ||
+    !validStamp(x.schoolStamp)
+  )
+    return null;
+  const aiMode = modeOfRecord(x.aiMode, x.model);
+  if (!aiMode) return null;
+  const common = {
+    ask: x.ask,
+    reply: x.reply,
+    aiMode,
+    device: x.device,
+    schoolStamp: x.schoolStamp,
+  };
+  const readings = readReadings(x.readings);
+  const info: ChatInfo = {
+    ...(typeof x.textFor === 'string' && Object.hasOwn(kinds, x.textFor)
+      ? { textFor: x.textFor as ToolName }
+      : {}),
+    ...(typeof x.approach === 'string' && Object.hasOwn(approaches, x.approach)
+      ? { approach: x.approach as Approach }
+      : {}),
+    ...(readings ? { readings } : {}),
+  };
+  if (!readings && record(x.view)) {
+    try {
+      info.view = readView(x.view.tool, x.view.props);
+    } catch {
+      /* Keep the accessible text of an obsolete/invalid surface. */
+    }
+  }
+  if (x.kind === 'livre') return { ...common, ...info, kind: 'livre' };
+  if (x.kind === 'artefato' && !x.device && !x.schoolStamp) {
+    try {
+      return { ...common, kind: 'artefato', artifact: readArtifact(x.artifact) };
+    } catch {
+      return null;
+    }
+  }
+  if (
+    (x.kind === undefined || x.kind === 'estudo') &&
+    typeof x.topic === 'string' &&
+    topics.some((s) => s.id === x.topic) &&
+    validLevel(x.level)
+  )
+    return { ...common, ...info, kind: 'estudo', topic: x.topic, level: x.level };
+  return null;
+}

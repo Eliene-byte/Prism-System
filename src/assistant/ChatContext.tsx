@@ -13,8 +13,14 @@ export type ChatSources = {
   device: Omit<Evidence, 'escola'> | null;
   school: { record: SchoolEvidence; key: string } | null;
   history: boolean;
+  recall: boolean;
 };
-export const conversationOnly: ChatSources = { device: null, school: null, history: true };
+export const conversationOnly: ChatSources = {
+  device: null,
+  school: null,
+  history: true,
+  recall: true,
+};
 
 export function ChatContext({
   sources,
@@ -26,6 +32,7 @@ export function ChatContext({
   stale,
   preview,
   shortPreview,
+  example,
   close,
 }: {
   sources: ChatSources;
@@ -37,6 +44,7 @@ export function ChatContext({
   stale: boolean;
   preview: ReturnType<typeof chatMessages>;
   shortPreview?: AIMessage[];
+  example: () => void;
   close: () => void;
 }) {
   const [signed, setSigned] = useState<{ record: SchoolEvidence; key: string } | null>(null);
@@ -115,7 +123,7 @@ export function ChatContext({
       </fieldset>
       {hasPrior && (
         <fieldset>
-          <legend>Continuidade da conversa</legend>
+          <legend>Continuidade só para o próximo envio</legend>
           <label className="ai-check">
             <input
               type="checkbox"
@@ -124,17 +132,49 @@ export function ChatContext({
             />{' '}
             Incluir mensagens recentes desta conversa.
           </label>
+          <label className="ai-check">
+            <input
+              type="checkbox"
+              disabled={!sources.history}
+              checked={sources.history && sources.recall}
+              onChange={(e) => change({ ...sources, recall: e.target.checked })}
+            />{' '}
+            Recuperar trechos de trocas mais antigas.
+          </label>
           <p>
             {preview.pairs === 0
-              ? 'Nenhuma troca anterior no envio.'
+              ? preview.recalled.length
+                ? 'Nenhuma troca recente completa.'
+                : 'Nenhuma troca anterior no envio.'
               : preview.pairs === 1
                 ? 'Uma troca anterior no envio.'
                 : `${preview.pairs} trocas anteriores no envio.`}{' '}
-            Até três trocas compatíveis; respostas que dependem de uma fonte desmarcada ficam de
-            fora.
+            {preview.recalled.length
+              ? `Memória selecionada: ${preview.recalled.map((n) => `troca ${n}`).join(', ')}.`
+              : 'Nenhum trecho antigo selecionado.'}
+          </p>
+          {!stale && preview.selected.length > 0 && (
+            <details className="ai-inspect">
+              <summary>Ler os trechos recuperados</summary>
+              {preview.selected.map((p) => (
+                <div className="memory-entry" key={p.n}>
+                  <b>Troca {p.n}</b>
+                  <p>Você: {p.ask}</p>
+                  <p>Prisma: {p.reply}</p>
+                </div>
+              ))}
+            </details>
+          )}
+          <p>
+            A busca é feita nesta aba, só nesta conversa. Desmarque a primeira opção para enviar sem
+            histórico. Respostas que dependem de uma fonte desmarcada ficam de fora. Se o modelo
+            tiver pouco espaço, pode receber menos trocas que as da prévia.
           </p>
         </fieldset>
       )}
+      <button type="button" className="text-link" onClick={example}>
+        Experimentar a memória com um exemplo fictício <Icon name="arrow" size={14} />
+      </button>
       <section className="web-disclosure" aria-label="Consulta a fontes públicas">
         <h3>
           <Icon name="globe" size={16} /> Pesquisa na web

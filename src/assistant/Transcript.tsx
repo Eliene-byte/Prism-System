@@ -5,6 +5,7 @@ import { aiModes } from './aiMode';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, PrismMark } from '../components/Marks';
 import type { Thread } from './chat';
+import { MemoryShelf } from './memory/MemoryShelf';
 import { topics } from './study';
 import { ArtifactTile } from './ArtifactTile';
 import { StudyLinks } from './StudyControls';
@@ -73,6 +74,7 @@ export function Transcript({
   const prev = useRef<{ id?: string; pending: boolean } | null>(null);
   const [unseen, setUnseen] = useState(false);
   const count = thread?.turns.length ?? 0,
+    folded = thread?.memory?.folded ?? 0,
     id = thread?.id,
     isPending = !!busy;
   function showReply(smooth: boolean, focus: boolean) {
@@ -107,7 +109,7 @@ export function Transcript({
         follow.current = true;
         waiting.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }
-    } else if (old?.pending && arrival === `${id}:${count - 1}`) {
+    } else if (old?.pending && arrival === `${id}:${folded + count - 1}`) {
       if (follow.current) {
         const focus = document.activeElement;
         showReply(
@@ -124,7 +126,7 @@ export function Transcript({
       follow.current = true;
       showReply(false, false);
     }
-  }, [id, count, isPending, arrival]);
+  }, [id, count, folded, isPending, arrival]);
   return (
     <>
       <h1 className="sr-only">Conversa atual</h1>
@@ -135,13 +137,18 @@ export function Transcript({
         ref={transcript}
       >
         <div className="chat-measure">
+          {thread?.memory && <MemoryShelf key={thread.id} memory={thread.memory} />}
           {/* Keep the outgoing bubble in place as its pending row becomes a reply. */}
           {Array.from({ length: count + Number(isPending) }, (_, i) => {
             const t = thread?.turns[i],
-              token = `${id}:${i}`,
+              token = `${id}:${folded + i}`,
               fresh = arrival === token && !isPending;
             return (
-              <section className="chat-exchange" aria-label={'Troca ' + (i + 1)} key={i}>
+              <section
+                className="chat-exchange"
+                aria-label={'Troca ' + (folded + i + 1)}
+                key={folded + i}
+              >
                 <div className={'chat-user' + (t ? '' : ' is-outgoing')}>
                   <span className="sr-only">Você</span>
                   <p>{t ? t.ask : pending}</p>
