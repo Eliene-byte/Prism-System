@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { argumentLimit } from './miniLimits';
 import { appIds, catalog } from './apps/catalog';
 import { initialValues, textLimit } from './apps/fields';
 import { domainIssue } from './apps/input';
@@ -37,9 +38,9 @@ const node = z.discriminatedUnion('component', [
 export const panel = z.strictObject({ ...heading, components: z.array(node).min(2).max(16) });
 export const app = z.strictObject({
   ...heading,
-  html: text(2400),
+  html: text(3800),
   css: z.string().max(1000),
-  js: text(2200),
+  js: text(6000),
 });
 const index = z.number().int().min(1);
 const place = { nome: text(60), descricao: text(240) };
@@ -112,7 +113,6 @@ export const badView = () =>
   Error(
     'A interface recebida não corresponde ao formato solicitado. Nada foi executado. Seu pedido continua no campo de mensagem.',
   );
-export const maxArgs = 6000;
 
 function validTree(nodes: PropsOf<'painel'>['components']) {
   const map = new Map(nodes.map((n) => [n.id, n])),
@@ -130,7 +130,7 @@ function validTree(nodes: PropsOf<'painel'>['components']) {
 export function readView(tool: unknown, raw: unknown): View {
   if (typeof tool !== 'string' || !Object.hasOwn(schemas, tool)) throw badView();
   const parsed = schemas[tool as ToolName].safeParse(raw);
-  if (!parsed.success || JSON.stringify(parsed.data).length > maxArgs) throw badView();
+  if (!parsed.success || JSON.stringify(parsed.data).length > argumentLimit(tool)) throw badView();
   const view = { tool, props: parsed.data } as View;
   if (view.tool === 'aplicativo') {
     const { app: id, valores } = view.props;

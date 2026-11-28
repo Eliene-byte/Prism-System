@@ -1,0 +1,82 @@
+/* Host defaults for the audited, opaque miniapp document. */
+* {
+  box-sizing: border-box;
+}
+html {
+  color: #23382d;
+  background: #f8faf5;
+  font: 16px/1.5 system-ui;
+}
+body {
+  margin: 0;
+  padding: 12px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+p,
+h2,
+h3 {
+  margin: 0 0 0.6em;
+}
+h2,
+h3 {
+  font-size: 1.2rem;
+}
+input,
+button,
+select,
+textarea {
+  font: inherit;
+  accent-color: #315c49;
+  max-width: 100%;
+  color: #23382d;
+}
+label,
+output {
+  display: block;
+}
+label {
+  margin: 0.36em 0;
+}
+input:not([type='range']):not([type='checkbox']),
+select,
+textarea,
+button,
+output {
+  padding: 5px 8px;
+  border: 1px solid #9eb1a2;
+  border-radius: 6px;
+}
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+select,
+button {
+  min-height: 34px;
+  background: white;
+}
+button {
+  cursor: pointer;
+  margin: 2px;
+}
+output {
+  margin-top: 10px;
+  min-height: 34px;
+  color: #244d39;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+:focus-visible {
+  outline: 3px solid #385f88;
+  outline-offset: 2px;
+}

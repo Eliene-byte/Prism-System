@@ -6,6 +6,8 @@ Por exemplo, envie *“Um tênis de R$ 200 tem 20% de desconto e depois mais 10%
 
 ![Roseta na mensagem do Chat Prisma: o número de pétalas, a largura e o giro são ajustáveis. Captura com provedor simulado.](assistente/miniapps.webp)
 
+**Fora do catálogo:** para [criar um miniapp do zero](interface-inteligente.md#miniapps-criados-do-zero), descreva suas entradas, regras e resultado no chat. Não é necessário escolher um dos temas abaixo.
+
 ## O que dá para experimentar
 
 ### Dinheiro e compras
@@ -129,6 +131,6 @@ Os 70 programas compartilham **uma** função opcional, `aplicativo`, além dos 
 
 `app` deve pertencer ao registro fechado; `valores` é opcional, por posição na assinatura, com `null` para usar um padrão. Tanto na chegada quanto na restauração, o Prisma valida os tipos, quantidades, limites e formatos do app escolhido. As assinaturas compactas vão na descrição da função ou no guia JSON, **não** os programas, as sugestões de rascunho, os dados de exemplo ou os estados de uso. Só o módulo de comportamento da família necessária é carregado. Nenhum valor se torna código, endereço de rede, caminho de importação ou regra de estilo livre.
 
-O roteador contabiliza o custo real do contrato. Se o catálogo ampliado não couber, tenta os nove instrumentos anteriores e, depois, prosa. Uma resposta não pode usar `aplicativo` se ele não foi oferecido naquele envio. O miniapp gerado sob medida continua separado, em QuickJS/WASM. Veja [Interface Inteligente](interface-inteligente.md) para os caminhos de SSE, JSON, autorização e isolamento.
+O roteador contabiliza o custo real do contrato. Se o catálogo ampliado não couber, tenta os nove instrumentos anteriores, depois só o contrato autoral; na falta de suporte ou espaço, permanece em prosa. Uma resposta não pode usar `aplicativo` se ele não foi oferecido naquele envio. O miniapp gerado sob medida continua separado, em QuickJS/WASM. Veja [Interface Inteligente](interface-inteligente.md) para os caminhos de SSE, JSON, autorização e isolamento.
 
 **Verificação reproduzível:** com Node 22 e Chromium do Playwright, rode `npx playwright test tests/miniapps.spec.ts`. A suíte usa o chat real com o provedor simulado; confere os 70 IDs, resultados concretos antes e depois de interagir, restauração, telas de 320 px, configurações inválidas e isolamento entre mensagens. Não mede a disponibilidade nem a escolha de um trabalhador público.

@@ -1,4 +1,5 @@
-import { isToolName, jsonGuide, baseJsonGuide } from './generative/kinds';
+import { offered, jsonGuide, baseJsonGuide, authorJsonGuide, type Offer } from './generative/kinds';
+import { authorArgs, argumentLimit } from './generative/miniLimits';
 import type { interfaceTools } from './generative/tools';
 import type { ToolProgress } from './generative/stream';
 import type { View } from './generative/schema';
@@ -94,11 +95,27 @@ export async function complete(
       );
     const full = plan(catalogue?.chars ?? 0, jsonGuide);
     if (!full) return null;
-    if (interfaces && !full.route.tools && !full.route.json) {
-      const base = plan(catalogue?.baseChars ?? 0, baseJsonGuide);
-      if (base && (base.route.tools || base.route.json)) return { ...base, expanded: false };
+    if (
+      interfaces &&
+      !full.route.tools &&
+      !full.route.json &&
+      cards.some((c) => c.json || c.tools)
+    ) {
+      for (const [scope, cost, guide, definitions] of [
+        ['base', catalogue?.baseChars, baseJsonGuide, catalogue?.base],
+        ['author', catalogue?.authorChars, authorJsonGuide, catalogue?.author],
+      ] as const) {
+        const small = plan(cost ?? 0, guide);
+        if (small && (small.route.tools || small.route.json))
+          return { ...small, scope, guide, definitions };
+      }
     }
-    return { ...full, expanded: true };
+    return {
+      ...full,
+      scope: 'full' as Offer,
+      guide: jsonGuide,
+      definitions: catalogue?.definitions,
+    };
   };
   let envelope = cached && (await fit(cached));
   if (!envelope) {
@@ -120,10 +137,11 @@ export async function complete(
   await options.verify?.();
   signal.throwIfAborted();
   options.onDispatch?.();
-  const { route, input } = envelope;
+  const { route, input, scope, guide, definitions } = envelope;
   const ids = route.ids;
   const structuredJson = interfaces && route.json;
-  const textLimit = chat && options.page ? pageChars : ordinaryChars + (structuredJson ? 80 : 0);
+  const textLimit =
+    chat && options.page ? pageChars : structuredJson ? authorArgs + 80 : ordinaryChars;
   const res = await request('/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Title': 'Sistema Prisma' },
@@ -133,7 +151,7 @@ export async function complete(
         ? [
             {
               ...input[0],
-              content: (envelope.expanded ? jsonGuide : baseJsonGuide) + input[0].content,
+              content: guide + input[0].content,
             },
             ...input.slice(1),
           ]
@@ -142,9 +160,9 @@ export async function complete(
       temperature: options.json && options.budget === 'standard' ? 0.55 : 0.2,
       horde: { availability_mode: 'fail_fast', trusted_workers: true, include_reasoning: false },
       ...(chat ? { stream: true } : {}),
-      ...(route.tools && catalogue
+      ...(route.tools && definitions
         ? {
-            tools: envelope.expanded ? catalogue.definitions : catalogue.base,
+            tools: definitions,
             parallel_tool_calls: false,
           }
         : {}),
@@ -161,8 +179,8 @@ export async function complete(
           res,
           signal,
           chat.progress,
-          route.tools ? adapter?.toolStream(options.onShape) : undefined,
-          structuredJson ? adapter?.projectStructure(options.onShape) : undefined,
+          route.tools ? adapter?.toolStream(options.onShape, scope) : undefined,
+          structuredJson ? adapter?.projectStructure(options.onShape, scope) : undefined,
           textLimit,
         )
       : await json(res);
@@ -178,7 +196,7 @@ export async function complete(
     throw new Error('A resposta não corresponde ao modelo solicitado. Nada foi substituído.');
   if (choice.finish_reason === 'content_filter' || msg?.refusal)
     throw new Error('O provedor não liberou esse conteúdo. Nada foi substituído.');
-  if (route.tools && catalogue && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
+  if (route.tools && definitions && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
     const call = msg.tool_calls[0];
     if (
       response.choices.length !== 1 ||
@@ -188,10 +206,9 @@ export async function complete(
       !['tool_calls', 'length'].includes(choice.finish_reason) ||
       !adapter?.validCallId(call?.id) ||
       call.type !== 'function' ||
-      !isToolName(call.function?.name) ||
-      (!envelope.expanded && call.function.name === 'aplicativo') ||
+      !offered(call.function?.name, scope) ||
       typeof call.function.arguments !== 'string' ||
-      call.function.arguments.length > 6000 ||
+      call.function.arguments.length > argumentLimit(call.function.name) ||
       (content != null && (typeof content !== 'string' || content.length > 6000))
     )
       throw Error('A ferramenta recebida não corresponde ao pedido. Nada foi executado.');
@@ -247,7 +264,7 @@ export async function complete(
       typeof raw !== 'object' ||
       !('tool' in raw) ||
       !('props' in raw) ||
-      (!envelope.expanded && raw.tool === 'aplicativo') ||
+      !offered(raw.tool, scope) ||
       Object.keys(raw).length !== 2
     )
       throw Error(

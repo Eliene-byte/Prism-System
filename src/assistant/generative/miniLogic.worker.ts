@@ -1,4 +1,5 @@
 import { newQuickJSWASMModuleFromVariant, type QuickJSContext } from 'quickjs-emscripten-core';
+import { resultChars } from './miniLimits';
 import variant from '@jitl/quickjs-singlefile-browser-release-sync';
 
 // Model code only ever enters this WASM VM. No JS host functions, module
@@ -38,7 +39,7 @@ self.onmessage = async ({ data }) => {
         // Serialize inside the limited VM (never recursively dump a model object
         // into the host). The host validates this packet before drawing.
         const result = vm.getString(r.value);
-        if (result.length > 4096) throw Error();
+        if (result.length > resultChars) throw Error();
         self.postMessage({ result });
       } finally {
         r.value.dispose();

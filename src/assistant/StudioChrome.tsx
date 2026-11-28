@@ -80,7 +80,7 @@ export function StudioHero({
         <p>
           {linked
             ? 'Seu capítulo está vinculado. Por onde você quer começar?'
-            : 'Traga sua pergunta. A resposta pode incluir um dos 70 miniapps: simule um desconto, misture cores ou pratique com cartões aqui mesmo.'}
+            : 'Descreva o que você quer fazer. A IA pode criar um miniapp com as suas regras, usar um dos 70 prontos ou responder em texto.'}
         </p>
       </header>
     );

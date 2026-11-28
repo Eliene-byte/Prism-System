@@ -79,7 +79,9 @@ export function selectRoute(
     pro = p.aiMode === 'pro';
   function outputTarget(structured: boolean) {
     if (!chat) return p.budget === 'standard' && !fast ? 1024 : 512;
-    if (structured) return fast ? 512 : pro ? 1536 : 1024;
+    // Before the answer we cannot know which interface will be chosen. Only
+    // Pro asks for the extra output room for a larger authored program.
+    if (structured) return fast ? 512 : pro ? 2560 : 1024;
     if (fast && p.budget === 'compact') return 200;
     if (p.page && p.budget !== 'compact') return fast ? 768 : pro ? 3072 : 2048;
     if (fast || p.budget === 'compact') return 256; // One complete idea, up to 45 words.

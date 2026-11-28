@@ -11,7 +11,7 @@ export const kinds = {
   quiz: { label: 'Quiz', icon: 'lamp' },
   painel: { label: 'Formulário', icon: 'practice' },
   aplicativo: { label: 'Miniapp Prisma', icon: 'desk' },
-  miniapp: { label: 'Miniapp', icon: 'flask' },
+  miniapp: { label: 'Miniapp sob medida', icon: 'flask' },
 } satisfies Record<string, { label: string; icon: IconName }>;
 export type ToolName = keyof typeof kinds;
 export const toolNames = Object.keys(kinds) as ToolName[];
@@ -20,7 +20,7 @@ export const isToolName = (name: unknown): name is ToolName =>
 
 // A policy for the model, not a classifier of words in the person's question.
 export const interfaceInstruction =
-  ' Com ferramentas ou JSON, decida pelo objetivo: para explorar, ajustar ou praticar, prefira um aplicativo compatível ou outra interface; miniapp aceita lógica própria. Dê um resumo útil. Se bastar explicar, faltarem dados ou suporte, use prosa. Não invente medidas.';
+  ' Com tools ou JSON, use só os tipos oferecidos. Para uma ideia própria, invente os controles e programe a regra com miniapp; não limite a ideia ao catálogo. Use um pronto se atender ao pedido. Se bastar prosa ou faltar um dado, explique ou pergunte. Não invente medidas.';
 
 // Also describes the compact wire contract for workers that only support JSON.
 export const instructions: Record<ToolName, string> = {
@@ -39,13 +39,19 @@ export const instructions: Record<ToolName, string> = {
   painel:
     'Formulário A2UI. components: 2–16 nós com id e component. Card tem children (ids), Text tem text, TextField e CheckBox têm label, Button tem label e reveal (pista). Raiz Card de id root; cada filho pertence a um só pai.',
   aplicativo:
-    'Miniapp local pronto. app é um dos ids abaixo; valores é uma lista opcional na ordem da assinatura. Use dados da pergunta; omita ou use null para exemplos editáveis. Listas: uma linha por item. Colunas com | (porcoes: quantidade|unidade|ingrediente; mochila: item|gramas; cartoes: pergunta|resposta; agenda_blocos: atividade|minutos). Amostras numéricas e intervalos com ;. Datas AAAA-MM-DD, horas HH:MM, cores #rrggbb, lacunas [resposta]. Sem código. Ex.: {app:"desconto",valores:[200,20,10]}. Assinaturas id(campos): ' +
+    'Miniapp local pronto. app é um dos ids abaixo; valores é uma lista opcional na ordem da assinatura. Use dados da pergunta; omita ou use null para exemplos editáveis. Listas: uma linha por item. Colunas com | (porcoes: quantidade|unidade|ingrediente; mochila: item|gramas; cartoes: pergunta|resposta; agenda_blocos: atividade|minutos). Amostras numéricas e intervalos com ;. Datas AAAA-MM-DD, horas HH:MM, cores #rrggbb, lacunas [resposta]. Sem código. Assinaturas id(campos): ' +
     signatures,
-  miniapp:
-    'Simulação ou calculadora personalizada. html: fragmento com label, input (number/range/text), button e um output. Controles têm id; inputs têm rótulo acessível. css: vazio ou regras simples sem funções. js: function atualizar(acao, campos) retorna uma string, ou {texto,desenho} para uma simulação visual. desenho: até 32 formas no plano 200×100 com cor verde/azul/ouro/uva: {forma:"linha",x1,y1,x2,y2,cor}, {forma:"circulo",x,y,r,cor} ou {forma:"retangulo",x,y,largura,altura,cor}. acao é "inicio" ou o id; campos contém os valores dos inputs como strings. Sem DOM, rede, URLs, scripts no HTML ou bibliotecas.',
+  miniapp: [
+    'Crie do zero. html: 1 output; até 12 controles de id único [a-z][a-z0-9_-]{0,31}: button, input text/number/range/checkbox, select/option, textarea.',
+    'Ex.: <label>Minutos<input id="m" type="number"></label><output></output>. Sem form, style, onclick ou script. css: prefira "".',
+    'js: declare function atualizar(acao,campos); variáveis externas mantêm estado. acao="inicio" ou id editado/clicado; campos em texto (checkbox "true"/"false").',
+    'Retorne string ou {texto,tabela?,acoes?,desenho?}. tabela:{colunas:[títulos],linhas:[[células]]}, até 4 colunas/12 linhas.',
+    'acoes: até 12 {id,rotulo}; ids únicos, distintos dos controles e de inicio. Sem controles fixos, inclua acoes em inicio.',
+    'desenho: até 32 formas em 200×100; cor verde/azul/ouro/uva: {forma:"linha",x1,y1,x2,y2,cor}, {forma:"circulo",x,y,r,cor}, {forma:"retangulo",x,y,largura,altura,cor}. Sem DOM, rede ou bibliotecas.',
+  ].join(' '),
 };
 const guide = (names: ToolName[]) =>
-  'Neste envio responda em JSON: {"texto":"resposta"} para prosa, ou {"tool":"nome","props":{...}} para uma interface. Em props inclua titulo (até 80 caracteres), resumo (uma explicação útil, até 320 caracteres) e os campos do tipo escolhido:\n' +
+  'Responda em JSON: {"texto":"resposta"} ou {"tool":"nome","props":{...}}. Inclua em props titulo (até 80 caracteres), resumo (explicação de até 320) e os campos do tipo:\n' +
   names.map((name) => `${name}: ${instructions[name]}`).join('\n') +
   '\n';
 
@@ -53,3 +59,13 @@ export const jsonGuide = guide(toolNames);
 // A constrained worker may still offer the original nine instruments rather than
 // lose all structured replies to the footprint of the new catalog.
 export const baseJsonGuide = guide(toolNames.filter((name) => name !== 'aplicativo'));
+
+// For a tools/JSON worker with room for an authored program but not the catalog.
+export const authorJsonGuide = guide(['miniapp']);
+export type Offer = 'full' | 'base' | 'author';
+export function offered(name: unknown, scope: Offer): name is ToolName {
+  return (
+    isToolName(name) &&
+    (scope === 'full' || (scope === 'author' ? name === 'miniapp' : name !== 'aplicativo'))
+  );
+}

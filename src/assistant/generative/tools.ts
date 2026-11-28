@@ -1,5 +1,5 @@
 import { asSchema, tool } from 'ai';
-import { instructions, toolNames } from './kinds';
+import { instructions, toolNames, offered } from './kinds';
 import { schemas, readView } from './schema';
 
 // Public definitions only. No execute(), tool result, agent loop or account API.
@@ -21,12 +21,15 @@ async function describe() {
       };
     }),
   );
-  const base = definitions.filter((d) => d.function.name !== 'aplicativo');
+  const base = definitions.filter((d) => offered(d.function.name, 'base'));
+  const author = definitions.filter((d) => offered(d.function.name, 'author'));
   return {
     definitions,
     chars: JSON.stringify(definitions).length,
     base,
     baseChars: JSON.stringify(base).length,
+    author,
+    authorChars: JSON.stringify(author).length,
   };
 }
 let catalogue: ReturnType<typeof describe> | undefined;

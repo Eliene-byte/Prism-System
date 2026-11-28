@@ -20,6 +20,15 @@ export default function Ideas({ choose }: { choose: (s: string) => void }) {
         Escolha uma ideia para começar um rascunho. Você pode editar antes de enviar; a IA decide
         como responder.
       </p>
+      <aside className="pa-original">
+        <b>Sua ideia não está na lista?</b>
+        <p>
+          Conte o que entra, a regra e o que deve mudar na tela. A IA pode criar o miniapp do zero.
+        </p>
+        <button type="button" onClick={() => choose('Crie um miniapp sob medida para ')}>
+          Descrever minha ideia <Icon name="pencil" size={14} />
+        </button>
+      </aside>
       <label>
         Buscar uma ideia
         <input

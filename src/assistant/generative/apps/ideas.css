@@ -86,3 +86,29 @@
 .pa-ideas li svg {
   flex: none;
 }
+
+.pa-original {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  background: #eef4ee;
+  border-left: 3px solid #719480;
+  border-radius: 3px 8px 8px 3px;
+}
+.pa-original p {
+  margin: 3px 0 5px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.pa-original button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: #254e38;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 32px;
+}

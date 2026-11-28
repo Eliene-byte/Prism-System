@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { validId } from './schema';
+import { resultChars } from './miniLimits';
 
 // Data-only drawing surface. Coordinates, palette, geometry and primitive count
 // are bounded before React renders anything. No model-supplied SVG, URLs or DOM.
@@ -19,17 +21,45 @@ const shape = z.discriminatedUnion('forma', [
   }),
 ]);
 const text = z.string().max(1000);
-const scene = z.strictObject({ texto: text.trim().min(1), desenho: z.array(shape).min(1).max(32) });
-export type Scene = z.infer<typeof scene>;
-export function readResult(json: unknown) {
-  if (typeof json !== 'string' || json.length > 4096) throw Error();
+const short = (max: number) => z.string().trim().min(1).max(max);
+const cell = z.union([z.string().max(160), z.number().min(-1e12).max(1e12)]);
+const table = z.strictObject({
+  colunas: z.array(short(50)).min(1).max(4),
+  linhas: z.array(z.array(cell).min(1).max(4)).max(12),
+});
+const choice = z.strictObject({ id: short(32).refine(validId), rotulo: short(80) });
+const packet = z.strictObject({
+  texto: short(1000),
+  desenho: z.array(shape).min(1).max(32).optional(),
+  tabela: table.optional(),
+  acoes: z.array(choice).max(12).optional(),
+});
+export type Panel = z.infer<typeof packet>;
+export function readResult(json: unknown, staticIds?: ReadonlySet<string>): Panel | string {
+  if (typeof json !== 'string' || json.length > resultChars) throw Error();
   const value: unknown = JSON.parse(json);
-  return typeof value === 'string' ? text.parse(value) : scene.parse(value);
+  if (typeof value === 'string') return text.parse(value);
+  const result = packet.parse(value),
+    t = result.tabela,
+    ids = result.acoes?.map((a) => a.id) ?? [];
+  if (
+    t?.linhas.some((row) => row.length !== t.colunas.length) ||
+    new Set(ids).size !== ids.length ||
+    ids.some((id) => id === 'inicio' || staticIds?.has(id))
+  )
+    throw Error();
+  return result;
 }
-export function Drawing({ scene }: { scene: Scene }) {
+export function Drawing({
+  texto,
+  desenho,
+}: {
+  texto: string;
+  desenho: NonNullable<Panel['desenho']>;
+}) {
   return (
-    <svg className="gen-scene" viewBox="0 0 200 100" role="img" aria-label={scene.texto}>
-      {scene.desenho.map((s, i) => {
+    <svg className="gen-scene" viewBox="0 0 200 100" role="img" aria-label={texto}>
+      {desenho.map((s, i) => {
         switch (s.forma) {
           case 'linha':
             return (
@@ -59,5 +89,43 @@ export function Drawing({ scene }: { scene: Scene }) {
         }
       })}
     </svg>
+  );
+}
+
+export function ResultTable({ table }: { table: NonNullable<Panel['tabela']> }) {
+  return (
+    <table className="gen-table gen-authored-table">
+      <caption>Resultado do miniapp</caption>
+      <thead>
+        <tr>
+          {table.colunas.map((label, i) => (
+            <th key={i} scope="col">
+              {label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.linhas.length ? (
+          table.linhas.map((row, i) => (
+            <tr key={i}>
+              {row.map((cell, j) =>
+                j ? (
+                  <td key={j}>{cell}</td>
+                ) : (
+                  <th scope="row" key={j}>
+                    {cell}
+                  </th>
+                ),
+              )}
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan={table.colunas.length}>Nenhuma linha por enquanto.</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
   );
 }

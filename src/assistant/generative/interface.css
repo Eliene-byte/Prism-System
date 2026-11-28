@@ -617,3 +617,35 @@
   border-color: #728d77;
   background: #edf4e8;
 }
+.gen-authored-table {
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.gen-authored-table caption {
+  font-weight: 620;
+  padding-bottom: 4px;
+}
+.gen-authored-table tr > :is(th, td) {
+  text-align: left;
+  vertical-align: top;
+}
+.gen-authored-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+.gen-authored-actions button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  background: #f1f5f6;
+  border-color: #b5c9cb;
+  color: #304f57;
+}
+
+.gen-authored-actions button[aria-disabled='true'] {
+  cursor: wait;
+  opacity: 0.72;
+}
