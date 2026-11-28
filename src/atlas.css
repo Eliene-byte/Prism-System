@@ -1,0 +1,1408 @@
+/* The Atlas sits on the same desk as the notebooks: printed plates, marginalia and field records. */
+.plate-top,
+.atlas-plate figcaption {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  font-size: 9px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.atlas-kicker,
+.instrument-bar span:first-child,
+.field-bar span:first-child,
+.record-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.plate-top i,
+.atlas-plate figcaption i {
+  flex: 1;
+  height: 1px;
+  background: #c9bf98;
+}
+.educator-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 8px 4px;
+  font-size: 0.8125rem;
+  color: var(--field-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.educator-link:hover,
+.educator-link.active {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sidebar-bottom .guide-link {
+  margin-top: 0;
+  padding-top: 10px;
+}
+.sidebar .nav-groups {
+  padding-block: 18px 6px;
+}
+.sidebar .stage-nav {
+  margin-top: 15px;
+  padding-top: 15px;
+}
+.reader-lab-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 74ch;
+  padding: 14px 17px;
+  margin-top: 15px;
+  border: 1px solid #c6d2c4;
+  border-radius: 5px;
+  background: #edf3e9;
+  color: #36563d;
+}
+.reader-lab-link small {
+  display: block;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  font-weight: 650;
+}
+.reader-lab-link strong {
+  display: block;
+  font-size: 1.0625rem;
+  margin-top: 3px;
+}
+.reader-lab-link > svg:last-child {
+  margin-left: auto;
+}
+.reader-lab-link:hover {
+  border-color: #799471;
+}
+/* Reading surfaces outside the home retain the book's typeface and comfortable line height. */
+.atlas-page {
+  --body-size: 1.125rem;
+  --leading: 1.6;
+  --rule: #d3d9c9;
+  --field-green: #3f6244;
+  min-width: 0;
+}
+.atlas-page .page-heading {
+  align-items: flex-end;
+}
+.atlas-page .page-heading p {
+  max-width: 72ch;
+}
+.atlas-stage {
+  display: grid;
+  gap: 4px;
+  min-width: 157px;
+  flex-shrink: 0;
+}
+.atlas-stage > span:first-child {
+  font-size: 0.75rem;
+  color: #59694f;
+}
+.atlas-stage select {
+  font-size: 0.875rem;
+}
+.atlas-folio {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 279px;
+  padding: clamp(24px, 2.7vw, 43px);
+  border: 1px solid #d4c9a9;
+  border-radius: 6px 10px 8px 5px;
+  background: #f7f2e3 var(--texture);
+  box-shadow:
+    0 3px 0 -1px #e5e1cf,
+    0 4px 0 -1px #cecebc;
+}
+.atlas-folio::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border: 1px solid #d3c7a782;
+  border-radius: 2px 5px;
+}
+.atlas-kicker {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #67643d;
+}
+.atlas-intro h2 {
+  font-size: clamp(1.95rem, 3.1vw, 3.15rem);
+  font-weight: 620;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  max-width: 20ch;
+  margin: 12px 0 10px;
+  text-wrap: balance;
+}
+.atlas-intro p {
+  font-size: 1.0625rem;
+  line-height: 1.58;
+  max-width: 44ch;
+  color: #4f5946;
+}
+.atlas-folio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 20px;
+}
+.atlas-folio-actions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #59634d;
+}
+.atlas-plate {
+  max-width: 500px;
+  width: 100%;
+  margin-left: auto;
+  min-width: 0;
+}
+.plate-top,
+.atlas-plate figcaption {
+  font-size: 0.625rem;
+  color: #625d40;
+}
+.plate-top > span {
+  font-weight: 750;
+}
+.atlas-plate img {
+  width: 100%;
+  height: clamp(170px, 15vw, 240px);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.atlas-plate figcaption {
+  letter-spacing: 0.035em;
+}
+.atlas-plate figcaption > span {
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.atlas-stations {
+  margin-top: 30px;
+}
+.atlas-section-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.atlas-section-title h2,
+.ledger-caption h2 {
+  font-size: clamp(1.35rem, 1.75vw, 1.7rem);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+.folio-tag,
+.ink-stamp,
+.evidence-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ced7c5;
+  border-radius: 4px;
+  background: #eef2e6;
+  color: #4e6446;
+  padding: 3px 7px;
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.atlas-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.atlas-principle,
+.field-sheet,
+.ledger,
+.mission-card,
+.instrument,
+.lab-volume {
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--surface) var(--texture);
+}
+.atlas-principle {
+  padding: 19px 21px 21px;
+  border-top: 3px solid #96ab87;
+}
+.atlas-principle:nth-child(2) {
+  border-top-color: #b3a06e;
+}
+.atlas-principle:nth-child(3) {
+  border-top-color: #92a6b0;
+}
+.principle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #52684a;
+}
+.principle-head small {
+  font-size: 0.625rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  color: #5c6a53;
+}
+.atlas-principle h3 {
+  font-size: 1.145rem;
+  font-weight: 625;
+  letter-spacing: -0.025em;
+  margin: 13px 0 6px;
+}
+.atlas-principle p,
+.stop-row p,
+.ledger-caption p,
+.ledger-blank p {
+  line-height: 1.55;
+  font-size: 0.9375rem;
+  color: #58654f;
+}
+.stop-list,
+.experiment-ledger {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.stop-list {
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  background: var(--surface) var(--texture);
+}
+.stop-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 15px;
+  padding: 20px;
+}
+.stop-row + .stop-row {
+  border-top: 1px solid var(--line);
+}
+.station-number {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #cbd6bf;
+  color: #4a6544;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  font-weight: 620;
+  background: #f0f4e8;
+  font-variant-numeric: tabular-nums;
+}
+.stop-row h3 {
+  font-size: 1.22rem;
+  line-height: 1.3;
+  margin: 5px 0;
+  font-weight: 625;
+  letter-spacing: -0.022em;
+}
+.stop-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.75rem;
+  color: #5a6753;
+}
+.stop-row .btn {
+  align-self: center;
+}
+.stop-reforcar .ink-stamp,
+.stop-revisar .ink-stamp {
+  background: #f5eed6;
+  border-color: #d8cca3;
+  color: #675a32;
+}
+.station-detail {
+  margin-top: 9px;
+  font-size: 0.875rem;
+}
+.station-detail summary,
+.evidence-detail summary {
+  cursor: pointer;
+  color: #405f42;
+}
+.station-detail summary:hover,
+.evidence-detail summary:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.atlas-page summary:focus-visible {
+  outline: 2px solid #94733a;
+  outline-offset: 3px;
+}
+.station-detail p {
+  font-size: 0.875rem;
+  margin: 8px 0 4px;
+  max-width: 68ch;
+}
+.field-footnote,
+.report-key {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #5a6751;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin: 18px 0 0;
+}
+.field-footnote svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.path-back {
+  margin: 0 0 17px;
+  font-size: 0.875rem;
+}
+.focus-page {
+  max-width: 850px;
+  margin-inline: auto;
+}
+.field-sheet {
+  border-top: 3px solid #567451;
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: 0 2px 0 -1px #dce3d3;
+}
+.field-bar,
+.instrument-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 21px;
+  border-bottom: 1px solid var(--rule);
+  background: #eef2e6;
+  color: #455c3f;
+  font-size: 0.75rem;
+}
+.field-bar > span:first-child,
+.instrument-bar > span:first-child {
+  font-weight: 650;
+  font-size: 0.68rem;
+  letter-spacing: 0.105em;
+}
+.field-inner {
+  padding: clamp(19px, 2.2vw, 34px);
+}
+.step-track {
+  display: flex;
+  gap: 5px;
+  max-width: 170px;
+  margin: 1px 0 16px;
+}
+.step-track i {
+  flex: 1;
+  height: 4px;
+  background: #dfe5d7;
+  border-radius: 5px;
+}
+.step-track i.filled {
+  background: #63805b;
+}
+.question-title {
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  letter-spacing: -0.04em;
+  line-height: 1.13;
+  font-weight: 625;
+}
+.question-title:focus {
+  outline: none;
+}
+.question-topic {
+  font-size: 0.9rem;
+  color: #56674d;
+  margin: 5px 0 22px;
+}
+.atlas-question {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: none;
+}
+.atlas-question legend {
+  padding: 0;
+  max-width: 60ch;
+  font-size: clamp(1.175rem, 1.65vw, 1.5rem);
+  font-weight: 575;
+  line-height: 1.38;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+.atlas-question .quiz-choice {
+  font-size: 1.125rem;
+}
+.atlas-question .unknown-option {
+  border-style: dashed;
+}
+.atlas-question .tried {
+  background: #f3f2e9;
+  color: #666a5c;
+  cursor: default;
+}
+.quiz-choice small {
+  display: block;
+  font-size: 0.75rem;
+  color: #636846;
+}
+.shape-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 15px;
+}
+.shape-tiles span {
+  font-size: 1.8rem;
+  line-height: 1;
+  border: 1px solid #bbcbb3;
+  border-radius: 3px;
+  background: #edf3e4;
+  padding: 5px 8px;
+  color: #425e45;
+}
+.field-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 21px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.field-footer > span {
+  font-size: 0.8rem;
+  color: #5b6754;
+}
+.practice-spread {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.78fr) minmax(220px, 1fr);
+  gap: 18px;
+}
+.field-margin {
+  border: 1px solid #ddd2ac;
+  border-top: 3px solid #baa268;
+  border-radius: 5px;
+  background: #f7f1df var(--texture);
+  padding: 20px 22px;
+  color: #4d5540;
+}
+.field-margin .paper-label {
+  color: #6a603b;
+}
+.field-margin h2,
+.round-result h2,
+.mission-card h2 {
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-weight: 625;
+  margin: 9px 0;
+}
+.field-margin p,
+.round-result p,
+.mission-card > p {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+.field-margin .text-link {
+  margin-top: 14px;
+}
+.margin-lab {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  margin-top: 17px;
+  border-top: 1px solid #d9cea7;
+  padding-top: 13px;
+}
+.margin-lab .text-link {
+  margin-top: 5px;
+}
+.field-seal {
+  width: 49px;
+  height: 49px;
+  border: 1px solid #b9ccb0;
+  background: #eaf2e1;
+  color: #44603e;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.round-result h2 {
+  margin-top: 14px;
+}
+.result-facts {
+  margin: 20px 0;
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+}
+.result-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 0.875rem;
+}
+.result-facts dt {
+  color: #5a6852;
+}
+.result-facts dd {
+  margin: 0;
+  text-align: right;
+  color: #385337;
+  font-weight: 600;
+}
+/* Laboratory plates share live, keyboard-operable models with the workbenches. */
+.lab-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.lab-volume,
+.instrument {
+  overflow: hidden;
+  min-width: 0;
+}
+.instrument-bar {
+  background: #305543;
+  color: #f3f6e8;
+  border: 0;
+}
+.instrument-bar > span:last-child {
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+.lab-rotacao .instrument-bar,
+.blue-instrument .instrument-bar {
+  background: #3b5668;
+}
+.instrument-bar i {
+  width: 6px;
+  height: 6px;
+  background: #e3c77f;
+  border-radius: 50%;
+}
+.bench-diagram {
+  width: 100%;
+  height: auto;
+  font-family: var(--book-font);
+}
+.lab-cover {
+  background: #e9efdf;
+  border-bottom: 1px solid #c8d4bf;
+}
+.lab-rotacao .lab-cover {
+  background: #e8edf0;
+  border-color: #cad5d9;
+}
+.lab-cover .bench-diagram {
+  width: 100%;
+  height: clamp(170px, 14.5vw, 231px);
+  display: block;
+}
+.lab-volume-body {
+  padding: 21px;
+}
+.lab-volume-body .paper-label {
+  flex-wrap: wrap;
+  text-transform: uppercase;
+}
+.lab-volume-body .paper-label i {
+  width: 15px;
+  height: 1px;
+  background: #b0bea5;
+}
+.lab-volume h2 {
+  font-size: clamp(1.45rem, 2.1vw, 1.95rem);
+  font-weight: 625;
+  line-height: 1.15;
+  margin-top: 7px;
+  letter-spacing: -0.035em;
+}
+.lab-volume p {
+  font-size: 1rem;
+  line-height: 1.56;
+  max-width: 56ch;
+  color: #50604b;
+  margin: 9px 0 20px;
+}
+.lab-volume-body > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lab-volume small {
+  font-size: 0.8rem;
+  color: #59684f;
+}
+.mission-tabs {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.mission-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #c7d0bd;
+  background: #fcfcf4;
+  color: #536649;
+  border-radius: 5px;
+  padding: 8px 11px;
+  font-size: 0.875rem;
+}
+.mission-tabs button[aria-pressed='true'] {
+  border-color: #829b75;
+  background: #e4ecd9;
+  color: #345334;
+  font-weight: 600;
+}
+.mission-dot {
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.mission-tabs button[aria-pressed='true'] .mission-dot {
+  background: currentColor;
+}
+.bench-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.instrument figure {
+  margin: 0;
+  background: #e9efdf;
+}
+.blue-instrument figure {
+  background: #e8edf0;
+}
+.instrument .bench-diagram {
+  height: clamp(225px, 22vw, 324px);
+}
+.instrument figcaption {
+  padding: 4px 15px 10px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #4e6152;
+  text-align: center;
+}
+.blue-instrument figcaption {
+  color: #4b606b;
+}
+.instruments-readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-block: 1px solid var(--rule);
+  margin: 0;
+  padding: 12px 18px;
+  background: #f5f7ef;
+}
+.instruments-readings > div + div {
+  border-left: 1px solid var(--rule);
+  padding-left: 18px;
+}
+.instruments-readings dt {
+  font-size: 0.75rem;
+  color: #58674f;
+}
+.instruments-readings dd {
+  margin: 3px 0 0;
+  font-size: 1.55rem;
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: #35503a;
+  font-variant-numeric: tabular-nums;
+}
+.instrument-controls {
+  display: grid;
+  gap: 15px;
+  padding: 17px 20px;
+}
+.model-control > div:first-child,
+.range-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.model-control label,
+.model-control b {
+  font-size: 0.875rem;
+  font-weight: 570;
+}
+.model-control b {
+  font-variant-numeric: tabular-nums;
+}
+.range-line {
+  margin-top: 5px;
+}
+.range-line input {
+  accent-color: #426849;
+  min-width: 0;
+  width: 100%;
+  height: 25px;
+  cursor: pointer;
+}
+.range-line button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid #c4cfb9;
+  border-radius: 5px;
+  background: #f4f7ed;
+  color: #3e593e;
+  font-size: 1.125rem;
+}
+.mission-card {
+  border-top: 3px solid #b7a067;
+  background: #f7f1df var(--texture);
+  padding: clamp(18px, 2vw, 28px);
+}
+.mission-card .paper-label {
+  color: #6d623e;
+}
+.mission-card > p.mission-instruction {
+  margin: 10px 0 20px;
+  color: #5e604b;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.lab-feedback:not(:empty),
+.mission-card .lab-hint {
+  font-size: 0.9375rem;
+  line-height: 1.54;
+  padding: 11px 13px;
+  background: #fffae9;
+  border: 1px solid #d7cba4;
+  border-radius: 4px;
+  margin: 13px 0;
+  color: #575537;
+}
+.mission-card > .text-link {
+  display: flex;
+  width: fit-content;
+  margin-top: 12px;
+}
+.lab-receipt {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed #c8bc93;
+}
+.lab-receipt span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #40573d;
+}
+.lab-receipt p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #585e48;
+  margin-top: 2px;
+}
+.lab-sources {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+/* The educator ledger intentionally separates process indicators from observed answers. */
+.evidence-context {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-block: 1px solid var(--rule);
+  padding: 15px 0;
+}
+.evidence-context > div {
+  display: grid;
+  gap: 3px;
+}
+.record-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: #59694f;
+}
+.evidence-context strong {
+  font-size: 1.175rem;
+  font-weight: 610;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.evidence-context small {
+  font-size: 0.8125rem;
+  color: #59674f;
+  line-height: 1.45;
+}
+.evidence-counters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 11px;
+}
+.evidence-counter {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface) var(--texture);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--edge);
+  border-radius: 5px;
+  padding: 14px 16px;
+  color: var(--mark);
+}
+.sage-counter {
+  --edge: #97b08b;
+  --mark: #496446;
+  --wash: #e8efdf;
+}
+.blue-counter {
+  --edge: #8ba7b6;
+  --mark: #405c70;
+  --wash: #e4ecf0;
+}
+.gold-counter {
+  --edge: #c5aa6a;
+  --mark: #74613a;
+  --wash: #f3ecd8;
+}
+.clay-counter {
+  --edge: #bd9b87;
+  --mark: #785945;
+  --wash: #f2e8df;
+}
+.evidence-counter dd span {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  background: var(--wash);
+  border-radius: 6px;
+}
+.evidence-counter dt {
+  grid-column: 1/-1;
+  grid-row: 2;
+  font-size: 0.875rem;
+  font-weight: 560;
+  color: #485944;
+}
+.evidence-counter dd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  grid-column: 1/-1;
+  grid-row: 1;
+  margin: 0;
+  font-size: 2.05rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.report-key {
+  display: block;
+  color: #58634f;
+  margin: 0;
+  font-size: 0.8125rem;
+  max-width: 118ch;
+}
+.ledger {
+  margin-top: 22px;
+  overflow: hidden;
+}
+.ledger-caption {
+  padding: 18px 20px 16px;
+}
+.ledger-caption p {
+  margin-top: 5px;
+}
+.ledger-table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.ledger-table th,
+.ledger-table td {
+  padding: 12px 17px;
+  border-top: 1px solid #dde2d5;
+  font-size: 0.875rem;
+  font-weight: 400;
+  vertical-align: middle;
+}
+.ledger-table thead th {
+  background: #edf2e5;
+  font-size: 0.75rem;
+  color: #475e41;
+  font-weight: 600;
+}
+.ledger-table th[scope='row'] {
+  font-weight: 600;
+  width: 35%;
+}
+.ledger-table small,
+.experiment-ledger small,
+.evidence-detail summary small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #5c6953;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+.ledger-table a:hover,
+.experiment-ledger a:hover {
+  text-decoration: underline;
+}
+.evidence-chip {
+  font-size: 0.75rem;
+  color: #53604a;
+  background: #f3f5ed;
+  border-color: #dee3d6;
+}
+.tint-done {
+  background: #e5efdb;
+  color: #3c5d35;
+  border-color: #c8daba;
+}
+.ledger-blank {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px 20px;
+  background: #f4f6ed;
+  border-top: 1px solid var(--rule);
+}
+.ledger-blank > svg {
+  flex-shrink: 0;
+  color: #657b57;
+}
+.ledger-blank b {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+.ledger-blank p {
+  margin: 3px 0 6px;
+}
+.evidence-detail {
+  border-top: 1px solid var(--line);
+}
+.evidence-detail summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  list-style: none;
+}
+.evidence-detail summary::-webkit-details-marker {
+  display: none;
+}
+.evidence-detail summary > svg {
+  flex-shrink: 0;
+}
+.evidence-detail[open] summary > svg {
+  transform: rotate(90deg);
+}
+.evidence-detail summary > span:nth-child(2) {
+  flex: 1;
+}
+.evidence-detail summary strong {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.evidence-detail summary > .evidence-chip {
+  margin-left: auto;
+}
+.evidence-inside {
+  border-top: 1px dashed #c9d3c0;
+  background: #f6f8ef;
+  padding: 14px 21px 18px 45px;
+}
+.evidence-inside > p,
+.evidence-inside li,
+.evidence-inside aside p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin: 3px 0 5px;
+}
+.evidence-inside aside {
+  margin: 12px 0;
+  border-left: 2px solid #ad9b64;
+  padding-left: 12px;
+}
+.evidence-rounds {
+  padding-left: 18px;
+}
+.experiment-ledger li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  border-top: 1px solid var(--line);
+}
+.experiment-ledger a {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.experiment-ledger time {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  text-align: right;
+  color: #5c6953;
+}
+@media (max-width: 1150px) and (min-width: 781px) {
+  .evidence-counter {
+    padding: 11px;
+  }
+}
+@media (max-width: 780px) {
+  .atlas-folio {
+    gap: 6px;
+    padding: 24px;
+    min-height: 225px;
+  }
+  .atlas-folio-actions {
+    gap: 8px;
+  }
+  .atlas-principles {
+    gap: 8px;
+  }
+  .atlas-principle {
+    padding: 15px;
+  }
+  .atlas-principle h3 {
+    font-size: 1.05rem;
+  }
+  .atlas-principle p {
+    font-size: 0.875rem;
+  }
+  .practice-spread,
+  .bench-layout {
+    gap: 12px;
+  }
+  .practice-spread {
+    grid-template-columns: minmax(0, 1.65fr) minmax(190px, 1fr);
+  }
+  .evidence-counters {
+    gap: 7px;
+  }
+  .evidence-counter {
+    padding: 10px;
+  }
+  .ledger-table td,
+  .ledger-table th {
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 650px) {
+  .atlas-page .page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+  }
+  .atlas-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .atlas-stage .select-field {
+    min-width: 145px;
+  }
+  .atlas-page .page-heading p {
+    font-size: 0.9375rem;
+  }
+  .atlas-folio {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 21px;
+    gap: 16px;
+  }
+  .atlas-intro h2 {
+    font-size: 2.05rem;
+  }
+  .atlas-intro p {
+    font-size: 1rem;
+  }
+  .atlas-folio-actions {
+    margin-top: 13px;
+  }
+  .atlas-plate {
+    max-width: none;
+  }
+  .atlas-plate img {
+    height: 146px;
+  }
+  .plate-top,
+  .atlas-plate figcaption {
+    font-size: 0.56rem;
+  }
+  .atlas-plate figcaption {
+    display: none;
+  }
+  .atlas-principles,
+  .practice-spread,
+  .bench-layout,
+  .lab-shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atlas-principle {
+    padding: 15px 17px;
+  }
+  .principle-head {
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .atlas-principle h3 {
+    margin-top: 8px;
+    font-size: 1.125rem;
+  }
+  .atlas-principle p {
+    font-size: 0.9375rem;
+  }
+  .atlas-stations {
+    margin-top: 23px;
+  }
+  .stop-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 15px 13px;
+    gap: 9px;
+  }
+  .stop-row .btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .station-number {
+    width: 27px;
+    height: 27px;
+    font-size: 0.75rem;
+  }
+  .stop-meta {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .field-bar {
+    padding: 10px 12px;
+  }
+  .field-inner {
+    padding: 18px 15px;
+  }
+  .field-footer {
+    align-items: flex-start;
+  }
+  .mission-tabs {
+    gap: 5px;
+  }
+  .mission-tabs button {
+    padding: 8px 7px;
+    font-size: 0.75rem;
+    gap: 4px;
+  }
+  .mission-dot {
+    width: 5px;
+    height: 5px;
+  }
+  .mission-card {
+    padding: 17px;
+  }
+  .instrument .bench-diagram {
+    height: 205px;
+  }
+  .lab-volume-body {
+    padding: 17px;
+  }
+  .lab-cover .bench-diagram {
+    height: 170px;
+  }
+  .evidence-context {
+    flex-wrap: wrap;
+  }
+  .evidence-counters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .evidence-counter {
+    padding: 13px;
+  }
+  .educator-page .page-heading .btn {
+    align-self: flex-start;
+  }
+  .ledger-caption {
+    padding: 16px;
+  }
+  .ledger-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ledger-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 13px 16px;
+    border-top: 1px solid var(--line);
+  }
+  .ledger-table tbody th,
+  .ledger-table tbody td {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+  }
+  .ledger-table tbody td::before {
+    display: block;
+    font-size: 0.67rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    color: #596950;
+    margin-bottom: 2px;
+  }
+  .ledger-table tbody td:nth-child(2)::before {
+    content: 'Leitura';
+  }
+  .ledger-table tbody td:nth-child(3)::before {
+    content: 'Questão do caderno';
+  }
+  .evidence-detail summary {
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    padding: 12px 15px;
+  }
+  .evidence-detail summary > span:nth-child(2) {
+    flex: 1 1 calc(100% - 25px);
+  }
+  .evidence-detail summary > .evidence-chip {
+    margin-left: 22px;
+  }
+  .evidence-inside {
+    padding: 12px 16px;
+  }
+  .ledger-blank {
+    padding: 14px;
+  }
+  .experiment-ledger li {
+    flex-wrap: wrap;
+  }
+  .experiment-ledger time {
+    margin-left: 28px;
+  }
+  .stop-row h3 {
+    font-size: 1.125rem;
+  }
+}
+@media (max-width: 520px) {
+  .field-footer .btn {
+    margin-left: auto;
+  }
+  .question-title {
+    font-size: 1.65rem;
+  }
+  .evidence-context .select-field {
+    width: 100%;
+  }
+  .atlas-question .quiz-choice {
+    padding: 10px;
+    gap: 8px;
+  }
+  .atlas-question .option-letter {
+    width: 23px;
+    height: 23px;
+  }
+  .atlas-stage {
+    flex-wrap: wrap;
+  }
+  .result-facts div {
+    flex-wrap: wrap;
+    gap: 3px 10px;
+  }
+  .field-sheet .feedback {
+    font-size: 1rem;
+  }
+}
+.focused-lesson h2 {
+  font-size: 1.45rem;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+.focused-lesson p {
+  font-size: 1.125rem;
+  line-height: 1.65;
+  max-width: 65ch;
+  margin-top: 9px;
+}
+.focused-lesson aside {
+  border-left: 2px solid #b79f61;
+  background: #f5f1e1;
+  padding: 14px 16px;
+  margin: 16px 0 20px;
+}
+.focused-lesson aside p {
+  margin-top: 5px;
+}
+/* Entrada direta para o ambiente escolar, sem misturar notas da turma com estudo livre. */
+.school-loading {
+  padding: 24px;
+  font: 1rem var(--book-font);
+  color: var(--forest);
+}
+.school-context-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  margin: 0 0 18px;
+  padding: 9px 12px;
+  background: #edf2ec;
+  border: 1px solid #c9d5c4;
+  border-radius: 5px;
+  font-size: 0.84rem;
+  color: #475f46;
+}
+.school-context-note .text-link {
+  margin-left: auto;
+}

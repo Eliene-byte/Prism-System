@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+Percorra a borda do retângulo: são cinco unidades na base e três na altura.
+
+00:00:06.000 --> 00:00:12.000
+Complete a volta: 5 + 3 + 5 + 3 = 16 unidades de comprimento.
+
+00:00:12.000 --> 00:00:18.000
+Agora cubra o interior: três fileiras de cinco quadrados dão 15 unidades de área.

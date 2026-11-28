@@ -1,0 +1,44 @@
+import { useState } from 'react';
+import Dialog from '../components/Dialog';
+import { Icon, PrismMark } from '../components/Marks';
+import { ReplyText } from './ReplyText';
+
+const passage =
+  'Na tela, cada pixel combina **vermelho, verde e azul**. Os três números do RGB indicam a intensidade de cada canal.\n\nNo pires da nossa fotografia, a leitura é (186, 48, 18). O vermelho predomina. Ao isolar o verde na lupa, a leitura passa a (0, 48, 0). A foto original continua igual.';
+export function ReplySample({ close }: { close: () => void }) {
+  const [take, replay] = useState(0);
+  return (
+    <Dialog title="Exemplo de resposta" className="ink-sample" onDismiss={close}>
+      <p className="studio-overline">
+        <i aria-hidden="true" />
+        AMOSTRA DE LEITURA · SEM IA
+      </p>
+      <h2>Como três números descrevem uma cor?</h2>
+      <article className="chat-reply" tabIndex={-1} aria-label="Resposta de exemplo">
+        <h3 className="reply-signature">
+          <span className="reply-mark">
+            <PrismMark />
+          </span>{' '}
+          Assistente Prisma
+        </h3>
+        <ReplyText key={take} text={passage} arrive />
+      </article>
+      <div className="sample-actions">
+        <button
+          type="button"
+          className="ai-secondary sample-replay"
+          onClick={() => replay((n) => n + 1)}
+        >
+          <Icon name="replay" size={15} />
+          Rever efeito
+        </button>
+        <a href="#/prisma-online" className="text-link">
+          Explorar a foto <Icon name="arrow" size={14} />
+        </a>
+      </div>
+      <p className="sample-note">
+        Exemplo do material Prisma Online. Não faz um envio nem entra no seu histórico.
+      </p>
+    </Dialog>
+  );
+}

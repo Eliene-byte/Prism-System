@@ -1,0 +1,18 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+.env.local
+
+playwright-report/
+test-results/
+
+# Runtime school records and sidecars are private; use a volume outside the web root.
+*.sqlite
+*.sqlite-*
+.prisma-data/
+
+# Reproducible bundle of the individually published books (prebuild / predev).
+public/livros/expedicoes-prisma.zip
+# Compiled paginated reader; rebuilt locally from the editorial sources.
+public/leitura/

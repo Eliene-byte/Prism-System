@@ -1,0 +1,506 @@
+{
+  "pintura": {
+    "when": "Antes da colonização europeia",
+    "title": "Uma parede não é uma legenda",
+    "reading": "Na Serra da Capivara, no Piauí, há registros rupestres com figuras de seres vivos e cenas coletivas. A parede é um vestígio material; o significado atribuído a cada cena é uma interpretação construída em diálogo com outros indícios.",
+    "question": "Por que o desenho não funciona como uma fotografia com data e legenda?",
+    "answer": "A imagem conserva traços e relações visuais, mas não traz por si só os nomes, a data exata ou a intenção de quem a produziu.",
+    "source": "Região Nordeste do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71082939"
+  },
+  "sambaqui": {
+    "when": "Milênios antes de 1500",
+    "title": "Colinas construídas",
+    "reading": "Sambaquis contêm camadas de conchas, restos de alimentação e outros vestígios de populações antigas. Em muitos há também sepultamentos. Reduzir o sítio a um depósito de lixo apaga outros usos daquele espaço.",
+    "question": "Que achado tornaria incompleta a legenda “restos de refeições”?",
+    "answer": "Os sepultamentos indicam práticas ligadas à vida social e à morte. Mais de um uso pode ter deixado marcas no mesmo sítio.",
+    "source": "Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71104105"
+  },
+  "ceramica": {
+    "when": "Antes e depois de 1500",
+    "title": "Cacos que não contam tudo",
+    "reading": "Um fragmento cerâmico pode conservar marcas de modelagem, pigmento e uso. A relação com outros achados no mesmo contexto ajuda a estimar época e função. Retirá-lo do lugar sem registro faz perder parte dessa informação.",
+    "question": "O que uma ficha precisa anotar além da aparência?",
+    "answer": "Lugar e posição do achado e sua associação com outros vestígios. A cor sozinha não determina povo ou data.",
+    "source": "Região Nordeste do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71082939"
+  },
+  "povos": {
+    "when": "Antes de 1500",
+    "title": "Muitas línguas, muitos territórios",
+    "reading": "Quando os portugueses alcançaram a costa do atual Brasil, encontraram populações com línguas, redes de troca e formas de organização diversas. A palavra “indígena” não é o nome de um povo único. Esses povos também têm histórias posteriores a 1500.",
+    "question": "Qual erro haveria em começar a história desse território com o desembarque português?",
+    "answer": "Isso confundiria o início de uma documentação europeia com o início da presença humana e apagaria processos muito anteriores.",
+    "source": "Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71104105"
+  },
+  "oral": {
+    "when": "Diferentes épocas",
+    "title": "A memória que circula pela fala",
+    "reading": "Narrativas transmitidas oralmente guardam nomes de lugares, relações de parentesco e lembranças de deslocamentos. Ao registrar um relato, importa saber quem o contou, para quem e em que ocasião. Uma versão não substitui todas as outras.",
+    "question": "Duas versões diferentes anulam o valor da fonte oral?",
+    "answer": "Não. A diferença pode revelar experiências e ocasiões de narração distintas. O pesquisador compara as versões sem inventar uma fala única.",
+    "source": "Mitologia grega",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70806313"
+  },
+  "mito": {
+    "when": "Grécia antiga",
+    "title": "Uma narrativa em mais de um suporte",
+    "reading": "Narrativas gregas sobre deuses e heróis circularam em poemas, encenações e pinturas em vasos. O mesmo episódio pode mudar de foco entre os suportes: um vaso fixa um instante, enquanto uma narrativa pode ordenar uma sequência.",
+    "question": "Para comparar um poema e um vaso, o que observar primeiro?",
+    "answer": "Identifique a cena ou personagem comum e o que cada suporte consegue mostrar. Um silêncio da imagem não prova que a ação nunca integrou a narrativa.",
+    "source": "Mitologia grega",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70806313"
+  },
+  "vaso": {
+    "when": "Grécia antiga",
+    "title": "A imagem e o uso do objeto",
+    "reading": "Um vaso pintado é ao mesmo tempo suporte de imagem e utensílio. Forma, desgaste e local do achado ajudam a pensar em seu uso. A cena representada não é necessariamente uma cena presenciada por quem pintou.",
+    "question": "Qual diferença há entre descrever um gesto pintado e explicar como se vivia?",
+    "answer": "A descrição identifica o que aparece no objeto. Generalizar para toda uma sociedade exige outras peças, textos e contextos.",
+    "source": "Mitologia grega",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70806313"
+  },
+  "poeta": {
+    "when": "Grécia antiga",
+    "title": "Cantar antes de fixar no papel",
+    "reading": "Os poemas homéricos estão ligados a uma tradição oral. Sua presença em texto escrito permite comparar versões e fórmulas, mas não apaga a importância da performance e da escuta no mundo antigo.",
+    "question": "Que parte da experiência se perde quando se lê apenas uma transcrição?",
+    "answer": "Voz, ritmo, ocasião e reação dos ouvintes não ficam inteiramente registrados nas palavras escritas.",
+    "source": "Mitologia grega",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70806313"
+  },
+  "polis": {
+    "when": "Século V a.C.",
+    "title": "Quem era o cidadão?",
+    "reading": "Na democracia ateniense, cidadãos homens participavam de decisões em assembleia. O grupo era menor que a população da cidade: mulheres, pessoas escravizadas e estrangeiros residentes não tinham o mesmo direito de participação.",
+    "question": "“Governo de todos os moradores” é uma boa legenda para essa assembleia?",
+    "answer": "Não. É preciso explicitar o critério histórico de cidadania; morar em Atenas não bastava para participar da assembleia.",
+    "source": "Sócrates",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70925419"
+  },
+  "socrates": {
+    "when": "399 a.C.",
+    "title": "Conhecer uma voz por outras vozes",
+    "reading": "Sócrates não deixou tratados escritos por ele. Parte do que se conta sobre suas conversas e seu julgamento chega por textos de autores como Platão e Xenofonte. O personagem de um diálogo não é uma gravação literal do debate.",
+    "question": "Por que indicar o autor ao atribuir uma fala a Sócrates?",
+    "answer": "Uma obra tem autor, gênero e propósito. Dizer “no diálogo de Platão” é mais preciso do que supor uma transcrição palavra por palavra.",
+    "source": "Sócrates",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70925419"
+  },
+  "liceu": {
+    "when": "Século IV a.C.",
+    "title": "Uma escola e muitos objetos de estudo",
+    "reading": "No Liceu, ligado a Aristóteles em Atenas, investigavam-se temas que hoje separam diferentes disciplinas. Classificar animais, estudar argumentos e examinar regimes políticos pertenciam a um amplo programa de conhecimento.",
+    "question": "Podemos simplesmente chamar o Liceu de laboratório moderno?",
+    "answer": "Não. Há investigação e classificação, mas instituições, instrumentos e critérios de prova não eram idênticos aos atuais.",
+    "source": "Aristóteles",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70094670"
+  },
+  "transmitir": {
+    "when": "Idade Média",
+    "title": "Textos que atravessam línguas",
+    "reading": "Obras de pensadores antigos circularam por tradução e comentário em diferentes regiões. Leitores de língua árabe participaram da transmissão e também formularam problemas próprios. Traduzir não equivale a copiar sem interpretar.",
+    "question": "Por que nomear tradutores e comentadores em vez de citar só o autor antigo?",
+    "answer": "As escolhas de língua e explicação influenciam o que outros leitores recebem. O percurso da obra também tem história.",
+    "source": "Aristóteles",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70094670"
+  },
+  "olimpia": {
+    "when": "Antiguidade grega",
+    "title": "Um festival em Olímpia",
+    "reading": "Os jogos antigos de Olímpia estavam ligados a práticas religiosas e a um lugar específico. Compará-los aos jogos modernos ajuda a ver mudanças: as competições não eram um torneio entre seleções nacionais no sentido atual.",
+    "question": "O nome parecido garante que a organização antiga e a moderna sejam iguais?",
+    "answer": "Não. Compare participantes, finalidade, espaço e instituições antes de presumir continuidade.",
+    "source": "Jogos Olímpicos",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70591602"
+  },
+  "atenas": {
+    "when": "1896",
+    "title": "Uma retomada que inventa",
+    "reading": "Atenas sediou os primeiros Jogos Olímpicos da era moderna em 1896. Usar um nome antigo construiu uma ponte simbólica, mas regras, entidades organizadoras e formas de representação eram do mundo moderno.",
+    "question": "O ano de 1896 data o início de todos os jogos de Olímpia?",
+    "answer": "Não. Marca a edição moderna de Atenas. É necessário dizer a qual tradição e a qual instituição a data se refere.",
+    "source": "Jogos Olímpicos",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70591602"
+  },
+  "festa": {
+    "when": "Calendários de diferentes épocas",
+    "title": "Uma data pode mudar no calendário",
+    "reading": "Festas móveis, como o Carnaval, não ocupam sempre o mesmo dia do mês. Descobrir por que a data muda exige conhecer a regra do calendário; comparar apenas dois cartazes não basta para deduzi-la.",
+    "question": "Uma data diferente em dois cartazes prova erro de impressão?",
+    "answer": "Não. Antes de corrigir um cartaz, verifique o ano e se a comemoração segue data fixa ou móvel.",
+    "source": "Carnaval",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71059191"
+  },
+  "guilda": {
+    "when": "Séculos XIV–XV",
+    "title": "O ofício em comunidade",
+    "reading": "Em cidades italianas, corporações de ofício reuniam trabalhadores e mestres de atividades específicas. A vida econômica e o poder político se cruzavam, mas a participação não era igual para todo morador.",
+    "question": "Uma lista de mestres representa todas as pessoas que trabalhavam?",
+    "answer": "Não. Aprendizes e outros trabalhadores podem aparecer de outra maneira ou nem figurar nessa lista.",
+    "source": "Renascimento",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71106823"
+  },
+  "mecenas": {
+    "when": "Séculos XV–XVI",
+    "title": "Quem pagou pelo painel?",
+    "reading": "Encomendas de igrejas, governos e famílias com recursos sustentaram parte da produção artística renascentista. O contrato podia fixar assunto, prazo e materiais. Investigar o financiador esclarece decisões, mas não elimina a criação do artista.",
+    "question": "Um contrato permite saber tudo sobre a recepção da obra?",
+    "answer": "Não. Ele mostra condições da encomenda. Para saber como o público reagiu, seria preciso procurar outras fontes.",
+    "source": "Renascimento",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71106823"
+  },
+  "perspectiva": {
+    "when": "Século XV",
+    "title": "A cidade desenhada",
+    "reading": "Experiências de perspectiva linear organizaram a representação da profundidade sobre uma superfície plana. Escolher o ponto de vista também decide o que ganha destaque e o que sai do quadro.",
+    "question": "Uma pintura em perspectiva funciona como uma planta medida da cidade?",
+    "answer": "Não. Há convenções e um ponto de vista. A planta e a pintura respondem a perguntas diferentes sobre o espaço.",
+    "source": "Renascimento",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71106823"
+  },
+  "atelier": {
+    "when": "Segunda metade do século XV",
+    "title": "Aprender no ateliê",
+    "reading": "Leonardo da Vinci passou pela oficina de Verrocchio, em Florença. Oficinas reuniam produção e aprendizagem: uma encomenda podia envolver mais mãos do que o nome famoso que ficaria associado à obra.",
+    "question": "O nome de um mestre na ficha resolve toda a questão da autoria?",
+    "answer": "Não. É preciso investigar contratos, técnicas e participação de assistentes. A oficina era uma forma coletiva de trabalho.",
+    "source": "Leonardo da Vinci",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71107149"
+  },
+  "caderno": {
+    "when": "Séculos XV–XVI",
+    "title": "Entre ver, anotar e imaginar",
+    "reading": "Os cadernos de Leonardo aproximam desenhos, perguntas e observações. Um esboço pode documentar uma ideia em estudo, mas não comprova que o objeto desenhado foi construído e utilizado.",
+    "question": "Que evidência acrescentaria força à hipótese de que um projeto saiu do papel?",
+    "answer": "Um objeto datado, pagamentos de execução ou outro registro independente de uso. O desenho sozinho documenta o projeto.",
+    "source": "Leonardo da Vinci",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71107149"
+  },
+  "livro": {
+    "when": "Século XV em diante",
+    "title": "Muitas cópias de uma página",
+    "reading": "A impressão com tipos móveis ampliou a possibilidade de produzir exemplares na Europa. Manuscritos não desapareceram de uma vez. A circulação dos livros dependia também de papel, comércio, preço e leitores.",
+    "question": "Por que uma inovação técnica não implica leitura universal imediata?",
+    "answer": "Produzir mais exemplares não resolve por si só alfabetização, distribuição, idioma ou custo.",
+    "source": "Iluminismo",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70585360"
+  },
+  "enciclopedia": {
+    "when": "A partir de 1751",
+    "title": "Um saber organizado em verbetes",
+    "reading": "A Encyclopédie, associada a Diderot e d’Alembert, reuniu textos e pranchas de muitos colaboradores. Incluir instrumentos e ofícios num projeto de conhecimento também era uma escolha sobre o que merecia ser explicado.",
+    "question": "Por que a assinatura dos diretores não equivale à autoria de cada verbete?",
+    "answer": "Organizar uma obra coletiva e escrever todas as entradas são atividades distintas. Procure colaboradores e o tipo de contribuição.",
+    "source": "Iluminismo",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70585360"
+  },
+  "cafe": {
+    "when": "Século XVIII",
+    "title": "O debate tem endereço",
+    "reading": "Salões, cafés, correspondência e periódicos fizeram ideias circular entre leitores. Esses espaços não eram igualmente abertos a todos: custo, escolarização, gênero e posição social condicionavam a participação.",
+    "question": "É seguro chamar um salão letrado de amostra de toda a população?",
+    "answer": "Não. O espaço seleciona participantes. A circulação de uma ideia não é prova de adesão de todos os grupos.",
+    "source": "Iluminismo",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70585360"
+  },
+  "atlantico": {
+    "when": "A partir do século XVI",
+    "title": "Um oceano que liga e separa",
+    "reading": "As ligações atlânticas envolveram deslocamentos voluntários e forçados. Pessoas africanas foram sequestradas e escravizadas nas Américas, resistiram e reconstruíram relações. Contar embarcações ou produtos não esgota essa história.",
+    "question": "Que problema há numa legenda que chama todo deslocamento atlântico de viagem comercial?",
+    "answer": "Ela apaga a coerção e a ação das pessoas escravizadas. Comércio de mercadorias e deslocamento forçado de pessoas não são sinônimos.",
+    "source": "Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71104105"
+  },
+  "acucar": {
+    "when": "Séculos XVI–XVIII",
+    "title": "Muito mais que o engenho",
+    "reading": "A produção colonial de açúcar ligava canaviais, moendas, portos, crédito e trabalho escravizado. A paisagem de um engenho precisa ser lida junto às condições de trabalho e à destinação do produto.",
+    "question": "Uma conta de exportação permite reconstruir sozinha o cotidiano de quem trabalhava?",
+    "answer": "Não. Ela informa quantidades ou valores registrados, mas deixa de fora relações, experiências e resistências.",
+    "source": "Região Nordeste do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71082939"
+  },
+  "palmares": {
+    "when": "Século XVII",
+    "title": "Um território de resistência",
+    "reading": "Na região da Serra da Barriga, Palmares reuniu comunidades que resistiram à escravidão. Sua história envolve moradia, produção, relações políticas e conflitos, não apenas o nome de uma liderança.",
+    "question": "Por que estudar o território além da biografia de Zumbi?",
+    "answer": "A experiência coletiva e a organização da vida cotidiana não se reduzem a uma pessoa. As escalas biográfica e comunitária se complementam.",
+    "source": "Dia da Consciência Negra",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71096167"
+  },
+  "barroco": {
+    "when": "Séculos XVII–XVIII",
+    "title": "Barrocos no plural",
+    "reading": "Em territórios distintos, igrejas, esculturas e pinturas associadas ao Barroco assumiram formas locais. Materiais disponíveis, encomendas e trabalhadores influíram nos resultados. Um rótulo de estilo não apaga essas diferenças.",
+    "question": "Por que duas igrejas do mesmo estilo não precisam ter a mesma história?",
+    "answer": "O rótulo reúne características formais. Autoria, financiamento, material e usos podem ser diferentes.",
+    "source": "Barroco",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70993852"
+  },
+  "talha": {
+    "when": "Período colonial",
+    "title": "A superfície e a oficina",
+    "reading": "Talha é trabalho de esculpir elementos decorativos, frequentemente em madeira. Observar a talha de um interior religioso ajuda a pensar em técnicas, mas brilho e riqueza visual não informam automaticamente a vida de toda a comunidade.",
+    "question": "Um interior dourado basta para dizer que todos na cidade eram ricos?",
+    "answer": "Não. Ele indica investimento naquela obra. Distribuição da riqueza e condições de trabalho exigem outras fontes.",
+    "source": "Barroco",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70993852"
+  },
+  "fabrica": {
+    "when": "Séculos XVIII–XIX",
+    "title": "O tempo marcado pela fábrica",
+    "reading": "Em parte da industrialização britânica, trabalhadores passaram a reunir-se em unidades com máquinas e horários coordenados. O artesanato não desapareceu de uma vez, nem todos os setores mudaram no mesmo ritmo.",
+    "question": "Qual palavra tornaria exagerada a afirmação “os trabalhadores passaram à fábrica”?",
+    "answer": "“Todos” apagaria diferenças de setor e de região. Delimite o grupo e o período que as fontes permitem estudar.",
+    "source": "Revolução Industrial",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70138412"
+  },
+  "carvao": {
+    "when": "Séculos XVIII–XIX",
+    "title": "A cidade e a fumaça",
+    "reading": "O uso de carvão ajudou a sustentar produção e transporte em áreas industriais. A fumaça também se tornou um problema urbano. Produzir mais e melhorar o ambiente não foram resultados necessariamente simultâneos.",
+    "question": "Que documentos combinar para estudar ganho produtivo e custo ambiental?",
+    "answer": "Combine registros de produção com relatos ou medições sobre fumaça e condições de vida. Uma coluna de produção não mede qualidade do ar.",
+    "source": "Revolução Industrial",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70138412"
+  },
+  "imprensa": {
+    "when": "Século XIX",
+    "title": "O papel também se industrializa",
+    "reading": "A mecanização do papel e da impressão ampliou tiragens possíveis de jornais e livros. Tiragem mede exemplares produzidos; leitores são outra grandeza, pois um exemplar pode circular por muitas mãos ou não ser lido.",
+    "question": "É correto tratar dez mil exemplares como dez mil leitores distintos?",
+    "answer": "Não. Sem dados de venda, empréstimo e leitura compartilhada, essa equivalência não se sustenta.",
+    "source": "Revolução Industrial",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70138412"
+  },
+  "sindicato": {
+    "when": "Séculos XIX–XX",
+    "title": "Interesses em organização",
+    "reading": "A concentração de trabalhadores em certos locais favoreceu formas de ação coletiva. Associações e sindicatos reuniram reivindicações sobre jornadas e condições de trabalho; resultados variaram com leis e relações de poder.",
+    "question": "O estatuto de uma associação prova que sua reivindicação foi atendida?",
+    "answer": "Não. Ele pode registrar objetivos e regras; a conquista precisa de evidências sobre decisões e práticas posteriores.",
+    "source": "Revolução Industrial",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70138412"
+  },
+  "estados": {
+    "when": "1789",
+    "title": "Quem representa quem?",
+    "reading": "Na França do Antigo Regime, os Estados Gerais reuniam ordens com posições e privilégios diferentes. A disputa sobre como votar fazia diferença: contar ordens não era o mesmo que contar representantes individualmente.",
+    "question": "Por que duas regras de contagem podem produzir decisões distintas com as mesmas pessoas?",
+    "answer": "Votar por ordem dá uma unidade a cada grupo; votar por cabeça dá uma unidade a cada representante. Número de pessoas e peso político podem divergir.",
+    "source": "Revolução Francesa",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71102544"
+  },
+  "direitos": {
+    "when": "1789",
+    "title": "Direitos escritos e sujeitos reais",
+    "reading": "A Declaração dos Direitos do Homem e do Cidadão enunciou princípios de liberdade e igualdade. Para estudá-la, é preciso distinguir o que o texto proclamou e quem exercia na prática direitos políticos e civis.",
+    "question": "A data de uma declaração marca o fim de todas as desigualdades?",
+    "answer": "Não. A norma formula princípios; regras de participação, relações coloniais e exclusões concretas precisam ser investigadas à parte.",
+    "source": "Revolução Francesa",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71102544"
+  },
+  "constfr": {
+    "when": "1791–1792",
+    "title": "Monarquia, constituição, república",
+    "reading": "A Constituição francesa de 1791 organizou uma monarquia constitucional. A república foi proclamada em 1792. Falar apenas em “a Revolução criou uma república” pode esconder a mudança de solução política no caminho.",
+    "question": "Como corrigir uma linha do tempo que põe a república antes da monarquia constitucional?",
+    "answer": "Coloque a Constituição monárquica em 1791 e a república em 1792. A ordem ajuda a identificar alternativas que existiram no processo.",
+    "source": "Revolução Francesa",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71102544"
+  },
+  "corte": {
+    "when": "1808",
+    "title": "A corte atravessa o oceano",
+    "reading": "A instalação da corte portuguesa no Rio de Janeiro alterou o centro de decisões do império português. A abertura dos portos naquele ano foi uma transformação importante; não foi ainda a declaração de independência do Brasil.",
+    "question": "Por que separar 1808 de 1822 numa exposição?",
+    "answer": "Mudança no comércio e na sede do governo não é o mesmo que separação política. Os dois acontecimentos podem estar relacionados sem serem idênticos.",
+    "source": "Independência do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71045892"
+  },
+  "reino": {
+    "when": "1815",
+    "title": "Uma mudança de estatuto",
+    "reading": "Em 1815 o Brasil integrou o Reino Unido de Portugal, Brasil e Algarves. A mudança de estatuto ocorreu antes da independência e dentro de uma monarquia que ainda reunia territórios nos dois lados do Atlântico.",
+    "question": "“Reino unido” quer dizer país brasileiro independente em 1815?",
+    "answer": "Não. O novo título político ainda designava uma união sob a mesma monarquia.",
+    "source": "Independência do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71045892"
+  },
+  "bahia": {
+    "when": "1822–1823",
+    "title": "Setembro não encerra o processo",
+    "reading": "A declaração de 1822 não encerrou disputas em todas as províncias. Na Bahia, o Dois de Julho de 1823 tornou-se marco da independência. Datas diferentes podem iluminar lugares e agentes diferentes do mesmo processo.",
+    "question": "Qual diferença existe entre escolher uma data nacional e reconstruir a duração do processo?",
+    "answer": "Uma comemoração sintetiza; a investigação segue continuidades e disputas regionais que não terminam todas no mesmo dia.",
+    "source": "Independência do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71045892"
+  },
+  "quadro": {
+    "when": "1888",
+    "title": "Uma pintura tardia de 1822",
+    "reading": "O quadro Independência ou Morte!, de Pedro Américo, foi concluído muitas décadas após o episódio que representa. Ele é fonte valiosa para estudar a construção de uma imagem da independência, não uma fotografia de 1822.",
+    "question": "Qual data deve aparecer na ficha: a da cena ou a da obra?",
+    "answer": "Ambas, com rótulos diferentes. O ano representado e o ano de produção respondem a perguntas diferentes.",
+    "source": "Independência do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71045892"
+  },
+  "imperio": {
+    "when": "1824",
+    "title": "A primeira Constituição do Império",
+    "reading": "A Constituição de 1824 foi outorgada, não aprovada por voto universal. Organizou uma monarquia e previu o Poder Moderador. Seu texto permite estudar desenho institucional; não revela automaticamente a experiência de cada habitante.",
+    "question": "O que muda ao substituir “outorgada” por “escolhida por todos”?",
+    "answer": "A substituição inventa um modo de aprovação e apaga restrições efetivas de participação.",
+    "source": "Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71104105"
+  },
+  "abolicao": {
+    "when": "1888",
+    "title": "A lei e a vida depois dela",
+    "reading": "A Lei Áurea aboliu juridicamente a escravidão no Brasil em 1888. Sua assinatura não substitui a história das ações de pessoas escravizadas, das fugas, de quilombos e do movimento abolicionista. Direitos no papel não garantiram terra ou renda aos libertos.",
+    "question": "Que distinção é necessária entre abolição e igualdade social?",
+    "answer": "A primeira encerra uma instituição legal; a segunda depende de condições de vida, reconhecimento e acesso efetivo a direitos.",
+    "source": "Dia da Consciência Negra",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71096167"
+  },
+  "rep": {
+    "when": "1889–1891",
+    "title": "Dois marcos na mudança de regime",
+    "reading": "A República foi proclamada em 1889. Sua primeira Constituição veio em 1891. Registros da proclamação documentam uma ruptura no governo, mas a institucionalização do novo regime envolveu outros atos e disputas.",
+    "question": "As datas de proclamar e de constituir o regime são intercambiáveis?",
+    "answer": "Não. A primeira marca a mudança proclamada; a segunda, a nova carta constitucional. Escreva o acontecimento ao lado de cada data.",
+    "source": "Proclamação da República do Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71107138"
+  },
+  "voto": {
+    "when": "1891",
+    "title": "República não é sinônimo de sufrágio universal",
+    "reading": "Na Primeira República brasileira, parte expressiva da população permaneceu afastada das urnas. Pessoas analfabetas estavam excluídas do voto, embora a mudança de regime fosse apresentada em nome da nação.",
+    "question": "Por que “a nação elegeu” precisa de uma explicação histórica?",
+    "answer": "É necessário distinguir população, eleitorado legal e participação efetiva. Esses grupos não tinham o mesmo tamanho.",
+    "source": "Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71104105"
+  },
+  "vargas": {
+    "when": "1930–1945",
+    "title": "Um período, mais de uma forma de governo",
+    "reading": "O primeiro período Vargas não foi institucionalmente uniforme. Houve governo provisório, uma fase constitucional e a ditadura do Estado Novo, iniciada em 1937. Uma única etiqueta pode esconder mudanças no exercício do poder.",
+    "question": "Uma notícia de 1935 descreve necessariamente as condições políticas de 1940?",
+    "answer": "Não. Entre as duas datas ocorreu a implantação do Estado Novo; a instituição ou regra referida deve ser verificada para cada momento.",
+    "source": "Getúlio Vargas",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70992436"
+  },
+  "clt": {
+    "when": "1943",
+    "title": "Ler uma consolidação de leis",
+    "reading": "A Consolidação das Leis do Trabalho reuniu e sistematizou normas trabalhistas em 1943. O alcance concreto da proteção não foi o mesmo para todas as ocupações. A publicação do texto é uma coisa; aplicação e fiscalização são outras.",
+    "question": "Que pergunta não se resolve apenas lendo o texto legal?",
+    "answer": "Se determinado grupo conseguiu exercer o direito. Para isso, procure processos, registros de emprego e relatos contextualizados.",
+    "source": "Getúlio Vargas",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70992436"
+  },
+  "radio": {
+    "when": "Décadas de 1930–1950",
+    "title": "A voz que chega pela rádio",
+    "reading": "O rádio ampliou a circulação de músicas, notícias e discursos no Brasil. Uma emissão pode ser estudada como produção sonora e como mensagem política. A grade da emissora informa o que foi programado, não o que cada ouvinte pensou.",
+    "question": "Como investigar recepção além da programação?",
+    "answer": "Cartas de ouvintes, memórias e registros de audiência podem ajudar; nenhuma dessas fontes representa automaticamente todo o público.",
+    "source": "Luiz Gonzaga",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71083562"
+  },
+  "baiao": {
+    "when": "Século XX",
+    "title": "Música em circulação",
+    "reading": "Luiz Gonzaga ajudou a difundir o baião para públicos de diversas regiões. Discos, rádio, parceiros e deslocamentos fizeram parte dessa circulação. Associar um gênero a um artista não significa que ele trabalhou isolado.",
+    "question": "O que fica de fora de uma história que só enumera discos de uma pessoa?",
+    "answer": "Práticas anteriores, compositores parceiros, músicos, meios de circulação e formas diferentes de ouvir e dançar.",
+    "source": "Luiz Gonzaga",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71083562"
+  },
+  "berlim": {
+    "when": "1961–1989",
+    "title": "A cidade dividida",
+    "reading": "O Muro de Berlim tornou visível uma divisão política da Guerra Fria. Sua abertura em 1989 não é a mesma data da reunificação alemã, ocorrida em 1990. Mudanças materiais e institucionais têm tempos relacionados, mas distintos.",
+    "question": "Qual legenda é mais precisa para 1989: abertura do muro ou reunificação formal?",
+    "answer": "Abertura do muro. A reunificação formal pertence ao ano seguinte; distinguir os eventos evita condensar o processo num instante.",
+    "source": "Guerra Fria",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70879638"
+  },
+  "posguerra": {
+    "when": "Depois de 1945",
+    "title": "Mais do que dois blocos",
+    "reading": "A disputa entre Estados Unidos e União Soviética marcou relações internacionais do pós-guerra. A imagem de dois blocos ajuda a situar o conflito, mas não explica sozinha as escolhas de países africanos, asiáticos ou latino-americanos.",
+    "question": "O que se perde quando cada país é tratado apenas como peça de um bloco?",
+    "answer": "Projetos locais, descolonização, divisões internas e iniciativas de não alinhamento deixam de aparecer.",
+    "source": "Guerra Fria",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70879638"
+  },
+  "espaco": {
+    "when": "1957–1969",
+    "title": "Datas na corrida espacial",
+    "reading": "O lançamento do Sputnik 1 em 1957 e a chegada de astronautas da Apollo 11 à Lua em 1969 são marcos diferentes da exploração espacial. Compará-los envolve ciência, instituições e disputa de prestígio, não uma corrida com uma única linha de chegada.",
+    "question": "Os dois marcos representam a mesma realização técnica?",
+    "answer": "Não. Um é um satélite artificial em órbita da Terra; o outro inclui pouso humano na Lua. “Primeiro” só tem sentido se disser primeiro em quê.",
+    "source": "Guerra Fria",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70879638"
+  },
+  "capital": {
+    "when": "1960",
+    "title": "Quando começa uma capital?",
+    "reading": "Brasília foi inaugurada em 1960. Projetos e obras começaram antes, e a cidade continuou a se transformar depois. Escolher a inauguração como marco não faz desaparecer o trabalho de quem construiu e habitou a região.",
+    "question": "Uma foto da inauguração conta a história de toda a construção?",
+    "answer": "Não. O evento público é um recorte. Procure canteiros, alojamentos, mapas e relatos de trabalhadores e moradores.",
+    "source": "Brasília",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71010237"
+  },
+  "plano": {
+    "when": "Década de 1950",
+    "title": "Plano urbano e edifício",
+    "reading": "O Plano Piloto de Brasília está ligado ao projeto urbanístico de Lucio Costa. Oscar Niemeyer projetou edifícios de destaque da capital. Traçado urbano e autoria arquitetônica de uma obra específica não são a mesma coisa.",
+    "question": "Como corrigir a legenda “uma pessoa desenhou sozinha toda a cidade”?",
+    "answer": "Separe plano urbanístico, projetos de edifícios e trabalho coletivo de construção. Identifique o objeto a que o crédito se refere.",
+    "source": "Oscar Niemeyer",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=70676001"
+  },
+  "tombo": {
+    "when": "1987",
+    "title": "Uma cidade como patrimônio",
+    "reading": "Brasília foi inscrita na Lista do Patrimônio Mundial em 1987. Reconhecer um conjunto urbano como patrimônio levanta questões de preservação e de uso cotidiano. Uma cidade habitada não funciona como um objeto imóvel dentro de uma vitrine.",
+    "question": "O reconhecimento patrimonial exige que ninguém mais use os espaços?",
+    "answer": "Não. Preservação precisa dialogar com moradia, mobilidade, manutenção e regras aplicáveis ao conjunto protegido.",
+    "source": "Brasília",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71010237"
+  },
+  "grupo": {
+    "when": "Década de 1970",
+    "title": "Quem escolhe uma data de memória?",
+    "reading": "O Grupo Palmares, em Porto Alegre, contribuiu para afirmar o 20 de novembro como data de memória e mobilização negra. O destaque dado a Zumbi deslocou o foco de uma celebração centrada apenas na assinatura da Lei Áurea.",
+    "question": "Por que a escolha de uma data também é uma escolha de perspectiva?",
+    "answer": "Ela decide qual experiência ficará em primeiro plano: concessão oficial, resistência coletiva ou outras dimensões da história.",
+    "source": "Dia da Consciência Negra",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71096167"
+  },
+  "const": {
+    "when": "1987–1988",
+    "title": "Direitos e participação",
+    "reading": "Os trabalhos da Assembleia Nacional Constituinte antecederam a promulgação da Constituição brasileira em 1988. Propostas, debates e texto final são fontes de tipos diferentes. Uma proposta apresentada não é necessariamente uma norma aprovada.",
+    "question": "Como saber se uma proposta entrou na Constituição?",
+    "answer": "Compare a proposta com a redação promulgada e com os registros das mudanças. A existência da proposta não basta.",
+    "source": "Brasil",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71104105"
+  },
+  "feriado": {
+    "when": "2011 e 2023",
+    "title": "Comemoração e feriado",
+    "reading": "Uma lei de 2011 instituiu o Dia Nacional de Zumbi e da Consciência Negra. Em 2023 outra lei declarou o 20 de novembro feriado nacional. O reconhecimento social da data é anterior às duas leis.",
+    "question": "Por que “a memória começou em 2023” seria uma conclusão errada?",
+    "answer": "A lei alterou o estatuto do feriado em escala nacional. Mobilizações e celebrações já existiam antes.",
+    "source": "Dia da Consciência Negra",
+    "url": "https://pt.wikipedia.org/w/index.php?oldid=71096167"
+  }
+}

@@ -1,0 +1,930 @@
+{
+  "ano-6": [
+    [
+      "O som dos passos",
+      "Reconstrua uma cena a partir de duas posições, sem dar ao narrador olhos que ele não tem.",
+      "Lia esperou do lado de fora. Ouviu três pancadas e depois passos. Lá dentro, Rui viu uma caixa escorregar da bancada. Nenhum dos dois viu quem abriu a porta.",
+      "Conte em primeira pessoa só o que Lia poderia testemunhar.",
+      "“Esperei lá fora. Ouvi três pancadas e, em seguida, passos.” A caixa não entra como algo visto por Lia.",
+      "Acrescente a informação de Rui sem esconder de onde veio.",
+      "“Mais tarde, Rui me contou que viu uma caixa escorregar.” A atribuição distingue o relato recebido da lembrança de Lia."
+    ],
+    [
+      "De quem era o estojo?",
+      "Faça o leitor encontrar a pessoa certa sem precisar adivinhar.",
+      "O mural diz: “Bia emprestou o estojo a Ana quando ela perdeu o seu”. A autora esclarece em conversa que Ana perdeu o estojo e Bia ofereceu o dela.",
+      "Aponte as duas expressões que exigem esclarecimento.",
+      "“Ela” pode retomar Bia ou Ana. “O seu” também não nomeia de quem era o objeto perdido.",
+      "Escreva a notícia em duas frases inequívocas.",
+      "“Ana perdeu o próprio estojo. Bia emprestou o dela a Ana.” A ordem apresenta o problema antes da ajuda."
+    ],
+    [
+      "O portão não fechou",
+      "Decida o que merece entrar no título de uma notícia escolar.",
+      "Às 9 h, o portão da biblioteca estava aberto, mas um aviso suspendia os empréstimos até as 11 h para contagem dos livros. Uma mensagem circulou: “Biblioteca fechada o dia inteiro”.",
+      "Como verificar a parte da mensagem sobre o horário?",
+      "Leia o aviso e consulte quem responde pelo atendimento. Ele prevê duas horas sem empréstimos, não um dia sem biblioteca.",
+      "Escreva título e abertura identificando sua fonte.",
+      "“Biblioteca pausa empréstimos para contagem. Segundo o aviso afixado no portão, o serviço fica suspenso das 9 h às 11 h.” Isso não afirma que todos os serviços pararam."
+    ],
+    [
+      "Uma dobra que se pode repetir",
+      "Teste uma instrução com alguém que não viu a demonstração.",
+      "O cartão de papel é retangular e tem um ponto em um dos quatro cantos. A instrução manda “dobrar assim e pôr o ponto lá”. O objetivo é fazer o ponto tocar o canto diagonalmente oposto.",
+      "Por que “lado de cima” não resolve o problema?",
+      "O cartão pode ser girado. Em outra posição o que estava em cima fica ao lado; a marca precisa ser a referência.",
+      "Escreva instruções que funcionem mesmo com o cartão girado.",
+      "“Localize o canto com o ponto. Leve esse canto até o canto oposto, não a um vizinho. Segure os dois juntos e marque a dobra.” Confira se as marcas se tocam antes de vincar."
+    ],
+    [
+      "Recomendar com uma razão",
+      "Uma resenha pode recomendar a mesma história a um leitor e não a outro.",
+      "No conto inventado O bilhete azul, o bilhete aparece na primeira cena, some e volta no fim com outra assinatura. Iuri escreveu: “É bom porque eu gostei”.",
+      "Troque a repetição por um critério verificável no enredo.",
+      "“Vale ler para observar como a segunda assinatura muda o sentido do primeiro bilhete.” O critério é a construção da surpresa.",
+      "Como recomendar sem revelar quem assinou?",
+      "“Se você gosta de voltar ao começo para testar uma pista, experimente o conto.” A indicação liga o efeito a um possível leitor sem entregar a solução."
+    ],
+    [
+      "As duas fitas do ateliê",
+      "Diferencie procurar um divisor comum de procurar um múltiplo comum.",
+      "Duas fitas medem 48 cm e 60 cm. A turma quer cortá-las em pedaços inteiros iguais, tão compridos quanto possível, sem emendas nem sobras.",
+      "Qual comprimento usar? Mostre por que é o maior.",
+      "12 cm. Qualquer divisor de 48 e 60 divide também a diferença 12; 12 divide os dois comprimentos. Saem quatro e cinco pedaços.",
+      "Se as fitas fossem réguas repetidas a partir de zero, onde coincidiriam pela primeira vez depois de zero?",
+      "Em 240 cm: é o primeiro múltiplo de 60 que também é múltiplo de 48. Agora procuramos encontro de marcas, não tamanho de corte."
+    ],
+    [
+      "Dois terços de qual trilha?",
+      "Uma fração sozinha não é uma distância.",
+      "Uma equipe percorreu dois terços de uma trilha de 9 km; outra fez três quartos de uma trilha de 8 km. No mural, alguém escreveu: “Três quartos é maior, então a segunda equipe andou mais”.",
+      "Calcule o trecho percorrido por cada equipe.",
+      "Dois terços de 9 são 6 km; três quartos de 8 também são 6 km. As frações se referem a inteiros diferentes.",
+      "Quem ainda tem mais a percorrer? Indique a unidade.",
+      "A primeira equipe: faltam 3 km, contra 2 km da segunda. Um terço e um quarto aqui são partes de trilhas de comprimentos diferentes."
+    ],
+    [
+      "O rolo de barbante",
+      "Mantenha a unidade visível da estimativa à resposta.",
+      "Num rolo havia 3,00 m. Cortaram-se 85 cm para uma maquete e 1,25 m para outra. A etiqueta de reposição só aceita comprimentos em centímetros.",
+      "Quanto resta? Resolva de duas maneiras.",
+      "Em centímetros: 300 − 85 − 125 = 90. Em metros: 3,00 − 0,85 − 1,25 = 0,90. As duas respostas medem o mesmo fio.",
+      "Um colega informa que restam 0,9 cm. Que verificação rápida revela o engano?",
+      "Os cortes somam pouco mais de 2 m. De 3 m deve restar quase 1 m, não menos que a largura de um dedo."
+    ],
+    [
+      "Dezesseis metros de cerca",
+      "O contorno fixo não determina uma única área.",
+      "Dois canteiros retangulares devem ter 16 m de cerca cada um. O primeiro mede 2 m por 6 m. Para o segundo, só se aceitam lados inteiros em metros.",
+      "Encontre um segundo canteiro de área maior sem comprar mais cerca.",
+      "Um quadrado de 4 m por 4 m tem perímetro 16 m e área 16 m², contra 12 m² do primeiro. Também serve 3 m por 5 m, com 15 m².",
+      "Como mostrar que não há outra opção de área maior que 16 m²?",
+      "Metade do contorno é 8 m. Os pares positivos, ignorando rotações, são 1 e 7; 2 e 6; 3 e 5; 4 e 4. Os produtos são 7, 12, 15 e 16."
+    ],
+    [
+      "Uma coluna apagada",
+      "Reconstrua um dado antes de desenhar o gráfico.",
+      "Vinte e quatro estudantes escolheram uma oficina cada. A planilha tem 9 votos para poesia e 7 para desenho. A contagem de música ficou apagada. Estas eram as únicas três oficinas.",
+      "Recupere o número e proponha uma escala para o gráfico.",
+      "Música recebeu 24 − 9 − 7 = 8 votos. Um quadrinho por voto, com origem zero, representa as três quantidades sem frações de quadrinho.",
+      "E se cada estudante pudesse votar em duas oficinas?",
+      "O total de estudantes já não seria necessariamente o total de votos. Seria preciso conhecer o número de votos válidos antes de recuperar a coluna."
+    ],
+    [
+      "O que atravessa o filtro?",
+      "Use as propriedades das partes da mistura, não apenas sua aparência.",
+      "No esquema, um filtro de papel retém areia, mas deixa passar água com sal dissolvido. Depois de filtrar uma mistura desses três materiais, o líquido parece transparente.",
+      "Descreva o que fica de cada lado do filtro.",
+      "Os grãos de areia ficam no papel; água e sal dissolvido atravessam juntos. Transparente não quer dizer composto apenas de água.",
+      "Que resultado de uma evaporação controlada apoiaria essa descrição?",
+      "Num recipiente limpo, restaria sólido depois de a água evaporar. O resíduo apoia a presença de material dissolvido; só a aparência não identifica qualquer sólido desconhecido."
+    ],
+    [
+      "A camada que falta",
+      "Construa uma história relativa das camadas antes de tentar atribuir idades em anos.",
+      "Num corte didático sem inversão, há argila na base e areia no topo. No corte vizinho aparece uma fina camada de cascalho entre elas. Não há datas medidas.",
+      "Que ordem se pode defender no segundo corte?",
+      "De baixo para cima: argila, cascalho, areia. Sob a condição dada, essa é a ordem relativa de deposição, não uma medida de duração.",
+      "A ausência de cascalho no primeiro corte prova que ele nunca existiu ali?",
+      "Não. Pode não ter sido depositado ou pode ter sido removido. Procure continuidade lateral e marcas de erosão antes de escolher uma explicação."
+    ],
+    [
+      "Duas sombras para um cartão",
+      "Compare previsões num modelo de luz que se propaga em linha reta.",
+      "Numa sala escura há uma pequena fonte luminosa, um cartão opaco e uma parede, nessa ordem. A fonte e a parede ficam paradas. O cartão se aproxima da fonte sem mudar de tamanho.",
+      "A sombra projetada tende a aumentar ou diminuir? Justifique com um desenho.",
+      "Aumenta. Trace raios da fonte pelas bordas do cartão até a parede: mais perto da fonte o cartão intercepta um feixe que ocupa largura maior na parede.",
+      "Se a fonte ficasse grande em vez de pontual, o que mudaria na borda?",
+      "Partes da fonte poderiam iluminar pontos vizinhos à sombra. A transição tenderia a ter penumbra em vez de uma borda inteiramente nítida."
+    ],
+    [
+      "Quem alimenta quem?",
+      "Siga duas cadeias que têm um consumidor em comum.",
+      "No modelo da lagoa, larvas comem algas; pequenos peixes comem larvas e também insetos que caem das árvores. Uma seta vai do alimento para quem o consome.",
+      "Desenhe as três setas e identifique duas entradas para os peixes.",
+      "Algas → larvas → peixes; insetos das árvores → peixes. O peixe recebe alimento por dois caminhos no recorte.",
+      "Uma queda no número de larvas determina uma queda igual no número de peixes?",
+      "Não há proporção dada. Além dos insetos, importam a quantidade de alimento, o tempo observado e outros fatores não desenhados."
+    ],
+    [
+      "O mapa do dia e da noite",
+      "Use o modelo da rotação para prever uma sequência, não apenas nomear o movimento.",
+      "Uma esfera tem um ponto A voltado para uma lâmpada distante e um ponto B exatamente no lado oposto. A lâmpada fica fixa e a esfera gira meia volta em torno de um eixo perpendicular à linha da luz; os pontos estão no equador.",
+      "Que ponto fica iluminado antes e depois da meia volta?",
+      "Antes, A; depois, B. O modelo alterna iluminação sem precisar mover a lâmpada em torno da esfera.",
+      "O modelo explica sozinho por que o ano tem estações?",
+      "Não. Para discutir as estações é preciso representar a órbita e a inclinação do eixo da Terra. Giro diário não substitui o movimento anual."
+    ],
+    [
+      "A caixa sem etiqueta",
+      "A procedência de um achado faz parte da informação histórica.",
+      "Na exposição simulada há duas fichas: “concha retirada de camada registrada, junto de utensílios” e “concha solta, entregue sem indicação de lugar”. Ambas parecem iguais.",
+      "Qual ficha permite perguntar pela relação da concha com outras marcas de ocupação?",
+      "A primeira: posição na camada e associação com utensílios podem ser examinadas. A forma sozinha não conserva essa relação.",
+      "Redija uma legenda honesta para a segunda concha.",
+      "“Concha de procedência desconhecida. Sem registro de coleta não podemos situá-la no mesmo sítio ou período que a primeira.”",
+      "sambaqui"
+    ],
+    [
+      "Um episódio, dois suportes",
+      "Compare a construção de uma narrativa sem tratar um mito como fotografia.",
+      "Um vaso mostra uma figura entregando um fio a outra. Um reconto na exposição descreve uma entrada, um percurso e um retorno com a ajuda de um fio. São duas maneiras de representar um episódio.",
+      "Que informação está organizada como sequência no reconto, mas não na imagem descrita?",
+      "A ordem entre entrar, percorrer e voltar. No vaso descrito há um instante; os demais passos exigem outras pistas.",
+      "O vaso prova que o episódio aconteceu como no reconto?",
+      "Não. Ele é evidência de uma representação. Sua data, oficina, usos e circulação ajudam a investigar quem representava a narrativa e para quem.",
+      "mito"
+    ],
+    [
+      "A conta da assembleia",
+      "Escolha o denominador que corresponde à pergunta sobre participação.",
+      "Numa simulação sobre Atenas, 120 fichas representam moradores; 30 representam cidadãos com acesso à assembleia. Dezoito dessas 30 fichas apoiam uma proposta. Os números são do exercício, não um censo antigo.",
+      "A proposta tem maioria entre os cidadãos representados? E entre todas as fichas?",
+      "Entre os cidadãos, 18 de 30, sim. Sobre as 120, são 18 de 120; não se pode inventar o voto de quem não integra a assembleia.",
+      "Revise a frase “a maioria dos moradores decidiu”.",
+      "“A maioria dos cidadãos representados apoiou a proposta.” A palavra cidadão designa um grupo histórico específico, não toda a população.",
+      "polis"
+    ],
+    [
+      "A nota na margem",
+      "Separe as camadas de um texto que viajou por línguas e épocas.",
+      "Num fac-símile didático, a coluna central contém uma tradução; a margem explica uma palavra por um exemplo local; a legenda moderna informa a data estimada da cópia.",
+      "Por que não atribuir o exemplo da margem diretamente ao pensador antigo?",
+      "Ele pode ter sido introduzido por um comentador ou copista. A página reúne trabalho intelectual de épocas diferentes.",
+      "Crie três entradas para o catálogo.",
+      "“Texto traduzido: coluna central; comentário: margem; descrição da edição: legenda.” Acrescente autoria e data a cada parte apenas se houver evidência.",
+      "transmitir"
+    ],
+    [
+      "Um cartaz fora de época",
+      "Identifique uma comparação útil e o limite de projetar o presente sobre o passado.",
+      "Um cartaz escolar desenha os jogos antigos de Olímpia com bandeiras nacionais, pódio moderno e uma legenda sobre o festival religioso. O cartaz foi feito neste ano, não na Antiguidade.",
+      "Que elemento pede correção se o objetivo é representar os jogos antigos?",
+      "As seleções com bandeiras nacionais modernas projetam outra organização política sobre a Grécia antiga. O vínculo com o festival pode permanecer, com contexto.",
+      "Quando o próprio cartaz poderia servir de fonte?",
+      "Numa pesquisa sobre como a escola de hoje imagina a Antiguidade. A data de produção muda a pergunta que ele ajuda a responder.",
+      "olimpia"
+    ],
+    [
+      "A ponte depois da curva",
+      "Combine coordenadas e direções antes de escrever uma rota.",
+      "Num mapa de quadrícula, norte fica para cima. A escola está em (2, 3), a ponte em (5, 3) e a praça em (5, 1). Só se caminha pelas linhas. A primeira coordenada aumenta para leste.",
+      "Dê um roteiro da escola à praça passando pela ponte.",
+      "Siga três unidades para leste e duas para sul. A primeira coordenada muda no primeiro trecho; a segunda diminui no segundo.",
+      "A distância total ficaria menor se a praça fosse ligada diretamente à escola por uma diagonal?",
+      "A linha reta seria menor que cinco unidades, mas não é um trajeto permitido nas condições do mapa. Distância geométrica e caminho disponível são diferentes."
+    ],
+    [
+      "O mapa fotocopiado",
+      "Verifique o que acontece com a escala quando se amplia um mapa.",
+      "No original, a distância entre dois pontos é 4 cm e a escala é 1:25.000. A fotocópia dobra todos os comprimentos. Os lugares reais não se moveram.",
+      "Qual a distância no terreno e qual a nova escala numérica?",
+      "4 × 25.000 = 100.000 cm, ou 1 km. Na cópia são 8 cm para o mesmo quilômetro; a nova escala é 1:12.500.",
+      "Uma barra de escala copiada junto com o desenho ainda pode ser usada?",
+      "Sim, se a ampliação foi uniforme. A barra cresce junto com o mapa, ao contrário do número impresso no denominador."
+    ],
+    [
+      "Dois caminhos da chuva",
+      "Localize o divisor de águas acompanhando para onde a água pode descer.",
+      "Num perfil simplificado, um cume de 180 m separa um vale a oeste de 100 m de outro a leste de 110 m. Há um riacho no fundo de cada vale; não há canal atravessando o cume.",
+      "Que papel o cume pode cumprir nesse recorte?",
+      "Ele separa vertentes: água de lados diferentes tende a escoar para riachos distintos. A linha alta pode integrar o divisor entre bacias.",
+      "O vale de 100 m recebe necessariamente a água dos dois riachos?",
+      "Não. Ser mais baixo não cria uma passagem pela elevação. É preciso seguir a continuidade e a direção dos canais no mapa."
+    ],
+    [
+      "A chuva de quinta-feira",
+      "Escolha a série de observações que combina com a afirmação.",
+      "Quinta-feira choveu muito numa rua. Um diário tem medidas diárias de um mês; outro arquivo tem totais mensais de trinta anos do mesmo posto. Queremos comparar o mês atual aos de mesma época.",
+      "Qual comparação permite fugir da impressão de um único dia?",
+      "Some as medidas do mês completo e compare com os totais do mesmo mês nos vários anos. Confira falhas de registro, unidades e mudanças de posto.",
+      "Isso explicaria sozinho a inundação daquela rua?",
+      "Não. Relevo, drenagem, cobertura do solo e intensidade da chuva em intervalos curtos podem importar. O total mensal não responde a todas essas perguntas."
+    ],
+    [
+      "Usos que a contagem esconde",
+      "Diferencie proporção de lotes de proporção da superfície.",
+      "Uma quadra tem três lotes de comércio com 100 m² cada e um parque de 700 m². O croqui precisa mostrar o que ocupa a maior área, não o que tem mais endereços.",
+      "Compare as duas maneiras de contar.",
+      "Comércio: 3 de 4 lotes, mas 300 de 1.000 m², ou 30% da área. O parque é um só lote e ocupa 70%.",
+      "Que legenda evita induzir o leitor ao erro?",
+      "Indique “uso por área em m²” e desenhe os polígonos proporcionais. Um ponto por endereço responderia a outra pergunta."
+    ]
+  ],
+  "ano-7": [
+    [
+      "A janela do ônibus",
+      "Reconte o mesmo instante mudando o lugar de quem observa.",
+      "Da calçada, Caio viu o ônibus parar e a porta ficar fechada. Lá dentro, Nara viu uma passageira indicar um embrulho esquecido no corredor. Caio não ouviu a conversa.",
+      "O que se pode manter nas duas versões sem alterar o ponto de vista?",
+      "A parada do ônibus. O embrulho é acessível ao relato de Nara; Caio pode descrever a porta fechada, mas não o motivo da espera como certeza.",
+      "Escreva a transição entre as duas vozes sem sugerir que uma mente.",
+      "“Da calçada, Caio via apenas a porta. Do banco ao lado do corredor, Nara acompanhava outro detalhe.” A posição explica a diferença de informação."
+    ],
+    [
+      "Quando não quer dizer porque",
+      "Escolha um conector pelo tipo de relação que ele afirma.",
+      "Duas versões da notícia: “A luz voltou quando a banda começou” e “A luz voltou porque a banda começou”. Só há uma gravação que mostra os dois eventos no mesmo minuto.",
+      "Que versão exige evidência que a gravação não fornece?",
+      "A segunda afirma causa. A coincidência registrada basta para aproximar os eventos no tempo, não para atribuir o retorno da luz à banda.",
+      "Acrescente um contraste sem apagar o que se sabe.",
+      "“A luz voltou quando a banda começou, mas a causa da interrupção ainda não foi confirmada.” O contraste separa coincidência observada e explicação pendente."
+    ],
+    [
+      "Aspas com uma condição",
+      "Edite uma entrevista sem transformar possibilidade em compromisso.",
+      "A fala inventada da entrevistada é: “Se as caixas chegarem na terça, talvez a exposição abra na sexta”. A manchete provisória diz “Exposição abre na sexta”.",
+      "Que duas marcas a manchete apagou?",
+      "A condição de chegada das caixas e a incerteza de “talvez”. Mesmo com a condição satisfeita, a entrevistada não garantiu a abertura.",
+      "Escreva uma paráfrase atribuída e diga onde caberiam aspas.",
+      "“Segundo a organizadora, a mostra pode abrir na sexta se as caixas chegarem na terça.” Aspas cabem só numa reprodução fiel, não envolvendo a paráfrase."
+    ],
+    [
+      "Uma regra para a fila",
+      "Resolva um caso de fronteira sem criar uma regra retroativa.",
+      "O regulamento da biblioteca diz: “Quem chega primeiro escolhe primeiro”. Duas pessoas retiram senhas no mesmo minuto; as senhas têm números distintos. O texto não menciona empate nem explicita o uso dos números.",
+      "O que a regra diz e o que ela não resolve sozinha?",
+      "Ela ordena por chegada, mas não diz como comprovar a ordem nesse empate aparente. Não se deve inventar depois um privilégio pessoal.",
+      "Redija uma versão verificável para as próximas rodadas.",
+      "“A escolha segue o número crescente da senha emitida na entrada. Se a emissão falhar, a equipe registra a ordem antes de começar.” O critério pode ser conhecido por todos."
+    ],
+    [
+      "Uma carta com destinatário",
+      "Faça uma proposta que possa ser aceita, testada ou recusada com razões.",
+      "Uma leitora pede ao conselho da escola: “A sala de leitura deveria abrir no intervalo”. O conselho lembra que há um único plantão disponível por semana.",
+      "Formule um pedido que reconheça a restrição.",
+      "“Proponho abrir às quartas no intervalo por quatro semanas, com o plantão já disponível, e registrar a procura.” É uma hipótese de funcionamento, não promessa de êxito.",
+      "Que informação fortaleceria a carta depois do teste?",
+      "Registros de frequência e de dificuldades do plantão, além da escuta de quem não conseguiu ir às quartas. A opinião pode mudar diante desses dados."
+    ],
+    [
+      "O elevador e a distância",
+      "Reconstrua um deslocamento quando há subidas e descidas.",
+      "No simulador, o piso da rua é 0. O elevador parte do −2, sobe até +4, desce três níveis e termina subindo um. Todos os níveis têm a mesma altura.",
+      "Em que nível termina e qual foi a variação líquida?",
+      "Termina em +2: −2 + 6 − 3 + 1 = 2. Entre início e fim, a variação é +4 níveis.",
+      "Quantos intervalos de piso percorreu? Por que o resultado não é +4?",
+      "Foram 6 + 3 + 1 = 10 intervalos. Na distância percorrida, os trechos de descida não anulam os de subida."
+    ],
+    [
+      "O tom da tinta no desenho",
+      "Compare proporções em vez de comparar apenas quantidades.",
+      "Numa paleta digital, a receita A usa 6 partes de amarelo e 4 de azul; a B usa 9 de amarelo e 6 de azul. Uma terceira receita tem 6 de amarelo e 6 de azul.",
+      "Quais receitas mantêm a mesma proporção?",
+      "A e B: 6:4 e 9:6 reduzem a 3:2. A terceira é 1:1. Ter seis partes de amarelo em duas receitas não garante a mesma composição.",
+      "Para obter 25 partes na proporção de A, quantas serão azuis?",
+      "A unidade da receita tem 5 partes, sendo 2 azuis. Cinco unidades dão 25 partes, dez delas azuis."
+    ],
+    [
+      "A balança desenhada",
+      "Uma transformação mantém a igualdade se for aplicada aos dois lados.",
+      "No desenho de uma balança em equilíbrio, à esquerda há três caixas iguais e 2 unidades de massa. À direita há uma caixa igual e 14 unidades.",
+      "Descubra a massa de cada caixa sem tentar valores ao acaso.",
+      "3x + 2 = x + 14. Retirando uma caixa e duas unidades de ambos os lados, fica 2x = 12. Cada caixa vale 6 unidades.",
+      "Um aluno fez 3x = x + 16 ao retirar o 2 da esquerda. Teste a proposta.",
+      "Com x = 6, o original dá 20 dos dois lados. Na nova linha daria 18 e 22. Retirar 2 da esquerda exige retirar 2 da direita, não acrescentar."
+    ],
+    [
+      "A borda que mudou de lugar",
+      "Dois recortes iguais podem produzir perímetros diferentes.",
+      "Uma placa retangular mede 8 cm por 6 cm. Na placa A retirou-se um quadrado de 2 cm de lado de um canto. Na placa B o mesmo recorte parte do meio de uma borda e não alcança nenhum canto.",
+      "Que área resta em cada placa?",
+      "Em ambas, 48 − 4 = 44 cm². A posição do pedaço retirado não altera sua área.",
+      "Compare os contornos e explique a diferença.",
+      "A conserva 28 cm: dois trechos de 2 são substituídos por dois iguais. B fica com 32 cm: sai um trecho de 2 e entram três de 2."
+    ],
+    [
+      "Doze giros não fazem uma lei",
+      "Distinga previsão teórica de frequência observada.",
+      "Uma roleta ideal tem quatro setores de mesma área, apenas um com estrela. Em 12 giros saíram cinco estrelas. Um grupo propõe apagar o resultado porque esperava três.",
+      "Há contradição entre a previsão e o registro?",
+      "Não. A chance por giro é 1/4 e o número esperado em 12 é 3, não uma obrigação. A frequência observada foi 5/12.",
+      "Que protocolo ajuda a investigar a roleta real?",
+      "Registre muitos giros em condições comparáveis e conserve todos os resultados, inclusive sequências surpreendentes. Examine também a construção da roleta."
+    ],
+    [
+      "O ponto de apoio",
+      "O efeito de giro depende da força e do braço perpendicular.",
+      "Num modelo de alavanca horizontal, uma força vertical de 12 N atua 20 cm à esquerda do apoio. A outra força vertical para baixo fica 30 cm à direita. Desconsidere o peso da barra e o atrito.",
+      "Que força equilibra o modelo?",
+      "12 × 20 = F × 30, logo F = 8 N. Os efeitos de giro têm sentidos opostos e o mesmo módulo.",
+      "Se a força direita for aplicada mais perto do apoio, será preciso aumentá-la ou diminuí-la?",
+      "Aumentá-la para manter o produto. A 10 cm, por exemplo, seriam 24 N. Não basta contar quantas forças há."
+    ],
+    [
+      "Por que a mão se engana?",
+      "Sensação de frio e medida de temperatura não são sinônimos.",
+      "Dois blocos, metal e madeira, ficaram juntos por muito tempo numa sala a 22 °C. Termômetros indicam 22 °C em ambos. Ao toque, o metal parece mais frio a uma pessoa com a mão mais quente.",
+      "Os termômetros necessariamente falharam?",
+      "Não. O metal tende a conduzir energia da mão mais rapidamente que a madeira. A sensação depende dessa transferência e não só da temperatura inicial.",
+      "Que registro seria mais útil para estudar a rapidez dessa transferência?",
+      "Medidas de temperatura ao longo do tempo, com superfícies e contatos comparáveis. Uma única impressão de toque não mede um fluxo de energia."
+    ],
+    [
+      "Para onde foram os mililitros?",
+      "Faça um balanço e reconheça o que não foi medido.",
+      "Um modelo de solo recebeu 200 mL de água. Ao fim de dez minutos foram recolhidos 80 mL na saída superficial e 70 mL na saída inferior. Despreze a evaporação nessa duração.",
+      "Quanto não saiu pelos dois coletores? O que isso significa?",
+      "50 mL. Se não houve vazamento e as medidas estão corretas, essa água ficou no sistema no instante observado, não necessariamente para sempre.",
+      "Por que repetir com a mesma inclinação ao comparar dois solos?",
+      "A inclinação pode alterar o escoamento. Se ela mudar junto com o tipo de solo, não será possível separar os dois efeitos só por essa comparação."
+    ],
+    [
+      "Uma rede não é uma fila",
+      "Leia mais de um caminho antes de prever uma mudança em um ecossistema.",
+      "Num esquema de campo, sementes alimentam aves e roedores; insetos também alimentam as aves; corujas consomem roedores. A produção de sementes diminui num período.",
+      "Que ligação indireta pode afetar as corujas?",
+      "Menos sementes podem reduzir o recurso disponível aos roedores, o que pode repercutir nas corujas. São possibilidades encadeadas, não uma previsão numérica.",
+      "Que observação impede concluir que as aves perderam todo o alimento?",
+      "O esquema indica insetos como outro recurso. Seria preciso saber sua disponibilidade e a capacidade de as aves usarem esse recurso."
+    ],
+    [
+      "O termômetro mudou de lugar",
+      "Antes de interpretar uma série, investigue o modo de medição.",
+      "Até quarta, o termômetro ficou à sombra a 1,5 m do chão. Na quinta passou para perto de uma parede ensolarada. Os valores subiram nos dois dias seguintes.",
+      "Por que não atribuir toda a subida a uma mudança do tempo?",
+      "Mudaram a exposição e o entorno do instrumento. O efeito do novo local se mistura à variação real do ar.",
+      "Como aproximar as duas séries sem apagar o problema?",
+      "Registre a mudança e, se possível, compare por algum tempo instrumentos nos dois locais sob as mesmas condições de horário. Não corrija por um valor escolhido sem evidência."
+    ],
+    [
+      "Dois painéis e uma encomenda",
+      "Investigue a produção de arte sem reduzi-la a uma lista de gênios.",
+      "Um museu monta uma situação didática: um painel leva o nome de um mestre, o livro de despesas registra pagamento a ajudantes e o contrato escolhe o tema a pedido do encomendante.",
+      "Que leitura do painel as três fichas permitem acrescentar?",
+      "A assinatura não esgota a produção. Oficina, trabalho de ajudantes e escolha de quem encomendou participaram de dimensões diferentes do resultado.",
+      "O pagamento basta para descobrir quem pintou cada figura?",
+      "Não. Ele registra uma relação de trabalho; atribuir trechos específicos exigiria indícios adicionais, como desenhos, documentos ou análise da obra.",
+      "mecenas"
+    ],
+    [
+      "Um desenho que ainda não é máquina",
+      "Separe projeto, execução e uso ao ler um caderno de oficina.",
+      "Uma reprodução didática mostra um esboço com rodas e uma nota de revisão. Não há peça construída, recibo de material ou relato de funcionamento na exposição.",
+      "Que afirmação a ficha permite fazer com segurança?",
+      "Alguém estudou ou imaginou um mecanismo e registrou uma revisão. O desenho sozinho não prova que a máquina chegou a funcionar.",
+      "Qual nova fonte mudaria a pergunta de projeto para uso?",
+      "Uma peça com procedência, registros de montagem ou testemunhos de utilização permitiriam investigar execução e uso. Ainda seria necessário relacioná-los ao mesmo projeto.",
+      "caderno"
+    ],
+    [
+      "O rastro do exemplar",
+      "Circulação física de um livro não é prova de que todos leram seu conteúdo.",
+      "Para um exercício de acervo, um volume passa por uma tipografia, uma livraria e uma biblioteca. Um livro de contas registra a compra; na margem do volume há uma anotação sem assinatura.",
+      "Que pergunta cada vestígio ajuda a responder?",
+      "A conta ajuda a investigar uma transação. A anotação indica interação com o texto, sem revelar por si só quantas pessoas o leram ou quem escreveu.",
+      "O que seria preciso para pesquisar leitores que não possuíam livros?",
+      "Buscar empréstimos, leituras coletivas, cartas ou relatos de escuta. Contar compradores deixaria de fora várias formas de acesso.",
+      "livro"
+    ],
+    [
+      "Um mapa com setas iguais",
+      "Interrogue a legenda de um mapa sobre o Atlântico colonial.",
+      "Um mapa escolar representa açúcar, comerciantes e pessoas africanas escravizadas com setas iguais e a única legenda “viagens”. Há portos e destinos, mas nenhuma indicação das condições do deslocamento.",
+      "O que a legenda apaga?",
+      "Ela coloca a circulação de mercadorias e o transporte forçado de pessoas na mesma categoria. O traço não deve sugerir que todas as pessoas puderam escolher partir.",
+      "Proponha uma legenda melhor sem transformar pessoas em objetos.",
+      "Use sinais distintos para rotas de mercadorias, deslocamentos voluntários e deslocamentos forçados de pessoas. Acompanhá-los de relatos sobre resistência ajuda a não reduzir trajetórias humanas a setas.",
+      "atlantico"
+    ],
+    [
+      "A superfície e o trabalho",
+      "Uma semelhança visual não basta para identificar uma oficina inteira.",
+      "Duas talhas de lugares distintos apresentam curvas e douramento. Uma ficha de encomenda conserva nomes de artesãos só para a primeira. A comparação foi montada para a aula.",
+      "Que hipótese se pode formular, mas não confirmar só pelos ornamentos?",
+      "Pode haver repertórios compartilhados ou circulação de modelos. A semelhança não prova que a mesma pessoa fez as duas peças.",
+      "Monte um pedido de pesquisa que teste essa hipótese.",
+      "Compare datas, contratos, materiais e técnicas de entalhe. Registre também diferenças locais, em vez de usar “barroco” como se fosse o nome de uma única oficina.",
+      "talha"
+    ],
+    [
+      "Uma linha, dois territórios",
+      "Todo mapa de área escolhe um critério de divisão.",
+      "O mapa A colore municípios por limite administrativo. O mapa B agrupa os mesmos lugares conforme o destino mais frequentado para consultas médicas. Uma localidade muda de grupo entre A e B.",
+      "Os mapas se contradizem?",
+      "Não necessariamente. Um delimita administração; o outro representa relação de atendimento. Podem ser corretos e responder a perguntas diferentes.",
+      "Que mapa usar para planejar transporte até a consulta? Que cuidado tomar?",
+      "B ajuda a reconhecer fluxos, mas faltam horários e capacidade. O destino mais frequente não significa que todos vão para o mesmo lugar."
+    ],
+    [
+      "Entradas, saídas e saldo",
+      "Um saldo pequeno pode esconder fluxos intensos.",
+      "No dia observado, 240 pessoas viajaram de Vale para Serra e 220 de Serra para Vale. Em outra ligação houve 25 viagens num sentido e 5 no contrário. Conte um deslocamento por viagem.",
+      "Compare os saldos e o volume de circulação.",
+      "A diferença é 20 nos dois casos. Os volumes são 460 e 30 viagens: saldos iguais não descrevem o mesmo uso do transporte.",
+      "Como representar isso sem perder a direção?",
+      "Use uma seta para cada sentido com largura proporcional ao número ou rótulo numérico. Uma única seta de 20 apagaria grande parte da circulação."
+    ],
+    [
+      "A ponte a jusante",
+      "Relacione o uso do solo com o sentido do curso de água, sem concluir causalidade só pelo mapa.",
+      "No croqui, o rio passa primeiro pela estação A, depois recebe um afluente e chega à estação B. Após chuva forte, B registrou mais sedimentos que A.",
+      "Por que o afluente é um local relevante para investigar?",
+      "Ele traz água de outra parte da bacia antes da medição em B. Pode contribuir com sedimentos, mas a comparação das duas estações não mede sua contribuição isolada.",
+      "Onde colocar uma terceira estação e por quê?",
+      "No afluente antes da confluência. Medidas comparáveis de vazão e concentração, repetidas no tempo, ajudam a comparar os aportes."
+    ],
+    [
+      "Quarenta minutos com uma troca",
+      "Distinguir tempo dentro do veículo e tempo total altera a escolha de rota.",
+      "A rota direta leva 35 minutos e sai às 8h20. A rota com troca sai às 8h: são 12 minutos no primeiro ônibus, 10 de espera e 18 no segundo. A pessoa chega ao terminal às 8h.",
+      "Por qual rota chegará primeiro?",
+      "Com a troca, às 8h40. A direta chega às 8h55: os 20 minutos de espera inicial também contam.",
+      "Seria correto recomendar a mesma rota a quem chegasse às 8h18?",
+      "Não com esses dados. A primeira conexão já saiu e não sabemos o próximo horário. A rota direta está prestes a partir."
+    ],
+    [
+      "Um serviço perto de quem?",
+      "Leia a cobertura de um serviço pelo lado de quem depende dele.",
+      "No bairro P, 180 de 200 moradias ficam a até 15 minutos a pé da biblioteca. No bairro Q, 240 de 400 ficam nessa faixa. São números de um modelo.",
+      "Qual bairro tem mais moradias próximas? E maior proporção de proximidade?",
+      "Q tem mais moradias próximas em número, 240. P tem maior proporção, 90% contra 60%. A escolha do indicador altera a comparação.",
+      "Para decidir uma nova parada de ônibus, que dado o mapa de proximidade não oferece?",
+      "Rotas reais, obstáculos, trajetos acessíveis e horários. Quinze minutos estimados num mapa não representam igualmente a experiência de todo morador."
+    ]
+  ],
+  "ano-8": [
+    [
+      "O cartaz da pontualidade",
+      "Teste uma leitura irônica procurando o contraste que a sustenta.",
+      "“Que aula de pontualidade!”, escreveu a narradora ao encontrar a cerimônia já encerrada. Num primeiro rascunho, não se diz se ela ou os organizadores chegaram fora de hora.",
+      "A frase basta para saber quem é o alvo da ironia?",
+      "Não. O evento encerrado cria tensão com o elogio, mas pode haver atraso da narradora ou mudança de horário da cerimônia.",
+      "Acrescente uma frase que torne a ironia dirigida à própria narradora.",
+      "“No bolso, achei o convite: eu havia trocado as horas.” O aparente elogio passa a comentar o erro de quem fala."
+    ],
+    [
+      "Duas notícias sobre a mesma fila",
+      "Reconheça uma mudança de enquadramento sem confundi-la com falsidade automática.",
+      "A ficha da apuração registra: “A espera média caiu de 40 para 30 minutos; a meta era 20”. Dois títulos concorrem: “Espera cai um quarto” e “Espera ainda supera meta em dez minutos”.",
+      "Qual título é sustentado pelos números?",
+      "Ambos. Dez minutos representam 25% dos 40 iniciais; 30 ainda excede 20 em dez. Um enfatiza melhora, o outro a meta não atingida.",
+      "Escreva uma abertura que devolva o contexto ausente de cada título.",
+      "“A espera média caiu de 40 para 30 minutos no período observado, mas ficou dez minutos acima da meta.” Informe o período se a apuração o fornecer."
+    ],
+    [
+      "Uma retomada com dois candidatos",
+      "Revise a coesão antes de publicar uma reportagem curta.",
+      "“A comissão entregou o relatório à diretoria. Ela pediu nova conferência.” A gravação esclarece que o pedido partiu da comissão depois de detectar uma página trocada.",
+      "Por que trocar “ela” por “a instituição” ainda pode falhar?",
+      "As duas entidades podem ser chamadas de instituição. A expressão precisa permitir identificar a autora do pedido, não apenas variar o vocabulário.",
+      "Reescreva com o motivo e o referente precisos.",
+      "“Depois de entregar o relatório à diretoria, a comissão detectou uma página trocada e pediu nova conferência.” As ações agora têm sujeito e ordem reconhecíveis."
+    ],
+    [
+      "O selo preferido de todos",
+      "Verifique a passagem entre o grupo consultado e o público de uma campanha.",
+      "Uma campanha afirma: “Todo o bairro prefere esta capa”. A nota em letras pequenas diz que 18 de 20 participantes de uma oficina escolheram a capa A entre duas opções.",
+      "Qual conclusão a consulta realmente sustenta?",
+      "Naquela oficina, 18 de 20 participantes escolheram A entre as opções oferecidas. Não houve consulta a todo o bairro nem unanimidade.",
+      "Crie uma versão persuasiva sem esconder o recorte.",
+      "“A favorita da oficina: 18 de 20 participantes escolheram a capa A. Venha conhecer as duas.” A chamada convida sem ampliar o alcance do resultado."
+    ],
+    [
+      "Um minuto de divulgação",
+      "Explique um método a quem não acompanhou a investigação.",
+      "Duas caixas iguais ficaram à mesma distância de uma lâmpada. Uma tinha tampa branca, outra preta. Após dez minutos a caixa de tampa preta estava mais quente. Houve uma rodada, sem registro das temperaturas iniciais.",
+      "Que frase de divulgação distingue resultado e causa?",
+      "“Nesta rodada, a caixa de tampa preta terminou mais quente. O resultado é compatível com diferença de absorção, mas não prova que a cor foi a única causa.”",
+      "Que detalhe metodológico deveria acompanhar o próximo relato?",
+      "Registre temperaturas iniciais e finais, posições e repetições. Assim o leitor distingue estar mais quente ao fim de ter aquecido mais."
+    ],
+    [
+      "O arquivo que dobrou três vezes",
+      "Diferencie repetir uma multiplicação e multiplicar o expoente.",
+      "Um desenho começa com 125 pontos. Em cada revisão, o programa substitui cada ponto por dois. São três revisões completas, sem perda de pontos.",
+      "Quantos pontos há no fim? Escreva uma expressão antes de calcular.",
+      "125 × 2³ = 1.000. A cada revisão dobra o total do momento, não se acrescentam dois pontos ao primeiro arquivo.",
+      "Se cada ponto final ocupa 4 bytes, como expressar o tamanho antes de converter unidades?",
+      "São 1.000 × 4 = 4.000 bytes. O fator 4 representa bytes por ponto e não uma quarta revisão."
+    ],
+    [
+      "Os ingressos da sessão",
+      "Modele duas informações que não são a mesma equação repetida.",
+      "Foram vendidos 32 ingressos: inteiros a R$ 12 e reduzidos a R$ 7. A arrecadação foi R$ 299, sem taxas. Seja i o número de inteiros e r o de reduzidos.",
+      "Encontre uma solução e confirme as duas condições.",
+      "i + r = 32 e 12i + 7r = 299. Se todos fossem reduzidos, seriam R$ 224. Faltam R$ 75, ou 15 acréscimos de R$ 5. Logo i = 15 e r = 17; 180 + 119 = 299.",
+      "Saber apenas que havia 32 ingressos determinaria a resposta?",
+      "Não. Por exemplo, 16 de cada tipo também totalizam 32, mas gerariam R$ 304. A arrecadação distingue as combinações."
+    ],
+    [
+      "A encomenda com taxa fixa",
+      "Teste a proporcionalidade observando o que acontece quando a quantidade dobra.",
+      "Uma gráfica cobra R$ 8 de preparação por pedido e R$ 2 por cartaz. A turma quer comprar todos os cartazes num único pedido.",
+      "Quanto custam 6 e 12 cartazes? O preço total é diretamente proporcional à quantidade?",
+      "Custam R$ 20 e R$ 32. Dobrar 6 não dobra 20, pois a preparação é cobrada só uma vez. O custo variável, não o total, é proporcional.",
+      "Que benefício há em reunir dois pedidos de seis num só de doze?",
+      "Paga-se R$ 32, não R$ 40: economiza-se uma taxa de R$ 8. O número de cartazes impressos continua igual."
+    ],
+    [
+      "Uma janela fora de proporção",
+      "Encontre o teste geométrico que impede deformar a imagem.",
+      "Uma fotografia retangular de 15 cm por 10 cm precisa caber inteira, sem corte nem distorção, num quadro de 24 cm por 18 cm. A orientação deve ser mantida.",
+      "Qual a maior ampliação possível?",
+      "Os fatores máximos são 24/15 = 1,6 e 18/10 = 1,8. O menor limita a ampliação: 24 cm por 16 cm, sobrando 2 cm de altura no total.",
+      "Por que esticar até preencher os 24 por 18 não preserva a forma?",
+      "Os fatores horizontal e vertical seriam diferentes. Um quadrado da fotografia passaria a ser retangular."
+    ],
+    [
+      "Quem respondeu ao mural?",
+      "Diga de quem é a porcentagem antes de generalizá-la.",
+      "Um link voluntário ficou no mural digital. De 80 respostas válidas, 60 pedem mais horários de laboratório. Há 600 estudantes na escola, alguns sem acesso frequente ao mural.",
+      "É correto escrever “75% dos estudantes pedem mais horários”?",
+      "Não. São 75% das respostas, não necessariamente dos 600 estudantes. A decisão de responder pode estar associada ao interesse no laboratório.",
+      "Proponha uma segunda coleta que enfrente essa limitação.",
+      "Selecione estudantes de turmas e turnos por um critério definido, ofereça forma não digital de resposta e registre ausências. Compare os resultados sem apagar o modo de seleção."
+    ],
+    [
+      "A conta da luminária",
+      "Potência e tempo participam juntos do consumo de energia.",
+      "No modelo, uma luminária de 20 W funciona 5 horas por dia durante 30 dias. Outra de 12 W iluminaria o mesmo espaço por igual tempo. Use potências constantes.",
+      "Quanto se pouparia no mês ao trocar a primeira pela segunda?",
+      "A diferença é 8 W durante 150 h: 1.200 Wh, ou 1,2 kWh. A primeira usaria 3 kWh e a segunda 1,8 kWh.",
+      "Esse cálculo demonstra que qualquer lâmpada de 12 W ilumina igualmente bem?",
+      "Não. Igual iluminação foi condição do enunciado; seria preciso comparar fluxo luminoso e distribuição da luz para avaliar produtos reais."
+    ],
+    [
+      "Duas ramificações no papel",
+      "Use somente o esquema ideal: não é preciso montar o circuito.",
+      "No desenho, duas lâmpadas estão em ramos paralelos entre os mesmos terminais de uma fonte ideal. A chave K abre só o ramo A. O ramo B não tem chave.",
+      "Ao abrir K, que caminho continua fechado?",
+      "O ramo B ainda liga os dois terminais passando pela sua lâmpada. A corrente deixa de percorrer A; abrir um ramo não corta o trecho comum da fonte.",
+      "Onde uma chave teria de aparecer no desenho para interromper os dois ramos juntos?",
+      "Em um trecho comum entre a fonte e a divisão dos ramos, ou depois da reunião dos caminhos. Desenhe as ligações antes de responder."
+    ],
+    [
+      "O balanço da sala",
+      "Não confunda energia transferida com energia desaparecida.",
+      "Em um modelo de uma hora, uma sala recebe 900 kJ pela janela e 300 kJ por equipamentos. No mesmo intervalo, transfere 950 kJ para o exterior. Não há outras trocas no balanço.",
+      "Qual a variação de energia armazenada?",
+      "Entram 1.200 kJ e saem 950 kJ; o saldo é +250 kJ. A parte transferida ao exterior não deixou de existir.",
+      "Pode-se dizer quantos graus a temperatura subiu?",
+      "Não com o saldo sozinho. Seria preciso saber o que armazena a energia e as capacidades térmicas envolvidas, entre outras condições do modelo."
+    ],
+    [
+      "A semana sem observação",
+      "Uma lacuna não é uma medição de valor zero.",
+      "Numa estação, os totais de chuva de três semanas foram 12, 0 e 18 mm; na quarta o aparelho esteve desligado. A planilha provisória anotou 30 mm como total das quatro semanas.",
+      "O que está correto e o que precisa ser renomeado?",
+      "30 mm é a soma das semanas com registro. Não é o total confirmado das quatro, pois a semana desligada pode ter tido chuva. A semana com zero foi medida.",
+      "A média de 7,5 mm por semana está demonstrada?",
+      "Não. Entre as três semanas observadas a média é 10 mm. Preencher a quarta com zero seria uma suposição, não um dado."
+    ],
+    [
+      "A pausa na ciclovia",
+      "Defina o intervalo usado antes de falar em velocidade média.",
+      "Uma ciclista percorre 3 km em 12 minutos, espera 6 minutos e faz mais 2 km em 12 minutos. Todo o percurso está no mesmo sentido.",
+      "Qual a rapidez média contando a pausa?",
+      "5 km em 30 minutos, ou 10 km/h. A pausa entra no tempo total embora nela não se acrescente distância.",
+      "E contando apenas os trechos em movimento?",
+      "São 5 km em 24 minutos, ou 12,5 km/h. Não se pode trocar as duas respostas sem dizer qual tempo foi usado."
+    ],
+    [
+      "O leitor ausente da lista",
+      "Investigue como um texto chegava ao público além de quem comprava exemplares.",
+      "Uma exposição sobre o debate iluminista propõe um caso fictício: há uma lista de 30 assinantes de uma publicação e um bilhete que convida pessoas para uma leitura coletiva. A lista não identifica toda a cidade.",
+      "Por que o número de assinantes não dá o número de ouvintes ou leitores?",
+      "Um exemplar podia ser compartilhado ou lido em voz alta. A lista registra uma forma de acesso, não todos os encontros possíveis com o texto.",
+      "O bilhete informa quantas pessoas de fato compareceram?",
+      "Não. Prova o convite no caso apresentado; para investigar presença seriam necessários registros do encontro. Convite e participação são evidências distintas.",
+      "cafe"
+    ],
+    [
+      "O apito e o relógio",
+      "Compare norma e experiência cotidiana na história do trabalho.",
+      "O museu propõe duas fichas simuladas de uma fábrica: um regulamento fixa a entrada às seis; um caderno de ocorrência registra atrasos em quatro dias. Não há nomes nem explicações pessoais.",
+      "Por que as fichas não se anulam?",
+      "Uma prescreve um horário, outra descreve ocorrências. A diferença permite estudar disciplina e cumprimento da regra, não descartar um documento como falso.",
+      "É possível concluir que todos os trabalhadores rejeitavam o regulamento?",
+      "Não. Faltam razões e abrangência. Cartas, trajetos, condições de transporte ou relatos dos trabalhadores ajudariam a testar hipóteses diferentes.",
+      "fabrica"
+    ],
+    [
+      "Direitos em duas vitrines",
+      "Uma declaração e uma lista administrativa respondem a perguntas diferentes.",
+      "Na aula sobre a Revolução Francesa, uma vitrine apresenta uma declaração de direitos de 1789; a outra propõe investigar as regras efetivas de participação política. O visitante escreve “se houve declaração, todos já podiam votar”.",
+      "Que salto há nessa conclusão?",
+      "Ela identifica o alcance de um princípio com o acesso efetivo a uma instituição. A declaração, sozinha, não mostra quem pôde votar em cada momento.",
+      "Que conjunto de fontes você procuraria para outra legenda?",
+      "Regras eleitorais, registros de participação e reivindicações de grupos excluídos no período delimitado. Compará-los permite testar a distância entre princípio e prática.",
+      "direitos"
+    ],
+    [
+      "Três marcos no lugar de um",
+      "Uma linha do tempo pode mostrar mudança política sem pressupor desfecho instantâneo.",
+      "A exposição traz cartões de 1808, instalação da corte portuguesa no Rio; de 1822, declaração de independência; e de 1823, desfecho de lutas na Bahia. Um grupo quer guardar apenas o cartão de 1822.",
+      "Que problema desaparece se só esse cartão ficar?",
+      "Deixam de aparecer antecedentes e disputas regionais posteriores. Um marco nacional não descreve sozinho todo o processo de separação.",
+      "Escreva uma frase para o cartão de 1823 sem deslocar a declaração para esse ano.",
+      "“Na Bahia, lutas se estenderam até 1823: a declaração em 1822 não encerrou simultaneamente as disputas em todas as regiões.”",
+      "bahia"
+    ],
+    [
+      "Duas mudanças não são uma só",
+      "Separe uma mudança de regime, uma mudança jurídica e seus efeitos sociais.",
+      "Duas fichas trazem 1888, abolição jurídica da escravidão, e 1889, proclamação da República. A legenda provisória diz: “A República aboliu a escravidão e garantiu igualdade imediata”.",
+      "Que correção cronológica é necessária?",
+      "A abolição de 1888 antecedeu a República de 1889 e ocorreu ainda no Império. Aproximar as datas não autoriza trocar a ordem ou a autoria política.",
+      "Que outra revisão a legenda exige?",
+      "A liberdade jurídica não assegurou imediatamente igualdade econômica ou política. Para estudar efeitos, procure trajetórias, acesso ao trabalho, à terra e à participação pública.",
+      "abolicao"
+    ],
+    [
+      "O bairro pequeno e cheio",
+      "Use população e área do mesmo recorte e da mesma data.",
+      "No mapa didático, Alto tem 8.000 moradores em 4 km². Lago tem 12.000 em 12 km². Uma nota afirma que Lago é “mais denso porque tem mais pessoas”.",
+      "Recalcule os dois indicadores.",
+      "Alto tem 2.000 habitantes por km²; Lago, 1.000. A população absoluta maior de Lago se distribui por área três vezes maior.",
+      "Se os bairros fossem unidos, bastaria tirar a média de 2.000 e 1.000?",
+      "Não. O conjunto tem 20.000 pessoas em 16 km²: 1.250 por km². As áreas diferentes impedem a média simples das densidades."
+    ],
+    [
+      "A integração de duas linhas",
+      "Compare redes pela possibilidade de chegar, não apenas pelo número de estações.",
+      "A linha Azul liga A–B–C; a Verde liga D–E–F. Um novo corredor liga B a E. Todas as ligações operam nos dois sentidos.",
+      "Descreva o que muda para uma viagem de A até F.",
+      "Antes as redes estavam separadas no modelo. Agora há o percurso A–B–E–F. Nenhuma nova estação terminal foi necessária para conectar destinos.",
+      "A nova conexão garante que todos farão o trajeto mais depressa?",
+      "Não. Há tempos de espera, deslocamentos até as estações, frequências e acessibilidade a considerar. Conexão no desenho não mede tempo porta a porta."
+    ],
+    [
+      "Uma média de abastecimento",
+      "A mesma cobertura municipal pode esconder distribuições espaciais opostas.",
+      "Duas cidades do modelo têm mil moradias cada e 800 ligadas à rede. Na cidade A, os dois bairros de 500 moradias têm 400 ligações cada; na B, um tem 500 e outro 300.",
+      "Que mapas e cálculos revelam a diferença?",
+      "Na A, cada bairro tem 80% de ligação. Na B, há 100% e 60%. O indicador municipal de 80% coincide, mas o mapa por bairro distingue os padrões.",
+      "Ligação à rede equivale a água disponível o dia inteiro?",
+      "Não. Seriam necessários registros de continuidade, qualidade e acesso no domicílio. A variável estudada é ligação, não todo o serviço."
+    ],
+    [
+      "Verão chuvoso em dois lugares",
+      "Compare distribuição anual, não apenas o mês mais molhado.",
+      "Num exercício com médias de vários anos, dois postos têm 900 mm anuais. No posto A, 600 mm concentram-se em três meses; no B, quatro períodos de três meses recebem 225 mm cada.",
+      "Mostre uma diferença relevante apesar do mesmo total.",
+      "A concentra dois terços da chuva anual em três meses. Os períodos do posto B recebem um quarto cada. O calendário de disponibilidade pode diferir muito.",
+      "Pode-se dizer que no posto B chove igual em cada dia?",
+      "Não. Os totais trimestrais não informam como a chuva se distribui entre dias ou mesmo entre os três meses."
+    ],
+    [
+      "A cor no limite da classe",
+      "O critério de classificação faz parte da informação do mapa.",
+      "A legenda de um mapa de cobertura diz “0–50%” e “50–100%”. Um distrito tem exatamente 50%. Outro mapa usa classes menores, mas os dados dos distritos são os mesmos.",
+      "Como corrigir a primeira legenda para não deixar dupla classificação?",
+      "Por exemplo: “0% até menos de 50%” e “50% a 100%”. Agora o distrito de 50% pertence apenas à segunda classe.",
+      "Uma mudança de cor entre os dois mapas demonstra que o distrito mudou?",
+      "Não. Pode ser só um limite diferente de classe. Compare os valores e as datas antes de anunciar transformação real."
+    ]
+  ],
+  "ano-9": [
+    [
+      "Uma conversa que só parece conversa",
+      "Examine o papel oferecido ao leitor por uma voz narrativa.",
+      "“Não me peça, leitor, a cor da mala: cheguei quando o trem partia. Prefira o som das rodas, que esse ainda oiço.” O trecho foi escrito para o exercício.",
+      "O chamamento torna o leitor testemunha da partida?",
+      "Não. O leitor é interlocutor construído pelo discurso. A voz pede que ele aceite um recorte auditivo em lugar de um detalhe que ela não viu.",
+      "Reescreva em terceira pessoa e indique uma perda desse efeito.",
+      "“Ele chegou quando o trem partia e só se lembrava do som das rodas.” Permanece o limite de observação, mas desaparece o pedido dirigido a quem lê."
+    ],
+    [
+      "Cinco cópias, uma origem",
+      "Contar publicações não equivale a contar confirmações independentes.",
+      "Cinco páginas dizem que haverá feira no domingo. Quatro reproduzem a quinta sem acrescentar apuração. A quinta cita um calendário antigo. A organização ainda não confirmou a data deste mês.",
+      "Quantas cadeias de informação independentes foram identificadas aí?",
+      "Uma cadeia rastreada ao mesmo calendário, não cinco confirmações. O número de reproduções não atualiza a fonte inicial.",
+      "Que nota breve poderia ser publicada enquanto se verifica a data?",
+      "“Circula a data de domingo, mas as publicações remetem ao mesmo calendário antigo. Solicitamos confirmação à organização.” Isso relata a circulação sem anunciar o evento como certo."
+    ],
+    [
+      "O único livro sem carimbo",
+      "Teste o alcance de palavras como todo, algum e nenhum.",
+      "A tese diz: “Todo livro consultado ontem recebeu carimbo”. Há uma ficha de consulta confirmada ontem para um livro sem carimbo. A equipe verificou que ele não perdeu páginas nem encadernação.",
+      "O caso basta para contestar a tese universal?",
+      "Sim, se a consulta e a ausência de carimbo estão bem estabelecidas. Basta um contraexemplo para derrubar “todo”.",
+      "Ele sustentaria a nova frase “a maioria ficou sem carimbo”?",
+      "Não. Um contraexemplo informa que existe ao menos uma exceção; para maioria é necessário contar os casos e conhecer o total."
+    ],
+    [
+      "O resumo que apagou a dúvida",
+      "Resuma sem tornar uma hipótese mais certa que no original.",
+      "A nota diz: “O abrigo recebeu 40 visitas em dois sábados sem chuva. O novo cartaz pode ter contribuído; os horários também mudaram.” A síntese provisória afirma: “Cartaz leva 40 visitantes ao abrigo”.",
+      "Que duas mudanças de sentido entraram na síntese?",
+      "Ela transforma visitas em pessoas distintas e atribui causalidade ao cartaz. O original registra um total de visitas e cita mais de uma explicação possível.",
+      "Escreva uma síntese com até vinte palavras preservando o limite.",
+      "“O abrigo registrou 40 visitas em dois sábados; cartaz e novos horários são explicações ainda não isoladas.”"
+    ],
+    [
+      "Julgar a escolha de um final",
+      "Separe opinião, critério e evidência ao avaliar uma obra.",
+      "No curta inventado A cadeira, o último plano mostra a cadeira vazia e repete o som do começo. Uma resenha diz “o filme está incompleto”; outra, “o final aberto convida a rever o início”.",
+      "As avaliações podem partir do mesmo detalhe?",
+      "Sim. A ausência da personagem pode frustrar quem procura explicação explícita ou alimentar uma leitura circular. A discordância pode estar no critério.",
+      "Sustente uma das avaliações sem afirmar a intenção íntima do diretor.",
+      "“O som repetido liga o fim ao começo, então a cadeira vazia funciona como pista para rever a sequência.” É uma leitura de forma e efeito, não prova do que o diretor pensou."
+    ],
+    [
+      "Somar antes de normalizar",
+      "A potência de dez precisa ter a mesma função nas parcelas de uma soma.",
+      "Um levantamento fictício traz 3,2 × 10⁵ registros num arquivo e 4 × 10⁴ em outro, sem duplicatas. Um aluno escreve o total como 7,2 × 10⁹.",
+      "Encontre o total e explique o erro nos expoentes.",
+      "4 × 10⁴ = 0,4 × 10⁵. A soma é 3,6 × 10⁵. Somar expoentes é uma regra para multiplicar potências de mesma base, não para somar contagens.",
+      "Que estimativa revela o erro sem fazer a soma exata?",
+      "A primeira contagem é 320 mil e a outra é menor que ela. O total fica entre 320 e 640 mil, não na casa dos bilhões."
+    ],
+    [
+      "Duas tarifas se cruzam",
+      "O melhor plano pode depender do domínio da variável.",
+      "No modelo, o plano A custa 18 + 2n reais e o B, 6 + 5n reais para n horas inteiras, n ≥ 0. Não há outros encargos.",
+      "Determine a hora de empate e os intervalos mais baratos.",
+      "18 + 2n = 6 + 5n dá n = 4, ambos a R$ 26. Antes de 4, B custa menos; depois de 4, A custa menos, pois cresce mais devagar.",
+      "Se só houver pacotes de três horas, o empate estará entre as escolhas?",
+      "Não. Os valores permitidos seriam 0, 3, 6 e assim por diante. As retas ainda se cruzam em 4, mas esse ponto não é uma opção de compra."
+    ],
+    [
+      "A diagonal serve de verificação",
+      "Use a recíproca de uma relação, com a unidade correta.",
+      "Três varetas de 7, 24 e 25 cm fecham um triângulo. O desenho parece ter um ângulo reto, mas não está em escala.",
+      "É possível decidir sem medir o ângulo no papel?",
+      "Sim. 7² + 24² = 49 + 576 = 625 = 25². Pela recíproca do teorema de Pitágoras, o ângulo oposto ao lado de 25 cm é reto.",
+      "Se as três medidas fossem dobradas, que parte do argumento mudaria?",
+      "Os quadrados ficariam quatro vezes maiores nos dois lados da igualdade. O ângulo reto se conserva; não se duplicam os ângulos."
+    ],
+    [
+      "O desconto que não se desfaz",
+      "Encontre a porcentagem de retorno usando a nova base.",
+      "Uma inscrição de R$ 80 teve desconto de 25%. Na revisão seguinte, o preço com desconto deve voltar a R$ 80. Não há arredondamento intermediário.",
+      "Qual aumento percentual é necessário?",
+      "O desconto leva a R$ 60. Voltar exige R$ 20 sobre 60, ou um terço: 33⅓%. A referência agora é 60, não 80.",
+      "Qual seria o preço se simplesmente se aplicassem 25% de aumento?",
+      "R$ 75. O produto dos fatores 0,75 e 1,25 é 0,9375, não 1. Faltariam R$ 5."
+    ],
+    [
+      "Dois horários com a mesma média",
+      "Escolha um indicador que responda à pergunta sobre regularidade.",
+      "Os intervalos entre ônibus de duas linhas, em minutos, foram A: 9, 10, 11; B: 4, 10, 16. A amostra reúne apenas três intervalos de cada linha.",
+      "Calcule média e amplitude para as duas linhas.",
+      "As duas médias são 10. As amplitudes são 2 em A e 12 em B. Nesta amostra, intervalos de A estão mais próximos entre si.",
+      "É correto prometer que A será sempre mais regular?",
+      "Não. O indicador descreve os intervalos observados. Mais dias e horários comparáveis são necessários para avaliar a regularidade habitual."
+    ],
+    [
+      "Um corredor para o Sistema Solar",
+      "Duas escalas podem caber no mesmo cartaz sem que uma maquete única seja fiel.",
+      "Num corredor didático, 1 unidade astronômica de distância é representada por 2 m. Um objeto a 5 unidades deve ser colocado a partir do Sol. O símbolo do Sol foi desenhado grande para ficar visível.",
+      "Onde colocar o objeto e que informação a posição comunica?",
+      "A 10 m do ponto que representa o Sol. A posição codifica distância segundo a escala declarada, não tamanho do objeto.",
+      "O desenho grande do Sol permite comparar seu diâmetro diretamente com os 10 m?",
+      "Não, a menos que se demonstre a mesma escala para tamanhos e distâncias. A legenda deve anunciar quando o diâmetro é apenas um símbolo."
+    ],
+    [
+      "A energia que virou aquecimento",
+      "Um rendimento compara uma saída definida como útil com a entrada.",
+      "Num modelo de motor, entram 500 J em um intervalo; 350 J aparecem como trabalho mecânico útil e 150 J são transferidos ao entorno por outras vias. Não há acúmulo no motor.",
+      "Calcule o rendimento para o objetivo mecânico.",
+      "350/500 = 0,70, ou 70%. O balanço fecha: 350 + 150 = 500 J.",
+      "Se alguém chamar os 150 J de “energia destruída”, como revisar a frase?",
+      "Foram transferidos em formas que não atendem ao objetivo mecânico, como aquecimento no modelo. Não desapareceram; a classificação útil depende do objetivo."
+    ],
+    [
+      "A mochila e a plataforma",
+      "A resposta sobre movimento depende do referencial escolhido.",
+      "Num trem em movimento retilíneo uniforme a 15 m/s em relação à plataforma, uma mochila fica parada sobre o banco. Uma passageira caminha no corredor a 1 m/s em direção à frente em relação ao trem.",
+      "Em que sentido a mochila está parada e em que sentido percorre 150 m em 10 s?",
+      "Está parada em relação ao banco; desloca-se com o trem em relação à plataforma: 15 × 10 = 150 m.",
+      "Qual a velocidade da passageira em relação à plataforma no modelo?",
+      "16 m/s no sentido do trem, pela soma das velocidades colineares. Se caminhasse no sentido oposto à mesma rapidez relativa, seriam 14 m/s."
+    ],
+    [
+      "Longe não quer dizer fraca",
+      "Separe luminosidade da fonte e fluxo recebido pelo detector.",
+      "Duas fontes pontuais idênticas emitem igualmente em todas as direções. Um detector fica a distância d da primeira e 3d da segunda. Despreze absorção e use a mesma área de coleta.",
+      "Compare os fluxos recebidos.",
+      "Para mesma luminosidade, o fluxo varia com o inverso do quadrado da distância. A segunda fornece um nono do fluxo da primeira.",
+      "Se os fluxos observados fossem iguais nessas distâncias, as fontes ainda poderiam ter luminosidades diferentes?",
+      "Sim. No mesmo modelo, a fonte a 3d precisaria emitir nove vezes mais para compensar a distância. Brilho aparente sozinho não decide luminosidade."
+    ],
+    [
+      "As margens do riacho",
+      "Defina sobre qual ambiente a amostra permite falar.",
+      "Todas as observações de uma turma foram feitas em cinco pontos sombreados da margem de um único riacho, pela manhã. A conclusão diz “a água de toda a bacia permanece fria o dia inteiro”.",
+      "Liste duas ampliações sem apoio na amostra.",
+      "De uma margem sombreada para toda a bacia e da manhã para o dia inteiro. Os cinco pontos não cobrem as variações espacial e temporal alegadas.",
+      "Desenhe uma melhoria que não confunda distância e horário.",
+      "Inclua trechos sombreados e expostos e repita a medição nos mesmos locais em horários definidos, com instrumentos comparáveis. Assim o horário não muda sempre junto com o local."
+    ],
+    [
+      "República de quem participa?",
+      "Regime político e abrangência do direito de voto não são a mesma variável.",
+      "Um painel compara a proclamação da República em 1889 com regras de participação eleitoral posteriores. Uma visitante escreve: “Mudou o nome do regime, logo todos os adultos passaram a votar”.",
+      "Que evidência falta ao “logo”?",
+      "É preciso verificar critérios de alistamento e exclusões no período. A proclamação, por si, não contém a lista dos que efetivamente votaram.",
+      "Monte duas colunas que não escondam a diferença.",
+      "“Regime e instituições” de um lado; “quem podia alistar-se e quem participou” de outro. Associe cada informação à sua data, não a uma ideia abstrata de república.",
+      "voto"
+    ],
+    [
+      "No papel e no balcão",
+      "Investigue o que uma lei sistematiza e o que um arquivo de aplicação revela.",
+      "Uma atividade sobre a CLT de 1943 põe lado a lado uma descrição das normas e um conjunto simulado de reclamações de trabalhadores de uma cidade. Nem toda ocupação aparece nos registros.",
+      "Uma reclamação prova que a norma não existia?",
+      "Não. Ela pode indicar conflito entre norma e prática ou disputa sobre sua aplicação. Texto legal e reclamação respondem a perguntas diferentes.",
+      "A ausência de uma ocupação nos registros prova ausência de conflitos naquele trabalho?",
+      "Não. Acesso ao órgão, cobertura legal, preservação dos autos e disposição para reclamar podem afetar o arquivo. O silêncio também precisa ser investigado.",
+      "clt"
+    ],
+    [
+      "Dois blocos, muitos percursos",
+      "Questione a escala escolhida por uma representação da Guerra Fria.",
+      "Um mapa escolar colore quase todo o mundo em apenas duas cores. Sua legenda não informa ano e deixa sem indicação os países que buscaram posições não alinhadas. O mapa é material da aula, não documento do período.",
+      "Por que falta de ano e de categoria importam?",
+      "Alianças e posições mudaram ao longo das décadas. Duas cores podem sugerir adesão uniforme e invisibilizar projetos próprios ou não alinhamento.",
+      "Que complemento tornaria a comparação mais responsável?",
+      "Contraste mapas datados e inclua declarações ou debates dos países estudados. Uma posição diplomática não resume todas as relações econômicas e culturais.",
+      "posguerra"
+    ],
+    [
+      "Depois da fotografia inaugural",
+      "Escolha fontes para estudar quem construiu uma cidade e quem passou a habitá-la.",
+      "Uma exposição sobre Brasília reúne foto da inauguração de 1960, desenho do plano urbano e dois relatos de trabalhadores, gravados décadas depois. A data de gravação consta nas etiquetas.",
+      "Qual pergunta o plano ajuda a responder melhor que a foto inaugural?",
+      "Como os espaços foram concebidos. A foto registra um recorte da cerimônia; nem plano nem foto descrevem sozinhos as moradias e deslocamentos reais.",
+      "Por que conservar a data dos relatos sem descartá-los por serem posteriores?",
+      "Ela ajuda a situar a elaboração da memória. Os relatos ampliam as vozes do arquivo; podem ser comparados entre si, com outros testemunhos e registros contemporâneos.",
+      "capital"
+    ],
+    [
+      "A data antes do feriado",
+      "Diferencie mobilização social, reconhecimento legal e feriado.",
+      "Uma linha do tempo inclui a atuação do Grupo Palmares na década de 1970 em torno do 20 de novembro, o reconhecimento do Dia Nacional de Zumbi e da Consciência Negra em 2011 e a lei que tornou a data feriado nacional em 2023.",
+      "Que erro há na frase “a memória nasceu com o feriado”?",
+      "Ela apaga décadas de mobilização negra anteriores à lei. O feriado é uma forma de reconhecimento nacional posterior, não a origem da memória.",
+      "Escreva duas perguntas que peçam fontes diferentes.",
+      "“Como grupos organizaram as primeiras atividades?” pede registros e testemunhos de participantes. “Quando a data se tornou feriado nacional?” pede o texto e a data da lei.",
+      "feriado"
+    ],
+    [
+      "O detalhe que some no mapa",
+      "Mudar escala exige selecionar informação, não apenas encolher o desenho.",
+      "O mapa do município mostra cada curva de uma ciclovia; o mapa estadual usa uma linha simplificada. Uma leitora conclui que os trechos omitidos foram desativados.",
+      "Que outra explicação o processo cartográfico oferece?",
+      "Na escala estadual, detalhes podem ficar menores que o traço legível. A generalização simplifica o desenho sem anunciar mudança no território.",
+      "Que documento consultar para planejar uma viagem pela ciclovia amanhã?",
+      "Um mapa local atualizado, com condições do percurso e data de revisão. O mapa estadual ajuda a situar a rede, não garante o estado de cada trecho."
+    ],
+    [
+      "O porto que mudou a rota",
+      "Uma rede pode mudar de trajeto sem que mudem os destinos finais.",
+      "No esquema, cargas de A iam para D por B. Após a mudança, parte passa por C e chega ao mesmo D. Não há dados de capacidade nem de custos nos quatro pontos.",
+      "Que mudança é diretamente sustentada pelo esquema?",
+      "Diversificação de caminhos e alteração do papel intermediário de B e C para parte das cargas. A origem e o destino descritos continuam os mesmos.",
+      "Pode-se afirmar que C passou a movimentar mais que B no total?",
+      "Não. Falta o volume transferido e faltam outros fluxos que já passavam em cada ponto. Uma nova seta não mede todo o movimento."
+    ],
+    [
+      "O centro que não fica no meio",
+      "Diferencie posição geométrica e centralidade de serviços.",
+      "Numa rede urbana fictícia, a cidade L fica na borda do mapa e abriga o único hospital especializado. Quatro cidades enviam pacientes a L. A cidade M fica no meio do desenho, sem receber esses fluxos.",
+      "Qual cidade exerce centralidade para esse serviço?",
+      "L, pois concentra atendimento especializado e atrai deslocamentos nesse recorte. A posição no papel não define centralidade funcional.",
+      "Isso basta para classificá-la como centro de todos os serviços?",
+      "Não. Ensino, comércio e outras funções podem formar redes diferentes. É preciso especificar serviço, área de influência e período."
+    ],
+    [
+      "A porcentagem e o consumo total",
+      "Uma participação menor não implica quantidade absoluta menor.",
+      "No ano A, uma região consome 100 unidades de energia, 60 de origem fóssil. No ano B consome 150, das quais 75 são fósseis. Os valores são ilustrativos e usam a mesma unidade.",
+      "O que ocorreu com a participação e com a quantidade fóssil?",
+      "A participação caiu de 60% para 50%, mas a quantidade subiu de 60 para 75. O total mudou de tamanho.",
+      "Que título evita confundir essas duas leituras?",
+      "“Participação fóssil cai, mas uso absoluto cresce no período.” Para falar de emissões ainda faltaria conhecer fontes e fatores de emissão."
+    ],
+    [
+      "A média na fronteira",
+      "Reagrupar os mesmos dados pode mudar o retrato da desigualdade.",
+      "Quatro setores de 100 moradias têm, respectivamente, 90, 80, 20 e 10 ligações a um serviço. O mapa A reúne os dois primeiros e os dois últimos. O mapa B reúne o primeiro com o último e os dois restantes.",
+      "Calcule a cobertura dos pares nos dois mapas.",
+      "No A, 170/200 = 85% e 30/200 = 15%. No B, os pares ficam em 100/200 = 50% cada. O conjunto todo mantém 200/400 = 50%.",
+      "O mapa B prova que a desigualdade desapareceu?",
+      "Não. Nenhuma ligação foi alterada: mudou a agregação. Apresente também os setores originais e os tamanhos dos grupos para tornar a leitura verificável."
+    ]
+  ]
+}
