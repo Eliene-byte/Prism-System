@@ -1,101 +1,76 @@
-// Rebuild the printable edition from the same editorial source as the reader.
-// npm run livros:pdf (Playwright Chromium; PRISMA_TEST_CHROMIUM may point to a local installation).
+// Print the same compiled folios the HTML reader displays. Requires Playwright Chromium + ImageMagick.
+import { PDFDocument } from 'pdf-lib';
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import catalog from '../shared/colecao/catalogo.json' with { type: 'json' };
-import books from '../shared/colecao/volumes.json' with { type: 'json' };
 import plates from '../shared/colecao/pranchas.json' with { type: 'json' };
-import workshops from '../shared/colecao/oficinas.json' with { type: 'json' };
-import labs from '../shared/colecao/bancadas.json' with { type: 'json' };
-const playOnPaper = {
-  'nivel-1':
-    'Mostre um modelo grande desenhado e duas figuras à escolha. Convide a criança a olhar ou apontar a figura de mesma forma.',
-  'nivel-2':
-    'Combine dois gestos. Faça um gesto de cada vez, aguarde e acolha o eco da criança. Invertam os papéis, sem tempo marcado.',
-  'nivel-3':
-    'Desenhe três flores grandes. Marque uma vez cada flor e descubra a quantidade fazendo um gesto ou apontando o número.',
-  'nivel-4':
-    'Desenhe dois círculos e um triângulo. Repita o trio e cubra o último triângulo. Procurem a parte que falta, sem exigir o nome.',
-  'nivel-5':
-    'Desenhe cinco cartas. Conte tocando cada uma uma única vez; cubra uma para representar a entrega e conte o grupo restante.',
-};
+import { compile } from './anuais/compilar.mjs';
+import { plan, locate } from '../shared/colecao/anuais/plano.mjs';
+import { diagramSVG } from '../shared/colecao/anuais/esquemas.mjs';
+import { storySVG } from '../shared/colecao/anuais/figuras.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url)),
-  out = join(root, 'public/livros');
+  out = join(root, 'public/livros'),
+  temp = mkdtempSync(join(tmpdir(), 'prisma-folios-'));
 const esc = (x) =>
   String(x)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-const data = (mime, file) => `data:${mime};base64,${readFileSync(file).toString('base64')}`;
+const palette = ['#414d71', '#775435', '#365e52', '#6d4b64', '#3e6077'];
 const fonts = [
   '@fontsource-variable/dm-sans/files/dm-sans-latin-standard-normal.woff2',
   '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2',
 ]
   .map(
-    (f, i) =>
-      `@font-face{font-family:f${i};src:url(${data('font/woff2', join(root, 'node_modules', f))});font-weight:200 900}`,
+    (name, i) =>
+      `@font-face{font-family:f${i};src:url(data:font/woff2;base64,${readFileSync(join(root, 'node_modules', name)).toString('base64')});font-weight:200 900}`,
   )
   .join('');
-const stages = {
-  infantil: 'Educação Infantil',
-  iniciais: 'Ensino Fundamental · Anos Iniciais',
-  finais: 'Ensino Fundamental · Anos Finais',
-  medio: 'Ensino Médio',
-};
-const modes = {
-  infantil: ['História para ler junto', 'Brincar com um adulto', 'Conversa com quem acompanha'],
-  iniciais: ['Leitura de campo', 'Mãos à obra', 'Pare e pense'],
-  finais: ['Investigação', 'Oficina de campo', 'Analise as evidências'],
-  medio: ['Estudo de caso', 'Laboratório de ideias', 'Sustente uma conclusão'],
-};
-const tmp = mkdtempSync(join(tmpdir(), 'prisma-impressao-')),
-  bitmaps = new Map();
-function img(key) {
+const css = `
+@page{size:176mm 250mm;margin:0}*{box-sizing:border-box}html,body{padding:0;margin:0}body{font:10.3pt/1.42 f0,Arial,sans-serif;color:#262e39;print-color-adjust:exact;-webkit-print-color-adjust:exact}article{--ink:#3c6155;width:176mm;height:250mm;padding:9mm 13mm 8mm;display:flex;flex-direction:column;break-after:page}article:last-child{break-after:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:4mm;color:#49515b;font-size:7.6pt;font-weight:650}header{border-bottom:1px solid #bbc3c2;padding-bottom:2mm}header b{letter-spacing:.13em;color:var(--ink)}footer{border-top:1px solid #bbc3c2;padding-top:2mm;margin-top:auto}footer b{color:var(--ink);font-size:10pt}main{padding:4mm 0;min-height:0}h1,h2,h3,p,figure,ul{margin:0}h1{font:750 9.4pt f0;color:var(--ink)}h2,.crumb{font:600 8.4pt f0;color:var(--ink)}.head{display:flex;align-items:center;gap:3mm;flex-wrap:wrap}.badge{display:inline-block;font:720 7.5pt f0;text-transform:uppercase;letter-spacing:.09em;border:1px solid #c1c8c7;border-radius:3mm;padding:1mm 2.5mm;color:var(--ink)}.bookname{font:520 20pt/1 f1,serif;margin:1mm 0 2mm}.title{font:540 24pt/1.03 f1,Georgia,serif;letter-spacing:-.025em;color:#202934;margin:2.5mm 0}.lead{font:500 12pt/1.35 f1,Georgia,serif;color:var(--ink);margin:0 0 3mm}.prose p+p{margin-top:2mm}.links{display:flex;flex-wrap:wrap;gap:1mm 3mm;background:#f1f3f1;padding:1.6mm 2mm;margin:2mm 0;font:600 7.6pt/1.3 f0}a{color:var(--ink);text-decoration:underline}.toc{font-size:7.3pt;margin:2mm 0;color:#454b51}.toc a{display:inline-block;margin:0 1.5mm .5mm 0}.box{margin:2.5mm 0;padding:2.5mm 3mm;background:#f1f4ed;border-left:1mm solid var(--ink)}.cap,h3{color:var(--ink);font:740 8.4pt/1.3 f0;margin-bottom:1mm}.lab{margin:3mm 0}table{width:100%;border-collapse:collapse;font-size:9pt;text-align:left}th{background:#e9e9ee;font-weight:700}th,td{border-bottom:1px solid #c6c8cd;padding:1.3mm 2mm}.questions{padding-left:5mm}.questions li+li{margin-top:1.3mm}.check{margin:3mm 0 1mm;border-top:1px solid #b7babf;padding-top:2mm;font-size:9pt}.check p+p{margin-top:1mm}.credit,.refs{font:460 7.4pt/1.25 f0;color:#4c5159}.refs{margin-top:1.5mm}.photo{display:flex;gap:3mm;align-items:center;background:#f5f2ec;padding:1.8mm;margin:2mm 0}.photo img{width:32mm;height:19mm;object-fit:contain}.photo .credit{flex:1}.folio-1 .lead{font-size:10.8pt}.folio-1 .title{font-size:18.5pt}.folio-1 .box,.folio-1 .lab{margin:1.5mm 0}.folio-1 .prose{font-size:9.5pt}.early{background:#faf8ef}.early .title{font-size:30pt;margin:5mm 0 3mm}.early .lead{font:520 17pt/1.34 f1,Georgia,serif}.early .photo{display:block;background:transparent}.early .photo img{width:100%;height:41mm}.early .credit{text-align:center}.early .box{font-size:11pt;background:#e8eee4;padding:3mm}.diagram{text-align:center;margin:1mm 0}.diagram svg{height:24mm;max-width:100%}.compact .diagram svg{height:18mm}.signs{margin:3mm 0;text-align:center}.signs svg{height:36mm;max-width:100%}.early .photo+.signs svg{height:19mm}.extension{padding:2mm 3mm;background:#f3f2f6;margin:2mm 0;font-size:9.4pt}.extension p+p{margin-top:.8mm}.compact main{padding:2mm 0}.compact .title{font-size:19pt}.compact .lead{margin:1mm 0 2mm}.compact .box,.compact .lab,.compact .check,.compact .extension{margin:1.5mm 0}.compact .working{display:none}.project ol{margin:0;padding-left:5mm;font-size:9.2pt}.early .project ol{font-size:9pt}.working{margin:4mm 0 0;border-bottom:1px dotted #b7bbc3;font-size:7.5pt;color:#666d73;padding-bottom:4mm}.early .working{display:none}
+`;
+const bitmaps = new Map();
+function image(key) {
   if (!bitmaps.has(key)) {
-    const jpg = join(tmp, key + '.jpg');
+    const p = join(temp, key + '.jpg');
     execFileSync('convert', [
       join(root, 'public/pranchas', key + '.webp'),
       '-resize',
-      '1400x1400>',
+      '1000x1000>',
       '-quality',
-      '88',
-      jpg,
+      '84',
+      p,
     ]);
-    bitmaps.set(key, data('image/jpeg', jpg));
+    bitmaps.set(key, readFileSync(p));
   }
-  return `<img src="${bitmaps.get(key)}" alt="${esc(plates[key].alt)}">`;
+  return `<img src="https://prisma.invalid/${key}.jpg" alt="${esc(plates[key].alt)}">`;
 }
-function reference(key) {
+function credit(key) {
   const p = plates[key];
-  return `<p class="credit"><b>${esc(p.title)}</b> — ${esc(p.credit)}. ${esc(p.collection)}. <a href="${esc(p.file)}">Arquivo de origem</a> · <a href="${esc(p.source)}">Ficha da imagem</a> · <a href="${esc(p.rights)}">Direitos na edição consultada</a> · <a href="${esc(p.licenseUrl)}">${esc(p.license)}</a>. ${esc(p.change)} Reprodução JPEG para impressão, sem recorte no livro.</p>`;
+  return `<strong>${esc(p.title)}</strong> · ${esc(p.credit)}. <a href="${esc(p.source)}">Ficha</a> · <a href="${esc(p.file)}">Arquivo</a> · <a href="${esc(p.rights)}">Direitos</a> · <a href="${esc(p.licenseUrl)}">${p.license}</a>. ${esc(p.change)} JPEG sem recorte para impressão.`;
 }
-function html(meta, index) {
-  const b = books[meta.id],
-    early = meta.stage === 'infantil',
-    labels = modes[meta.stage],
-    folio = String(index + 1).padStart(2, '0');
-  const page = (i, body, cls = '') =>
-    `<article class="${cls}"><header>SISTEMA PRISMA <span>EXPEDIÇÕES &nbsp; / &nbsp; VOLUME ${folio}</span></header><main>${body}</main><footer>${esc(meta.label)} &nbsp; / &nbsp; ${esc(meta.title)} <b>${String(i).padStart(2, '0')} / 12</b></footer></article>`;
-  function studioPage(i) {
-    const w = workshops[meta.id][i];
-    return page(
-      2 * i + 4,
-      `<span class="k">Ateliê do capítulo 0${i + 1} &nbsp; / &nbsp; Prática acompanhada</span><h2>${esc(w.title)}</h2><p class="intro">${esc(w.document)}</p><ul class="clues">${w.clues.map((v, j) => `<li><small>PISTA 0${j + 1}</small>${esc(v)}</li>`).join('')}</ul><h3>${early ? 'Experimentem juntos' : 'Uma nova situação'}</h3><p>${esc(w.question)}</p><h3>${early ? 'Memória em desenho ou palavras' : 'Caderno de tentativa'}</h3><div class="workspace large"></div><div class="practice"><h3>${early ? 'Pista para quem acompanha' : 'Conferência comentada'}</h3><p>${esc(w.answer)}</p></div><h3>Experimente também</h3><p>${esc(w.extend)}</p>`,
-    );
-  }
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${esc(meta.title)} · ${esc(meta.label)} · Sistema Prisma</title><style>${fonts}
-@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#242b36;font:11.5pt/1.55 f0,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}article{width:210mm;height:297mm;padding:13mm 17mm 12mm;display:flex;flex-direction:column;break-after:page}article:last-child{break-after:auto}header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #aaa5b7;padding-bottom:2.4mm;color:#49445c;font:700 8.3pt f0;letter-spacing:.11em}footer{border:0;border-top:1px solid #aaa5b7;margin-top:auto;padding:3mm 0 0;letter-spacing:.04em}main{padding:7mm 0 4mm}.k{display:block;color:#574485;font-size:8.7pt;letter-spacing:.13em;font-weight:750;text-transform:uppercase}h1,h2,h3,p{margin:0}h1,h2{font:510 31pt/1.04 f1,Georgia,serif;letter-spacing:-.025em;margin:3mm 0 5mm}h1{font-size:47pt}h3{font-size:13pt;margin:5mm 0 1.5mm}p+p{margin-top:3mm}.cover{background:#f5f1e8}.cover main{padding-top:11mm}.cover figure{margin:7mm 0 5mm}.cover img{width:100%;height:99mm;object-fit:contain;background:#e8e4dc}.cover figcaption,.small{font-size:9pt;color:#4d505a}.cover .intro{max-width:155mm;font-size:13pt}.toc{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm 8mm;margin-bottom:4mm}.toc p{margin:0}.toc b{color:#695193}.lab{background:#f4f2f7;padding:4mm 5mm}.lab img{width:100%;height:66mm;object-fit:contain;display:block;margin:2mm 0}.section{border-top:1px solid #c0b9ca;margin-top:6mm;padding-top:4mm}.practice{background:#f1f3eb;padding:4mm 5mm;margin:5mm 0}.practice h3{margin:0 0 2mm}.workspace{height:24mm;border:1px dashed #b8b4bf;margin-top:4mm}.large{height:37mm}.clues{display:flex;gap:2mm;padding:0;list-style:none}.clues li{flex:1;background:#eeeaf5;padding:3mm;border-top:1mm solid #9385aa}.clues small{display:block;font:700 8pt f0;color:#4b4863}.chapter .reading{font:460 15pt/1.38 f1,Georgia,serif}.early .reading{font:540 17pt/1.4 f0}.project li{margin-bottom:4mm}.credit{font-size:8.9pt;line-height:1.4}.credit a{color:#483e78}.answers{font-size:10.4pt;line-height:1.4}.answers h3{font-size:11.2pt;margin:3mm 0 1mm}
-</style></head><body>${page(1, `<span class="k">Coleção interdisciplinar &nbsp; / &nbsp; ${esc(meta.label)}</span><h1>${esc(meta.title)}</h1><b>${stages[meta.stage]} &nbsp; • &nbsp; ${esc(meta.focus)}</b><figure>${img(meta.cover)}<figcaption>${esc(plates[meta.cover].title)} · crédito e fonte na página 12.</figcaption></figure><p class="intro">${esc(b.intro)}</p>`, 'cover')}
-${page(2, `<span class="k">Ponto de partida</span><h2>Mapa de leitura</h2><div class="toc">${b.chapters.map((c, i) => `<p><b>0${i + 1}</b> &nbsp; ${esc(c.title)} <small>· p. ${2 * i + 3}–${2 * i + 4}</small></p>`).join('')}</div><p class="small">Projeto final na página 11. Pistas de revisão e créditos na página 12.</p><h3>Prancha para investigar</h3><div class="lab">${img(b.plate)}<p class="small">${esc(plates[b.plate].title)} — ${esc(plates[b.plate].credit)}.</p><p>${esc(b.look)}</p></div><h3>Palavras para levar</h3>${b.lexicon.map((x) => `<p>${esc(x)}</p>`).join('')}`)}
-${b.chapters.map((c, i) => page(2 * i + 3, `<span class="k">Capítulo 0${i + 1} &nbsp; / &nbsp; ${esc(c.area)}</span><h2>${esc(c.title)}</h2><div class="reading">${c.read.map((x) => `<p>${esc(x)}</p>`).join('')}</div><div class="practice"><h3>${labels[1]}</h3><p>${esc(c.task)}</p></div><h3>${labels[2]}</h3><p>${esc(c.question)}</p><p class="small">${early ? 'Vale apontar, olhar, gesticular ou responder em voz alta. Se quiser, o adulto pode registrar a experiência abaixo.' : 'Experimente responder antes de consultar as pistas na página 12. Use este espaço ou seu caderno.'}</p><div aria-hidden="true" class="workspace"></div>`, `chapter${early ? ' early' : ''}`) + studioPage(i)).join('')}
-${page(11, `<span class="k">Projeto integrador &nbsp; / &nbsp; Oficina final</span><h2>${esc(b.project.title)}</h2><ol>${b.project.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol><section class="section"><h3>${early ? 'Para o adulto observar' : 'Critérios de revisão'}</h3><p>${early ? 'Que iniciativa partiu da criança? Que gesto, escolha ou pausa ajudou o adulto a acompanhar? Não é necessário completar todos os passos de uma vez.' : 'Seu produto responde à pergunta do volume? Inclui ao menos uma pista ou medida dos capítulos? Outra pessoa consegue entender como você chegou à conclusão?'}</p></section><h3>${early ? 'Memória do encontro' : 'Registro do projeto'}</h3><div class="workspace"></div><div class="practice"><h3>${early ? 'Brincadeira sem tela' : 'Bancada em papel'}</h3><p>${esc(early ? playOnPaper[meta.id] : labs[meta.id].paper)}</p></div>`, 'project')}
-${page(12, `<span class="k">Fechamento &nbsp; / &nbsp; Consulta</span><h2>Pistas e referências</h2><div class="answers">${b.chapters.map((c, i) => `<h3>0${i + 1} · ${esc(c.title)}</h3><p>${esc(c.answer)}</p>`).join('')}</div><div class="section"><h3>Créditos das pranchas</h3>${[meta.cover, b.plate].map(reference).join('')}<p class="small">Texto e atividades originais · Sistema Prisma, 2026. Livro temático de estudo e mediação. As fontes visuais não são coautoras nem endossam a coleção.</p></div>`)}</body></html>`;
+function html(e, b) {
+  const idx = plan(e.id),
+    early = e.stage === 'infantil';
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(e.title)} · ${e.label} · Expedições</title><style>${fonts}${css}</style></head><body>${b.pages
+    .map((p) => {
+      const { n } = p,
+        { area, chapter: ch } = locate(e.id, n),
+        open = n === area.first,
+        start = n === ch.first,
+        links = (list) =>
+          list
+            .map((x) => `<a href="#p${x.first}">${esc(x.name || x.title)} · ${x.first}</a>`)
+            .join(' ');
+      return `<article class="folio-${n}${early ? ' early' : ''}" style="--ink:${early ? '#365e52' : palette[idx.areas.indexOf(area)]}" id="p${n}"><header><b>PRISMA / EXPEDIÇÕES</b><span>${esc(e.label)} &nbsp; / &nbsp; Edição 02</span></header><main>${n === 1 ? `<div class="bookname">${esc(e.title)}</div>${early ? '' : `<nav class="links" aria-label="Matérias">${links(idx.areas)}</nav>`}` : ''}<div class="head">${open ? `<h1>${esc(area.name)}</h1>` : `<span class="crumb">${esc(area.name)}</span>`}${start ? `<h2>${ch.index} · ${esc(ch.title)}</h2>` : `<span class="crumb">${ch.index} · ${esc(ch.title)}</span>`}</div>${open ? `<div class="toc"><b>${early ? 'Histórias' : 'Neste caderno'}:</b> ${links(area.chapters)}</div>` : ''}<span class="badge">${esc(p.kind)}</span>${p.origin ? ` <span class="refs">${esc(p.origin)}</span>` : ''}<div class="title">${esc(p.title)}</div><p class="lead">${esc(p.lead)}</p>${p.plate ? `<figure class="photo">${image(p.plate)}<figcaption class="credit">${credit(p.plate)}${p.look ? ' ' + esc(p.look) : ''}</figcaption></figure>` : ''}${p.signs ? `<figure class="signs">${storySVG(p.signs)}</figure>` : ''}<div class="prose">${p.text.map((t) => `<p>${esc(t)}</p>`).join('')}</div>${p.figure ? `<figure class="diagram">${diagramSVG(p.figure)}</figure>` : ''}${p.table ? `<div class="lab"><div class="cap">${esc(p.table.caption)}</div><table><thead><tr>${p.table.columns.map((v) => `<th scope="col">${esc(v)}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map((row) => `<tr>${row.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}${p.invite ? `<section class="box"><div class="cap">Brinquem juntos</div>${esc(p.invite)}</section>` : ''}${p.worked ? `<div class="box"><div class="cap">Exemplo comentado</div><b>${esc(p.worked.question)}</b> ${esc(p.worked.answer)}</div>` : ''}${p.tasks.length ? `<div class="cap">Agora é com você</div><ol class="questions">${p.tasks.map((t) => `<li>${esc(t.question)}</li>`).join('')}</ol><div class="check"><div class="cap">Conferência comentada</div>${p.tasks.map((t, i) => `<p><b>${i + 1}.</b> ${esc(t.answer)}</p>`).join('')}</div>` : ''}${p.extension ? `<section class="extension"><div class="cap">Outra investigação</div><p>${esc(p.extension.question)}</p><p><b>Pista.</b> ${esc(p.extension.answer)}</p></section>` : ''}${p.project ? `<div class="box project"><div class="cap">Projeto integrador · ${esc(p.project.title)}</div><ol>${p.project.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>` : ''}${p.sources?.length ? `<div class="refs">${p.sources.map((s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`).join(' · ')}</div>` : ''}${!early && !open ? '<div class="working">Anotações de leitura</div>' : ''}</main><footer><span>${esc(e.title)} &nbsp; / &nbsp; ${esc(area.name)}</span><b>${n} / ${idx.total}</b></footer></article>`;
+    })
+    .join('')}</body></html>`;
 }
 mkdirSync(out, { recursive: true });
 let browser;
@@ -103,32 +78,61 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.PRISMA_TEST_CHROMIUM || undefined,
   });
-  const page = await browser.newPage();
-  await page.emulateMedia({ media: 'print' });
-  for (const [i, m] of catalog.entries()) {
-    await page.setContent(html(m, i), { waitUntil: 'load' });
-    await page.evaluate(() => document.fonts.ready);
-    const spills = await page
-      .locator('article')
-      .evaluateAll((p) =>
-        p.flatMap((x, i) =>
-          x.querySelector('footer').getBoundingClientRect().bottom >
-          x.getBoundingClientRect().bottom - 12
-            ? [i + 1]
-            : [],
-        ),
-      );
-    if (spills.length) throw Error(`${m.id}: conteúdo não cabe nas páginas ${spills}`);
-    await page.pdf({
-      path: join(out, m.id + '.pdf'),
+  for (const e of catalog.filter((x) => !process.argv[2] || process.argv.slice(2).includes(x.id))) {
+    const p = await browser.newPage();
+    await p.route('https://prisma.invalid/**', (route) =>
+      route.fulfill({
+        contentType: 'image/jpeg',
+        body: bitmaps.get(new URL(route.request().url()).pathname.slice(1, -4)),
+      }),
+    );
+    await p.emulateMedia({ media: 'print' });
+    const compiled = compile(e.id);
+    await p.setContent(html(e, compiled), { waitUntil: 'load', timeout: 120000 });
+    await p.evaluate(() => document.fonts.ready);
+    await p.locator('article').evaluateAll((a) =>
+      a.forEach((el) => {
+        if (
+          el.querySelector('main').lastElementChild.getBoundingClientRect().bottom >
+          el.querySelector('footer').getBoundingClientRect().top - 1
+        )
+          el.classList.add('compact');
+      }),
+    );
+    const spills = await p.locator('article').evaluateAll((a) =>
+      a.flatMap((el, i) => {
+        const main = el.querySelector('main'),
+          last = main.lastElementChild;
+        return last.getBoundingClientRect().bottom >
+          el.querySelector('footer').getBoundingClientRect().top - 1
+          ? [i + 1]
+          : [];
+      }),
+    );
+    if (spills.length) throw Error(`${e.id}: texto excede a área imprimível: ${spills.join(', ')}`);
+    const path = join(out, e.id + '.pdf');
+    const bytes = await p.pdf({
       preferCSSPageSize: true,
       printBackground: true,
       tagged: true,
       outline: true,
+      timeout: 180000,
     });
-    console.log(m.id, m.title);
+    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+    if (doc.getPageCount() !== compiled.total) throw Error(e.id + ': paginação física divergente');
+    doc.setAuthor('Sistema Prisma');
+    doc.setSubject(
+      'Expedições, edição 02 · ' +
+        compiled.total +
+        ' páginas · SHA-256: ' +
+        createHash('sha256').update(JSON.stringify(compiled)).digest('hex'),
+    );
+    writeFileSync(path + '.tmp', await doc.save({ useObjectStreams: true, objectsPerTick: 1200 }));
+    renameSync(path + '.tmp', path);
+    await p.close();
+    console.log(e.id, plan(e.id).total);
   }
 } finally {
   await browser?.close();
-  rmSync(tmp, { recursive: true, force: true });
+  rmSync(temp, { recursive: true, force: true });
 }

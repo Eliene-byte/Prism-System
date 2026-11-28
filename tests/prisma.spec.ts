@@ -103,7 +103,13 @@ test('a busca global encontra matérias sem acentos e o acervo permite limpar os
   const dialog = page.getByRole('dialog');
   const input = dialog.getByRole('searchbox');
   await input.fill('MATEMATICA');
-  await expect(dialog.locator('.search-results a')).toHaveCount(2);
+  await expect(dialog.locator('.search-results a[href^="#/aula/"]')).toHaveCount(1);
+  await expect(dialog.locator('.search-results a[href^="#/laboratorios/"]')).toHaveCount(1);
+  await expect(dialog.locator('.search-results a[href^="#/livros/"]')).toHaveCount(12);
+  await expect(dialog.getByRole('link', { name: /O arquivo das pedras/ })).toHaveAttribute(
+    'href',
+    '#/livros/ano-6/pagina/101',
+  );
   await expect(dialog.getByRole('link', { name: /A horta em malha/ })).toBeVisible();
   await dialog.getByRole('link', { name: /Formas e medidas/ }).click();
   await expect(dialog).toHaveCount(0);

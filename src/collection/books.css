@@ -1381,3 +1381,377 @@
   font-size: 0.73rem;
   color: var(--ed-sub);
 }
+/* Edição 02: real folios, not a long scroll of an entire annual book. */
+.edition-length {
+  display: block;
+  color: var(--ed-accent);
+  font-weight: 700;
+  font-size: 0.75rem;
+  margin-top: 8px;
+}
+.annual-spec {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 16px;
+  font-size: 0.87rem;
+  color: var(--ed-sub);
+}
+.annual-spec strong {
+  color: var(--ed-accent);
+}
+.index-guide,
+.folio-rail > p {
+  color: var(--ed-sub);
+  font-size: 0.94rem;
+}
+.subject-index {
+  border-bottom: 1px solid var(--ed-line);
+}
+.subject-index summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 3px;
+  font-weight: 700;
+  list-style: none;
+}
+.subject-index summary::before {
+  content: '+';
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ed-wash);
+  color: var(--ed-accent);
+  width: 25px;
+  height: 25px;
+  flex: none;
+}
+.subject-index[open] summary::before {
+  content: '−';
+}
+.subject-index summary small {
+  font-weight: 600;
+  margin-left: auto;
+  color: var(--ed-sub);
+}
+.subject-index ol {
+  margin: 0 0 6px;
+  border: 0;
+}
+.subject-index li a {
+  padding: 8px 6px 8px 14px;
+  gap: 12px;
+}
+.subject-index li a strong {
+  font-size: 0.96rem;
+}
+.subject-index .chapter-n {
+  font-size: 1.3rem;
+}
+.annual-index .page-jump {
+  margin-top: 16px;
+}
+.page-jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.page-jump label {
+  font-size: 0.9rem;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-jump input {
+  width: 4.5em;
+  border: 1px solid #9b9faa;
+  background: white;
+  border-radius: 6px;
+  min-height: 42px;
+  padding: 6px 9px;
+  font: inherit;
+  color: var(--ed-ink);
+}
+.page-jump small {
+  font-size: 0.77rem;
+  color: var(--ed-sub);
+}
+.legacy-sections {
+  padding: 12px 3px;
+}
+.folio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(185px, 0.34fr);
+  gap: clamp(12px, 2vw, 25px);
+  align-items: start;
+  margin: 16px 0;
+}
+.folio-paper {
+  background: #fffefb;
+  border: 1px solid var(--ed-line);
+  border-top: 4px solid var(--ed-accent);
+  border-radius: 4px 10px 10px 4px;
+  padding: clamp(16px, 3.2vw, 42px);
+  box-shadow: 0 3px 12px #34314f08;
+  overflow-wrap: anywhere;
+}
+.folio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--ed-line);
+}
+.folio-counter {
+  font-size: 0.8rem;
+  color: var(--ed-sub);
+}
+.folio-counter b {
+  color: var(--ed-accent);
+}
+.folio-chapter {
+  color: var(--ed-sub);
+  font-size: 0.89rem;
+  margin: 9px 0 17px;
+}
+.folio-kind {
+  display: inline-block;
+  background: var(--ed-wash);
+  color: var(--ed-accent);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  font-weight: 720;
+  border-radius: 25px;
+}
+.folio-paper h1 {
+  font-size: clamp(1.9rem, 3.4vw, 3.3rem);
+  margin: 13px 0;
+}
+.folio-paper .folio-lead {
+  font:
+    500 1.28rem/1.48 Newsreader,
+    Georgia,
+    serif;
+  color: var(--ed-accent);
+  margin: 14px 0;
+}
+.folio-text,
+.folio-tasks li {
+  font-size: 1rem;
+  line-height: 1.65;
+  margin: 10px 0;
+}
+.folio-paper h2,
+.folio-rail h2 {
+  font:
+    560 1.5rem/1.15 Newsreader,
+    serif;
+  margin: 0 0 6px;
+}
+.folio-image {
+  margin: 18px 0;
+  background: #f4f1eb;
+  border-radius: 8px;
+  padding: 10px;
+}
+.folio-image img {
+  display: block;
+  width: 100%;
+  max-height: 255px;
+  object-fit: contain;
+}
+.folio-image figcaption,
+.folio-sources {
+  font-size: 0.77rem;
+  line-height: 1.5;
+  margin: 8px 0 0;
+  color: var(--ed-sub);
+}
+.folio-image a,
+.folio-sources a {
+  color: var(--ed-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.folio-signs {
+  background: #eaf1e6;
+  text-align: center;
+  border-radius: 9px;
+  margin: 12px 0;
+}
+.folio-signs svg,
+.folio-signs img {
+  max-width: 100%;
+  width: auto;
+  height: clamp(78px, 13vw, 158px);
+  vertical-align: middle;
+}
+.folio-data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 18px 0;
+  table-layout: fixed;
+}
+.folio-data caption {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 690;
+  color: var(--ed-accent);
+  padding-bottom: 6px;
+}
+.folio-data th,
+.folio-data td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--ed-line);
+  overflow-wrap: anywhere;
+}
+.folio-data th {
+  background: var(--ed-wash);
+}
+.folio-worked,
+.folio-extend {
+  background: #eff3eb;
+  border-left: 3px solid #719171;
+  padding: 15px 17px;
+  margin: 18px 0;
+}
+.folio-extend {
+  background: #f3f1f6;
+  border-color: #9486a4;
+}
+.folio-worked p,
+.folio-extend p {
+  margin: 5px 0;
+}
+.folio-tasks ol {
+  padding-inline-start: 1.4em;
+}
+.folio-tasks {
+  margin: 18px 0;
+}
+.folio-sources a {
+  display: block;
+  width: fit-content;
+  margin: 5px 0;
+}
+.turn-folio {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--ed-line);
+  padding-top: 16px;
+  margin-top: 20px;
+}
+.folio-rail {
+  border: 1px solid var(--ed-line);
+  border-radius: 10px;
+  background: white;
+  padding: clamp(14px, 1.5vw, 21px);
+}
+.folio-rail h2 {
+  margin: 8px 0;
+}
+.folio-rail .ed-text {
+  font-size: 0.8rem;
+}
+.folio-rail .page-jump {
+  margin-top: 12px;
+}
+.edition-infantil .folio-paper {
+  background: #faf8ef;
+}
+.edition-infantil .folio-paper .folio-lead {
+  font-size: clamp(1.47rem, 2vw, 1.85rem);
+}
+.edition-iniciais .folio-text {
+  font-size: 1.07rem;
+}
+.series-count {
+  flex-wrap: wrap;
+}
+@media (max-width: 980px) {
+  .folio-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .folio-rail {
+    max-width: none;
+  }
+}
+@media (max-width: 520px) {
+  .folio-paper {
+    padding: 15px;
+  }
+  .folio-data td,
+  .folio-data th {
+    padding: 6px 4px;
+  }
+  .folio-paper .ed-eyebrow {
+    letter-spacing: 0.06em;
+  }
+  .folio-image img {
+    max-height: 175px;
+  }
+  .turn-folio .ed-button {
+    font-size: 0.8rem;
+  }
+  .folio-paper .folio-lead {
+    font-size: 1.18rem;
+  }
+}
+.folio-project {
+  border: 1px solid var(--ed-line);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+  background: white;
+}
+.folio-project h2 {
+  margin: 6px 0;
+}
+.folio-project ol {
+  padding-inline-start: 1.2em;
+}
+.folio-project li {
+  margin: 6px 0;
+  line-height: 1.5;
+}
+.folio-origin {
+  display: inline-block;
+  margin: 4px 8px;
+  color: var(--ed-sub);
+  font-size: 0.74rem;
+}
+.folio-diagram {
+  margin: 16px 0;
+  text-align: center;
+  border: 1px solid var(--ed-line);
+  border-radius: 8px;
+  background: #f6f7f2;
+  padding: 6px;
+}
+.folio-diagram img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  width: 420px;
+  max-height: 155px;
+}
+.folio-diagram figcaption {
+  margin: 4px 2px;
+  font-size: 0.78rem;
+  color: var(--ed-sub);
+}

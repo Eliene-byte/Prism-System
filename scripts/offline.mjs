@@ -12,7 +12,7 @@ const files = [
   'manifest.webmanifest',
   'prisma-192.png',
   'prisma-512.png',
-  ...books.map((b) => `livros/${b.id}.pdf`),
+  ...books.flatMap((b) => [`livros/${b.id}.pdf`, `leitura/${b.id}.json`]),
   ...Object.keys(plates).map((k) => `pranchas/${k}.webp`),
   ...['boas-vindas', 'parear', 'contar', 'padrao', 'ritmo', 'tente', 'conseguiu'].map(
     (k) => `vozes/${k}.mp3`,

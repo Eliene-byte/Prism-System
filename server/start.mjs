@@ -8,6 +8,7 @@ if (!existsSync(resolve(root, 'index.html')))
 const api = createSchoolApi(),
   mime = {
     '.html': 'text/html; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.webmanifest': 'application/manifest+json',
@@ -30,15 +31,17 @@ const app = createServer(async (req, res) => {
   try {
     let pathname = decodeURIComponent(new URL(req.url, 'http://prisma.invalid').pathname);
     const file = resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
-    if (!file.startsWith(root + sep) || !statSync(file).isFile()) throw Error();
+    if (!file.startsWith(root + sep)) throw Error();
+    const stat = statSync(file);
+    if (!stat.isFile()) throw Error();
     res.setHeader('Content-Type', mime[extname(file)] || 'application/octet-stream');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader(
       'Cache-Control',
       pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
     );
-    if (['.webm', '.mp3'].includes(extname(file))) {
-      const size = statSync(file).size;
+    if (['.webm', '.mp3', '.pdf'].includes(extname(file))) {
+      const size = stat.size;
       res.setHeader('Accept-Ranges', 'bytes');
       const range = req.headers.range;
       if (range) {
@@ -60,8 +63,8 @@ const app = createServer(async (req, res) => {
             .pipe(res);
         return;
       }
-      res.setHeader('Content-Length', size);
     }
+    res.setHeader('Content-Length', stat.size);
     if (req.method === 'HEAD') res.end();
     else
       createReadStream(file)

@@ -4,7 +4,7 @@ Ambiente didático escolar em português, da Educação Infantil ao Ensino Médi
 
 ## Livros por ano · Coleção Expedições
 
-**[17 livros completos para consultar ou baixar](docs/expedicoes.md#índice-da-edição):** Níveis 1–5 da Educação Infantil, 1º–9º anos do Fundamental e 1ª–3ª séries do Médio. Na mesa, abra **Escolha o livro do seu ano** (`#/livros`). Cada volume tem quatro capítulos com ateliês, atividades comentadas e projeto final, na tela e em PDF de 12 páginas. Também há um ZIP com a coleção.
+**[17 livros completos para consultar ou baixar](docs/expedicoes.md#índice-da-edição):** Níveis 1–5 da Educação Infantil, 1º–9º anos do Fundamental e 1ª–3ª séries do Médio. Na mesa, abra **Escolha o livro do seu ano** (`#/livros`). A edição tem **4.932 páginas**: 16–40 por nível no Infantil, 100–300 por ano no Fundamental I, **500 por ano do 6º ao 9º** e 600 por série no Médio. Cada livro do Fundamental II divide-se em Português, Matemática, Ciências, História e Geografia: 100 páginas e cinco capítulos por matéria. A mesma numeração funciona no leitor, nos PDFs e no ZIP. Jogos com voz, bancadas e oficinas da primeira edição continuam disponíveis.
 
 Escolher o ano adapta a mesa, não bloqueia a consulta aos outros livros. Os pequenos têm histórias para ler junto, quatro brincadeiras com voz em português e propostas sem tela. Fundamental e Médio ganham bancadas específicas do ano, registros e investigação progressivamente autônoma. Uma turma com ano definido pode sugerir o volume ao estudante. [Roteiro, títulos, licenças e limites curriculares](docs/expedicoes.md).
 

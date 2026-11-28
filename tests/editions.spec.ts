@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
+import { plan } from '../shared/colecao/anuais/plano.mjs';
 import catalog from '../shared/colecao/catalogo.json' with { type: 'json' };
 import volumes from '../shared/colecao/volumes.json' with { type: 'json' };
 const goto = async (p: Page, id: string) => {
@@ -41,7 +42,9 @@ test('da mesa ao catálogo: 17 livros com sumários, PDF real, projetos distinto
   await expect(page.locator('.edition-card')).toHaveCount(3);
   for (const e of catalog) {
     await goto(page, e.id);
-    await expect(page.locator('.ed-index li a')).toHaveCount(4);
+    await expect(page.locator('.annual-index li a')).toHaveCount(plan(e.id).count);
+    await expect(page.locator('.annual-spec')).toContainText(`${plan(e.id).total} páginas`);
+    await expect(page.locator('.legacy-sections li a')).toHaveCount(4);
     await expect(page.locator('.index-project')).toContainText(
       volumes[e.id as keyof typeof volumes].project.title,
     );
@@ -66,6 +69,11 @@ test('ano muda a mesa, não limita consultas; capítulos, registro e projeto vol
 }) => {
   await choose(page, 'serie-3');
   await page.getByRole('link', { name: 'Investigar o caso' }).click();
+  await expect(page.locator('.folio-counter')).toHaveText('Página 1 de 600');
+  await page.getByLabel('Ir à página').fill('589');
+  await page.getByRole('button', { name: 'Ir', exact: true }).click();
+  await expect(page.locator('.folio-counter')).toHaveText('Página 589 de 600');
+  await page.getByText('Meu caderno desta página', { exact: true }).click();
   await page.getByLabel('Minha justificativa').fill('Hipótese local do visitante.');
   await page.getByRole('button', { name: 'Guardar registro' }).click();
   await page.getByRole('button', { name: 'Marcar capítulo como concluído' }).click();
@@ -73,7 +81,7 @@ test('ano muda a mesa, não limita consultas; capítulos, registro e projeto vol
   await expect(page.locator('.ed-home h1')).toHaveText('Um céu de dados');
   await expect(page.getByRole('link', { name: 'Continuar leitura' })).toHaveAttribute(
     'href',
-    '#/livros/serie-3/2',
+    '#/livros/serie-3/pagina/589',
   );
   await expect(page.getByRole('link', { name: 'Brincar agora' })).toHaveCount(0);
   await goto(page, 'serie-3/projeto');
@@ -93,13 +101,15 @@ test('ano muda a mesa, não limita consultas; capítulos, registro e projeto vol
   await post(page, '/demo', { role: 'estudante' });
   await page.reload();
   await expect(page.locator('.ed-home h1')).toHaveText('A cidade de toda a água');
-  await goto(page, 'serie-3/1');
+  await goto(page, 'serie-3/pagina/589');
+  await page.getByText('Meu caderno desta página', { exact: true }).click();
   await expect(page.getByLabel('Minha justificativa')).toHaveValue('');
-  await expect(page.locator('.ed-progress')).toContainText('0 de 4');
+  await expect(page.locator('.annual-progress')).toContainText('0 de 25');
   await post(page, '/sair');
   await page.reload();
+  await page.getByText('Meu caderno desta página', { exact: true }).click();
   await expect(page.getByLabel('Minha justificativa')).toHaveValue('Hipótese local do visitante.');
-  await expect(page.locator('.ed-progress')).toContainText('1 de 4');
+  await expect(page.locator('.annual-progress')).toContainText('1 de 25');
 });
 
 test('nível 1: boas-vindas reais, pareamento sem leitura, tentativa sem penalidade, três rodadas e retorno ao portal completo', async ({
@@ -211,7 +221,7 @@ test('pacote optativo: capítulos, PDF, imagem e voz funcionam sem rede, com fai
     .toBeGreaterThan(0);
   const proof = await page.evaluate(async () => {
     const r = await fetch('/vozes/ritmo.mp3', { headers: { Range: 'bytes=2-5' } });
-    const pdf = await fetch('/livros/nivel-2.pdf');
+    const pdf = await fetch('/livros/nivel-2.pdf', { headers: { Range: 'bytes=0-3' } });
     const cache = await caches.open(
       (await caches.keys()).find((k) => k.startsWith('prisma-estudo-publico-'))!,
     );
@@ -220,12 +230,18 @@ test('pacote optativo: capítulos, PDF, imagem e voz funcionam sem rede, com fai
       r.status,
       r.headers.get('content-type'),
       (await r.arrayBuffer()).byteLength,
-      await (await pdf.blob()).slice(0, 4).text(),
+      pdf.status,
+      await pdf.text(),
+      paths.filter((p) => p.startsWith('/leitura/')).length,
       paths.filter((p) => p.startsWith('/livros/')).length,
       paths.some((p) => p.startsWith('/api/')),
     ];
   });
-  expect(proof).toEqual([206, 'audio/mpeg', 4, '%PDF', 17, false]);
+  expect(proof).toEqual([206, 'audio/mpeg', 4, 206, '%PDF', 17, 17, false]);
+  await goto(page, 'ano-7/pagina/500');
+  await page.reload();
+  await expect(page.locator('.folio-counter')).toHaveText('Página 500 de 500');
+  await expect(page.locator('.folio-project h2')).toHaveText(volumes['ano-7'].project.title);
   await goto(page, 'ano-6/2');
   await expect(page.locator('.plate-lab img')).toBeVisible();
   await expect
@@ -249,11 +265,11 @@ test('armazenamento bloqueado: o ano e o progresso sobrevivem à navegação só
   });
   await choose(page, 'ano-1');
   await expect(page.locator('.edition-colophon')).toContainText('só nesta sessão');
-  await goto(page, 'ano-1/1');
+  await goto(page, 'ano-1/pagina/88');
   await page.getByRole('button', { name: 'Marcar capítulo como concluído' }).click();
   await page.goto('/#/inicio');
   await expect(page.locator('.ed-home h1')).toHaveText('A rua dos nomes');
-  await expect(page.locator('.ed-progress')).toContainText('1 de 4');
+  await expect(page.locator('.annual-progress')).toContainText('1 de 25');
 });
 
 test('secretaria altera ano de turma existente; aluno abre a mesa correspondente e pode sobrepor ou voltar a seguir a matrícula', async ({
@@ -282,4 +298,120 @@ test('secretaria altera ano de turma existente; aluno abre a mesa correspondente
   await page.getByRole('link', { name: 'Trocar de ano' }).click();
   await page.getByRole('button', { name: /Seguir o ano da turma/ }).click();
   await expect(page.locator('.ed-home h1')).toHaveText('O museu das sombras');
+});
+
+test('índice disciplinar, travessia de 100 a 101, salto validado e última página em tela estreita', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await goto(page, 'ano-6');
+  const maths = page
+    .locator('.subject-index')
+    .filter({ has: page.locator('summary', { hasText: 'Matemática' }) });
+  await maths.locator('summary').click();
+  await expect(maths.locator('li')).toHaveCount(5);
+  await maths.getByRole('link').first().click();
+  await expect(page.locator('.folio-paper h1')).toHaveText('Duas fileiras que fecham');
+  await expect(page.locator('.folio-counter')).toHaveText('Página 101 de 500');
+  await page.getByRole('link', { name: 'Página anterior' }).click();
+  await expect(page.locator('.folio-head')).toContainText('Português / CAPÍTULO 05');
+  await expect(page.locator('.folio-counter')).toContainText('100 de 500');
+  await expect(page.locator('.folio-paper h1')).toHaveText('Recomendar com uma razão');
+  await expect(page.locator('.folio-kind')).toHaveText('Desafio de síntese');
+  await page.getByRole('link', { name: 'Próxima página' }).click();
+  await expect(page.locator('.folio-head')).toContainText('Matemática / CAPÍTULO 01');
+  for (const v of ['0', '501', '1.5', 'abc']) {
+    await page.getByLabel('Ir à página').fill(v);
+    await page.getByRole('button', { name: 'Ir', exact: true }).click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Escolha uma página de 1 a 500' }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/pagina\/101$/);
+  }
+  await page.getByLabel('Ir à página').fill('500');
+  await page.getByRole('button', { name: 'Ir', exact: true }).click();
+  await expect(page.locator('.folio-head')).toContainText('Geografia / CAPÍTULO 05');
+  await expect(page.getByRole('link', { name: 'Próxima página' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Ver esta página no PDF' })).toHaveAttribute(
+    'href',
+    '/livros/ano-6.pdf#page=500',
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await goto(page, 'ano-6');
+  await expect(page.getByRole('link', { name: 'Continuar leitura' })).toHaveAttribute(
+    'href',
+    '#/livros/ano-6/pagina/500',
+  );
+  await goto(page, 'ano-6/pagina/123');
+  await expect(page.locator('.folio-diagram img')).toHaveAttribute(
+    'alt',
+    /Faixa de .+ partes iguais/,
+  );
+  await expect
+    .poll(() =>
+      page.locator('.folio-diagram img').evaluate((im: HTMLImageElement) => im.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  for (const dest of [
+    'ano-6/pagina/501',
+    'ano-6/pagina/0',
+    'ano-6/pagina/1/excesso',
+    'nivel-1/pagina/17',
+  ]) {
+    await goto(page, dest);
+    await expect(page.getByRole('heading', { name: /Página não encontrada/ })).toBeVisible();
+  }
+});
+test('migração aditiva: notas e conclusão das oficinas não viram páginas da edição nova', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'prisma:expedicoes:v1:visitante',
+      JSON.stringify({
+        year: 'ano-8',
+        marks: {
+          'ano-8': {
+            last: 2,
+            done: [1, 2],
+            project: true,
+            notes: { '2': 'Nota da primeira edição' },
+          },
+        },
+      }),
+    ),
+  );
+  await page.reload();
+  await goto(page, 'ano-8');
+  await expect(page.locator('.annual-progress')).toContainText('0 de 25');
+  await expect(page.getByRole('link', { name: 'Abrir investigação' })).toHaveAttribute(
+    'href',
+    '#/livros/ano-8/pagina/1',
+  );
+  await page.locator('.legacy-sections summary').click();
+  await expect(page.locator('.legacy-sections .ed-progress')).toContainText('2 de 4');
+  await expect(page.getByRole('link', { name: 'Retomar caderno complementar' })).toHaveAttribute(
+    'href',
+    '#/livros/ano-8/3',
+  );
+  await goto(page, 'ano-8/2');
+  await expect(page.getByLabel('Meu registro')).toHaveValue('Nota da primeira edição');
+});
+test('leitura ilustrada com um adulto e recuperação de erro ao carregar outro volume', async ({
+  page,
+}) => {
+  await goto(page, 'nivel-1/pagina/1');
+  await expect(page.locator('.folio-signs img')).toHaveAttribute('alt', /pato/);
+  await expect(page.locator('.folio-paper')).toContainText('Brinquem juntos');
+  await expect(page.locator('.folio-paper textarea')).toHaveCount(0);
+  await page.route('**/leitura/ano-6.json', (r) => r.abort());
+  await goto(page, 'ano-6/pagina/201');
+  await expect(
+    page.getByRole('heading', { name: 'Não foi possível abrir esta página.' }),
+  ).toBeVisible();
+  await page.unroute('**/leitura/ano-6.json');
+  await page.getByRole('button', { name: 'Tentar novamente' }).click();
+  await expect(page.locator('.folio-head')).toContainText('Ciências / CAPÍTULO 01');
+  await expect(page.locator('.folio-paper h1')).toHaveText('Mistura com endereço');
 });

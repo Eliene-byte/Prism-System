@@ -1,3 +1,4 @@
+import { plan as annualPlan } from '../shared/colecao/anuais/plano.mjs';
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { getLesson, lessons, stages } from './content';
 import { areaHref, pageNames, useRoute, type Route, type View } from './navigation';
@@ -62,7 +63,7 @@ function Navigation({
   reading: ReadingState;
   onFollow?: () => void;
   simple?: boolean;
-  yearProgress?: { label: string; done: number };
+  yearProgress?: { label: string; done: number; total: number };
   childYear?: string;
 }) {
   const reportActive = user
@@ -70,7 +71,7 @@ function Navigation({
     : route.view === 'educador';
   const completed =
     yearProgress?.done ?? Object.values(reading.shelf.progress).filter((p) => p.done).length;
-  const total = yearProgress ? 4 : lessons.length;
+  const total = yearProgress?.total ?? lessons.length;
   return (
     <>
       <a
@@ -291,7 +292,11 @@ function Workspace({
   const simple = navEdition?.stage === 'infantil' && (gradeHome || route.view === 'livros');
   const editionTitle = shownEdition?.title;
   const yearProgress = shownEdition
-    ? { label: shownEdition.label, done: study.mark(shownEdition.id).done.length }
+    ? {
+        label: shownEdition.label,
+        done: study.mark(shownEdition.id).completed.length,
+        total: annualPlan(shownEdition.id).count,
+      }
     : undefined;
   const main = useRef<HTMLElement>(null);
   const initial = useRef(true),

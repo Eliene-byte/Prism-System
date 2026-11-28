@@ -1,0 +1,465 @@
+{
+  "nivel-1": [
+    ["O bico na beirada", "O pano abre uma janela", "A mão faz uma onda", "Um pato responde"]
+  ],
+  "nivel-2": [
+    ["A flor acorda", "O visitante bate à porta", "A folha vai, a folha vem", "A roda se despede"]
+  ],
+  "nivel-3": [
+    [
+      "Quem combina com quem?",
+      "Um prato para cada um",
+      "Uma fila comprida",
+      "Uma toalha que continua"
+    ]
+  ],
+  "nivel-4": [
+    ["A roda não tem cantinho", "Uma rua de sinais", "Por onde cabe?", "O mapa da visita"]
+  ],
+  "nivel-5": [
+    [
+      "Um nome no envelope",
+      "A maleta das cartas",
+      "Antes da ponte, depois da árvore",
+      "Uma resposta chegou"
+    ]
+  ],
+  "ano-1": [
+    [
+      "Palavras da rua",
+      "Palmas e sílabas",
+      "Recados de uma linha",
+      "Leitura de placas",
+      "Histórias em três cenas"
+    ],
+    [
+      "Contar sem perder nenhum",
+      "Juntar coleções",
+      "O que ficou na caixa?",
+      "Desenhos que se repetem",
+      "Caminhos no quadriculado"
+    ],
+    [
+      "Luz ou sombra?",
+      "O corpo percebe",
+      "Materiais ao toque",
+      "O dia muda",
+      "Folhas pelo caminho"
+    ],
+    [
+      "Eu me lembro",
+      "Antes e depois",
+      "Objetos com história",
+      "Uma foto da rua",
+      "O calendário da turma"
+    ],
+    ["Onde fica?", "Marcas no caminho", "Perto e longe", "Vista de cima", "O lugar de brincar"]
+  ],
+  "ano-2": [
+    [
+      "Rimas no quintal",
+      "Como se escreve um convite?",
+      "Notícias pequenas",
+      "A ordem dos passos",
+      "Uma voz conta"
+    ],
+    [
+      "Dezenas e unidades",
+      "Duas coleções",
+      "Grupos iguais",
+      "Medidas da sala",
+      "O gráfico dos votos"
+    ],
+    [
+      "O que deixa a luz passar?",
+      "Onde mora o animal?",
+      "Quem chega à flor?",
+      "O fio da sombra",
+      "Do que é feito?"
+    ],
+    [
+      "Lembranças da escola",
+      "As casas mudam",
+      "Uma rua em duas fotos",
+      "A festa e seus registros",
+      "Linha do tempo da praça"
+    ],
+    [
+      "Localização com legenda",
+      "Deslocamentos na malha",
+      "O uso do terreno",
+      "Trabalho no bairro",
+      "O caminho da água"
+    ]
+  ],
+  "ano-3": [
+    [
+      "Quem conta a história?",
+      "Palavras que retomam",
+      "Legendas para o museu",
+      "Entrevista no caderno",
+      "A receita precisa de ordem"
+    ],
+    [
+      "A escrita dos números",
+      "Multiplicar por partes",
+      "Partilha com resto",
+      "Perímetro no papel",
+      "Medidas e gráficos"
+    ],
+    [
+      "A luz encontra um objeto",
+      "Sons e vibrações",
+      "Comparar superfícies",
+      "Solo que deixa passar água",
+      "A sombra nas horas do dia"
+    ],
+    [
+      "O que o museu guarda",
+      "Dois mapas da cidade",
+      "Vozes de um lugar",
+      "O tempo do trabalho",
+      "Cuidar do patrimônio"
+    ],
+    [
+      "O mapa visto de cima",
+      "Água na paisagem",
+      "Do campo à feira",
+      "Símbolos e caminhos",
+      "Bairro em transformação"
+    ]
+  ],
+  "ano-4": [
+    [
+      "Um lugar em palavras",
+      "Costurar um parágrafo",
+      "Da entrevista à notícia",
+      "Instruções para um visitante",
+      "O argumento da carta"
+    ],
+    [
+      "Quatro operações",
+      "Frações na faixa",
+      "Áreas no quadriculado",
+      "Conversões de medida",
+      "Tabelas de dupla entrada"
+    ],
+    [
+      "Água em transformação",
+      "Cadeias na paisagem",
+      "Comparar temperaturas",
+      "O ciclo da água",
+      "Luz e orientação"
+    ],
+    [
+      "Uma cidade, muitas memórias",
+      "Marcas da circulação",
+      "Os ofícios de ontem",
+      "Como ler um inventário",
+      "Patrimônio de uso comum"
+    ],
+    [
+      "Orientação e escala",
+      "Redes de circulação",
+      "Relevo e drenagem",
+      "Campo e cidade",
+      "Território e serviços"
+    ]
+  ],
+  "ano-5": [
+    [
+      "Fato, hipótese ou opinião?",
+      "Ler uma reportagem",
+      "Vozes de uma narrativa",
+      "Carta ao conselho",
+      "Revisar sem mudar o sentido"
+    ],
+    [
+      "Frações e equivalências",
+      "Porcentagens de referência",
+      "Área não é perímetro",
+      "Volume e capacidade",
+      "Médias e distribuições"
+    ],
+    [
+      "Água no reservatório",
+      "Estados e misturas",
+      "Superfícies e escoamento",
+      "Fontes de luz e sombra",
+      "Fluxos em um ecossistema"
+    ],
+    [
+      "Vestígios da cidade",
+      "Escrita e memória",
+      "Diferentes calendários",
+      "Direitos em construção",
+      "Um acervo para todos"
+    ],
+    [
+      "Mapas em escala",
+      "O ciclo urbano da água",
+      "Distribuição da população",
+      "Redes de trabalho",
+      "Comparar serviços urbanos"
+    ]
+  ],
+  "ano-6": [
+    [
+      "Quem observa, quem narra?",
+      "O caminho da referência",
+      "Notícia com fonte",
+      "Instruir sem ambiguidade",
+      "Da leitura à resenha"
+    ],
+    [
+      "Divisibilidade e repartições",
+      "Frações de uma grandeza",
+      "Decimais e medidas",
+      "Polígonos, área e contorno",
+      "Organizar e interpretar dados"
+    ],
+    [
+      "Materiais e misturas",
+      "Rochas e registros do tempo",
+      "Luz, opacidade e sombra",
+      "Redes de alimentação",
+      "Terra em movimento"
+    ],
+    [
+      "Vestígios das primeiras ocupações",
+      "Mitos e fontes na Grécia antiga",
+      "As perguntas da pólis",
+      "Saberes do mundo antigo",
+      "Calendários, jogos e memória"
+    ],
+    [
+      "Cartografia e orientação",
+      "Escalas e distâncias",
+      "Relevo e drenagem",
+      "Tempo, clima e paisagem",
+      "O uso do solo"
+    ]
+  ],
+  "ano-7": [
+    [
+      "A cena e o ponto de vista",
+      "Ordem, causa e contraste",
+      "Reportar uma entrevista",
+      "Uma regra para uso comum",
+      "Cartas de opinião"
+    ],
+    [
+      "Inteiros e variações",
+      "Razões e proporções",
+      "Equações e equivalência",
+      "Áreas compostas",
+      "Probabilidade e frequência"
+    ],
+    [
+      "Máquinas e equilíbrio",
+      "Transferências de calor",
+      "Água e solo",
+      "Relações em ecossistemas",
+      "Medições do ar"
+    ],
+    [
+      "Renascimentos em contexto",
+      "Desenho, ofício e oficina",
+      "Redes de livros e leitores",
+      "Contatos no Atlântico",
+      "Culturas do Barroco"
+    ],
+    [
+      "Território e representação",
+      "Fluxos entre cidades",
+      "Bacias e ocupação",
+      "Redes de transporte",
+      "Cidade e acesso a serviços"
+    ]
+  ],
+  "ano-8": [
+    [
+      "Narrador e ironia",
+      "Manchetes em disputa",
+      "Coesão em reportagens",
+      "Estratégias de persuasão",
+      "Divulgar uma investigação"
+    ],
+    [
+      "Potências e escalas",
+      "Duas incógnitas",
+      "Variação proporcional",
+      "Geometria e semelhança",
+      "Amostras e percentuais"
+    ],
+    [
+      "Potência e consumo",
+      "Circuitos no papel",
+      "Balanço de energia",
+      "Séries do tempo atmosférico",
+      "Trajetórias e medidas"
+    ],
+    [
+      "Iluminismo e debate público",
+      "Trabalho e industrialização",
+      "A sociedade em revolução",
+      "Independência como processo",
+      "Monarquia e república no Brasil"
+    ],
+    [
+      "População e densidade",
+      "Mobilidade e redes",
+      "Água e desigualdade espacial",
+      "Comparar climas",
+      "Indicadores em mapas"
+    ]
+  ],
+  "ano-9": [
+    [
+      "O leitor chamado à cena",
+      "Fontes e credibilidade",
+      "Argumento e contraexemplo",
+      "Editar uma síntese",
+      "Resenha e julgamento"
+    ],
+    [
+      "Notação científica",
+      "Funções afins",
+      "Geometria de triângulos",
+      "Porcentagens sucessivas",
+      "Dispersão dos dados"
+    ],
+    [
+      "Escalas do Sistema Solar",
+      "Energia e transformações",
+      "Movimento e referência",
+      "Luz, brilho e distância",
+      "Amostragem ambiental"
+    ],
+    [
+      "República e participação",
+      "Trabalho e Estado no Brasil",
+      "O mundo dividido",
+      "Cidades, migração e modernização",
+      "Memória negra e cidadania"
+    ],
+    [
+      "Escalas de representação",
+      "Conexões entre territórios",
+      "Urbanização e centralidade",
+      "Transição e uso da energia",
+      "Desigualdade nos indicadores"
+    ]
+  ],
+  "serie-1": [
+    [
+      "A construção do narrador",
+      "Ponto de vista e autoria",
+      "Artigo de divulgação",
+      "O argumento público",
+      "Edição e escolha lexical"
+    ],
+    [
+      "Funções e domínios",
+      "Sistemas lineares",
+      "Geometria e projeção",
+      "Sequências e progressões",
+      "Leitura de distribuições"
+    ],
+    [
+      "Movimento como modelo",
+      "Calor e equilíbrio térmico",
+      "Radiação e superfícies",
+      "Balanço de matéria",
+      "Energia nos sistemas vivos"
+    ],
+    [
+      "O passado como problema",
+      "Práticas do conhecimento",
+      "Arte, cidade e poder",
+      "Mudanças nas formas de trabalho",
+      "Memória e espaço público"
+    ],
+    [
+      "Cartografia e generalização",
+      "Bacias como sistemas",
+      "Paisagem térmica urbana",
+      "Redes e tempo de acesso",
+      "Escalas da desigualdade"
+    ]
+  ],
+  "serie-2": [
+    [
+      "A voz que comenta o livro",
+      "Forma e efeito na crítica",
+      "Explicar relações causais",
+      "Confrontar argumentos",
+      "Da entrevista ao ensaio"
+    ],
+    [
+      "Crescimento composto",
+      "Progressões geométricas",
+      "Áreas e volumes",
+      "Probabilidade condicional",
+      "Séries e tendências"
+    ],
+    [
+      "Albedo e balanço radiativo",
+      "Transformações térmicas",
+      "Concentrações e diluições",
+      "Energia elétrica em uso",
+      "Modelos de variação climática"
+    ],
+    [
+      "Circulação de ideias",
+      "Máquinas, energia e sociedade",
+      "Revoluções e representação",
+      "O Brasil nas redes atlânticas",
+      "Construção e crítica do progresso"
+    ],
+    [
+      "Representação do clima",
+      "Energia e território",
+      "Balanços de água",
+      "Fluxos e concentração",
+      "Cidades e infraestrutura"
+    ]
+  ],
+  "serie-3": [
+    [
+      "Narrar a própria escrita",
+      "Ler entre vozes",
+      "Avaliar uma fonte",
+      "Escrever sob objeção",
+      "Revisar uma defesa"
+    ],
+    [
+      "Escalas e ordens de grandeza",
+      "Modelos lineares e resíduos",
+      "Trigonometria por semelhança",
+      "Probabilidade e seleção",
+      "Amostragem e decisão"
+    ],
+    [
+      "Distâncias astronômicas",
+      "Intensidade da luz",
+      "Resolução e detecção",
+      "Energia e potência",
+      "Incerteza de medida"
+    ],
+    [
+      "História e construção de narrativas",
+      "Industrialização em perspectiva",
+      "Espaço urbano e patrimônio",
+      "Política e cultura no século XX",
+      "Memória, arquivo e diferentes vozes"
+    ],
+    [
+      "Redes globais de circulação",
+      "Comparar taxas e territórios",
+      "Escolher uma escala",
+      "Planejar a amostra espacial",
+      "Decisão pública e cobertura"
+    ]
+  ]
+}

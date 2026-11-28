@@ -1,0 +1,804 @@
+{
+  "nivel-1": [
+    {
+      "title": "O bico",
+      "story": "Um pedacinho de pato aparece na beira da água. Olá, bico!",
+      "invite": "Onde seu olhar quer pousar?",
+      "signs": ["pato", "onda"]
+    },
+    {
+      "title": "A asa",
+      "story": "A asa está bem perto do bico. O pato passeia sem sair da página.",
+      "invite": "Acompanhem o pato com os olhos, se quiserem.",
+      "signs": ["pato", "onda", "onda"]
+    },
+    {
+      "title": "O vizinho",
+      "story": "Tem outro pato ali. Um olha para cá, o outro fica quietinho.",
+      "invite": "O adulto acompanha o olhar da criança e nomeia só o que ela notar.",
+      "signs": ["pato", "pato"]
+    },
+    {
+      "title": "Um descanso",
+      "story": "Os patos descansam. A água faz uma curva mansa.",
+      "invite": "Desenhe uma curva no ar e espere. Não é preciso imitar.",
+      "signs": ["onda", "pato"]
+    },
+    {
+      "title": "A pontinha do pano",
+      "story": "O pano chega de mansinho. Ele para ao lado do pato.",
+      "invite": "Faça o pano de conta com sua própria mão ao lado da imagem.",
+      "signs": ["pano", "pato"]
+    },
+    {
+      "title": "Uma janelinha",
+      "story": "Atrás da mão ainda se vê um pedacinho da água. Quem espera comigo?",
+      "invite": "Cubra só parte da figura, nunca o rosto da criança.",
+      "signs": ["pano", "onda"]
+    },
+    {
+      "title": "Outra vez à vista",
+      "story": "A mão vai embora. O pato voltou à vista. Ele estava no livro!",
+      "invite": "Abra a mão devagar. Aceite a surpresa ou o silêncio.",
+      "signs": ["pato", "janela"]
+    },
+    {
+      "title": "Você escolhe",
+      "story": "Vai esconder de novo ou chega por hoje? O pato também sabe esperar.",
+      "invite": "Dê tempo à criança para aceitar ou recusar a repetição.",
+      "signs": ["pato", "pano"]
+    },
+    {
+      "title": "A onda do dedo",
+      "story": "Meu dedo faz uma onda pequenininha. Não molha nada.",
+      "invite": "Trace uma curva pequena no seu próprio espaço.",
+      "signs": ["onda", "gota"]
+    },
+    {
+      "title": "A onda do braço",
+      "story": "Agora a onda cresce. Meu braço faz uma volta grande e para.",
+      "invite": "Faça um só movimento lento, com a criança apoiada.",
+      "signs": ["onda", "onda"]
+    },
+    {
+      "title": "O vento parou",
+      "story": "A água de papel está quieta. Minha mão também pode descansar.",
+      "invite": "Deixe um intervalo sem pedir nenhuma resposta.",
+      "signs": ["gota", "onda"]
+    },
+    {
+      "title": "A sua onda",
+      "story": "Foi um olhar? Foi um dedo? A próxima onda pode começar de outro jeito.",
+      "invite": "Imite um movimento espontâneo ou acompanhe o repouso.",
+      "signs": ["onda", "pato"]
+    },
+    {
+      "title": "Um quá baixinho",
+      "story": "O pato diz quá, bem baixinho, só nesta nossa história.",
+      "invite": "Faça um som suave ou mostre o pato sem falar.",
+      "signs": ["pato"]
+    },
+    {
+      "title": "O outro espera",
+      "story": "O primeiro pato parou. Tem lugar para outra voz.",
+      "invite": "Espere um som, um gesto ou tranquilamente nada.",
+      "signs": ["pato", "pato"]
+    },
+    {
+      "title": "Minha resposta",
+      "story": "Hoje o pato responde com a asa. Conversar não precisa ser só com som.",
+      "invite": "Responda ao jeito escolhido pela criança.",
+      "signs": ["pato", "onda"]
+    },
+    {
+      "title": "Até outra água",
+      "story": "Os patos ficam no livro. Nós podemos fechar a página e voltar outro dia.",
+      "invite": "Façam uma despedida tranquila, sem pedir mais uma rodada.",
+      "signs": ["pato", "lua"]
+    }
+  ],
+  "nivel-2": [
+    {
+      "title": "Botão de jardim",
+      "story": "Minha mão fechada guarda uma flor de faz de conta.",
+      "invite": "Mostre a sua mão fechada; a criança pode só olhar.",
+      "signs": ["folha", "flor"]
+    },
+    {
+      "title": "Abriu",
+      "story": "Os dedos se abrem e a flor aparece: ah!",
+      "invite": "Abra a mão devagar e use voz bem suave, se quiserem.",
+      "signs": ["flor", "sol"]
+    },
+    {
+      "title": "A flor quieta",
+      "story": "Esta flor abriu sem dizer nada. A gente viu mesmo assim.",
+      "invite": "Façam o gesto sem som. Quem percebe a mudança?",
+      "signs": ["flor", "folha"]
+    },
+    {
+      "title": "O sinal veio de lá",
+      "story": "A criança dá o sinal e a flor do adulto acorda.",
+      "invite": "Espere um gesto ou um olhar antes de abrir sua mão.",
+      "signs": ["folha", "flor", "flor"]
+    },
+    {
+      "title": "Boa noite, botão",
+      "story": "Os dedos se juntam. A flor dorme até a próxima vez.",
+      "invite": "Escolham parar ou reabrir a flor uma só vez.",
+      "signs": ["flor", "lua"]
+    },
+    {
+      "title": "Toc",
+      "story": "Uma borboleta imaginária bate na porta do jardim: toc.",
+      "invite": "Toque de leve o próprio joelho; também vale mostrar um dedo.",
+      "signs": ["janela", "flor"]
+    },
+    {
+      "title": "Quem mora aí?",
+      "story": "A folha ouviu. Primeiro escuta. Depois responde.",
+      "invite": "Faça uma pausa entre o primeiro gesto e sua resposta.",
+      "signs": ["folha", "janela"]
+    },
+    {
+      "title": "Duas batidas",
+      "story": "Toc, toc. A visita mudou a batida.",
+      "invite": "Escutem duas batidas suaves ou observem dois gestos.",
+      "signs": ["gota", "gota"]
+    },
+    {
+      "title": "Resposta diferente",
+      "story": "A folha responde com uma volta no ar. A visita gostou da invenção.",
+      "invite": "Deixe a criança inventar sua resposta, sem corrigir o ritmo.",
+      "signs": ["folha", "onda"]
+    },
+    {
+      "title": "O portão fecha",
+      "story": "A borboleta foi embora. A porta do jardim pode descansar.",
+      "invite": "Fechem uma mão em câmera lenta e encerrem a troca.",
+      "signs": ["janela", "lua"]
+    },
+    {
+      "title": "Uma folha no alto",
+      "story": "Minha folha de mão subiu até o ombro.",
+      "invite": "Aponte o seu ombro e depois espere.",
+      "signs": ["folha", "arvore"]
+    },
+    {
+      "title": "Até o colo",
+      "story": "Agora ela desce e pousa no colo. Que viagem curtinha!",
+      "invite": "Nomeie o lugar depois do movimento: “no colo”.",
+      "signs": ["folha", "banco"]
+    },
+    {
+      "title": "Escondeu atrás",
+      "story": "Atrás de mim a folha não aparece. Onde estará?",
+      "invite": "Esconda sua mão atrás das suas costas, sem esconder a criança.",
+      "signs": ["arvore", "folha"]
+    },
+    {
+      "title": "Volta por aqui",
+      "story": "A folha volta pelo lado e balança como se dissesse olá.",
+      "invite": "Olhem para o lado por onde ela escolheu voltar.",
+      "signs": ["folha", "onda"]
+    },
+    {
+      "title": "Quem guia?",
+      "story": "Hoje outra mão escolhe o lugar. Eu sigo devagar.",
+      "invite": "Deixe a criança conduzir ou indicar um lugar com os olhos.",
+      "signs": ["folha", "seta"]
+    },
+    {
+      "title": "Uma roda pequena",
+      "story": "Duas flores imaginárias fazem uma roda só nossa.",
+      "invite": "Desenhem uma roda no ar, sentados com conforto.",
+      "signs": ["flor", "flor"]
+    },
+    {
+      "title": "Sinal de começar",
+      "story": "Uma flor se ergue. É o sinal de que a música vai começar.",
+      "invite": "Combinem um gesto grande e simples de começar.",
+      "signs": ["flor", "sol"]
+    },
+    {
+      "title": "Agora é pausa",
+      "story": "A flor pousa e a música para. A pausa cabe dentro da roda.",
+      "invite": "Parem juntos sem medir quanto tempo dura.",
+      "signs": ["flor", "banco"]
+    },
+    {
+      "title": "A regente",
+      "story": "Quem estava ouvindo pode reger. O adulto segue o sinal.",
+      "invite": "Troquem os papéis apenas se houver vontade.",
+      "signs": ["folha", "flor", "folha"]
+    },
+    {
+      "title": "O eco vai dormir",
+      "story": "O jardim ficou quietinho. A última flor fecha suas pétalas.",
+      "invite": "Despeçam-se com gesto, voz ou silêncio.",
+      "signs": ["flor", "lua"]
+    }
+  ],
+  "nivel-3": [
+    {
+      "title": "Uma flor e outra",
+      "story": "Duas flores chegaram ao tapete. Elas se reconhecem pelas pétalas.",
+      "invite": "Encontrem duas flores com o olhar ou com o dedo.",
+      "signs": ["flor", "flor", "folha"]
+    },
+    {
+      "title": "Uma folha se junta",
+      "story": "A folha quer entrar. Ela não precisa virar flor para brincar.",
+      "invite": "Separem flores e folha no desenho, sem arrancar plantas.",
+      "signs": ["flor", "folha", "flor"]
+    },
+    {
+      "title": "Cabe por outra razão",
+      "story": "A folha e a flor podem ficar juntas porque são do jardim.",
+      "invite": "Inventem outra razão para aproximar duas figuras.",
+      "signs": ["folha", "flor"]
+    },
+    {
+      "title": "Mais de um jeito",
+      "story": "Agora as flores ficam de um lado. A folha fica do outro.",
+      "invite": "Mostrem o grupo que tem só uma figura.",
+      "signs": ["flor", "flor", "folha"]
+    },
+    {
+      "title": "Troca de lugar",
+      "story": "A folha passou para o meio. Continua folha!",
+      "invite": "Mudem a ordem num desenho, sem precisar mudar os grupos.",
+      "signs": ["flor", "folha", "flor"]
+    },
+    {
+      "title": "Um nome para o grupo",
+      "story": "O grupo se chama “coisas do nosso jardim”. A folha cabe de novo.",
+      "invite": "Digam ou indiquem quem cabe nesse nome.",
+      "signs": ["flor", "folha", "arvore"]
+    },
+    {
+      "title": "A mesa espera",
+      "story": "Duas rodas de papel fazem de conta que são pratos.",
+      "invite": "Percorram cada prato imaginário uma vez.",
+      "signs": ["prato", "prato"]
+    },
+    {
+      "title": "Chega a flor",
+      "story": "A primeira convidada pousa perto de um prato.",
+      "invite": "Mostrem um lugar para ela.",
+      "signs": ["flor", "prato", "prato"]
+    },
+    {
+      "title": "Chega a folha",
+      "story": "A folha se senta junto do outro. Cada uma tem um lugar.",
+      "invite": "Liguem cada convidada a um prato com o dedo.",
+      "signs": ["flor", "prato", "folha", "prato"]
+    },
+    {
+      "title": "Visita surpresa",
+      "story": "Outra flor chegou! Todos os pratos já têm par.",
+      "invite": "Aponte a visita que ficou sem prato.",
+      "signs": ["flor", "folha", "flor"]
+    },
+    {
+      "title": "Mais um lugar",
+      "story": "Desenhamos um prato grande. Ninguém precisa ir embora.",
+      "invite": "Imaginem o novo par que aparece.",
+      "signs": ["prato", "flor"]
+    },
+    {
+      "title": "O piquenique cabe",
+      "story": "Três convidados, três lugares. Que bom sentar juntos!",
+      "invite": "Confiram fazendo um par por vez, não pela rapidez.",
+      "signs": ["prato", "prato", "prato"]
+    },
+    {
+      "title": "Perto, pertinho",
+      "story": "Três folhas se juntam como quem cochicha.",
+      "invite": "Toquem cada folha uma vez.",
+      "signs": ["folha", "folha", "folha"]
+    },
+    {
+      "title": "Uma dá um passo",
+      "story": "A última folha se afastou. Não apareceu outra.",
+      "invite": "Façam a fila se alongar usando gestos.",
+      "signs": ["folha", "seta", "folha"]
+    },
+    {
+      "title": "Outra dá dois",
+      "story": "As folhas se espalham pelo tapete. A fila parece enorme.",
+      "invite": "Perguntem se a fila cresceu no espaço ou em folhas.",
+      "signs": ["folha", "folha", "folha"]
+    },
+    {
+      "title": "Volta para perto",
+      "story": "Vem cá, folhinha. O grupo se encolhe.",
+      "invite": "Juntem três desenhos grandes e recontem.",
+      "signs": ["folha", "folha", "folha"]
+    },
+    {
+      "title": "A visita muda tudo",
+      "story": "Uma flor chega ao fim da fila. Agora entrou uma convidada.",
+      "invite": "Distingam mudar de lugar de acrescentar uma figura.",
+      "signs": ["folha", "folha", "folha", "flor"]
+    },
+    {
+      "title": "A fila descansa",
+      "story": "A flor diz tchau. Ficam as três folhas do começo.",
+      "invite": "Contem depois da despedida, sem marcar a figura que saiu.",
+      "signs": ["folha", "folha", "folha"]
+    },
+    {
+      "title": "Borda da toalha",
+      "story": "A toalha imaginária começa com folha e flor.",
+      "invite": "Acompanhem o primeiro pedacinho com o dedo.",
+      "signs": ["folha", "flor"]
+    },
+    {
+      "title": "O pedaço volta",
+      "story": "Folha, flor. Folha, flor. A toalha ficou comprida.",
+      "invite": "Delimitem onde termina cada dupla.",
+      "signs": ["folha", "flor", "folha", "flor"]
+    },
+    {
+      "title": "Janela escondida",
+      "story": "Depois da folha um pano cobre o desenho seguinte.",
+      "invite": "Imaginem qual figura completaria o par.",
+      "signs": ["flor", "folha", "pano"]
+    },
+    {
+      "title": "Olha a flor",
+      "story": "Era a flor! Quem quiser pode trocar o jeito de enfeitar.",
+      "invite": "Revelem o par sem transformar a aposta em prova.",
+      "signs": ["folha", "flor", "folha", "flor"]
+    },
+    {
+      "title": "Nova invenção",
+      "story": "Flor, flor, folha: outro pedacinho começa a se repetir.",
+      "invite": "Batam devagar para cada figura do novo trio.",
+      "signs": ["flor", "flor", "folha"]
+    },
+    {
+      "title": "Toalha pronta",
+      "story": "A toalha cabe na mesa do piquenique. A turma escolhe a borda preferida.",
+      "invite": "Mostrem um padrão favorito ou inventem outro.",
+      "signs": ["prato", "folha", "flor"]
+    }
+  ],
+  "nivel-4": [
+    {
+      "title": "A roda chega",
+      "story": "Uma roda passeia sem fazer esquina. Seu contorno dá a volta inteira.",
+      "invite": "Façam um círculo grande no ar.",
+      "signs": ["circulo"]
+    },
+    {
+      "title": "Uma parada",
+      "story": "A roda não tem ponta por onde começar. Qualquer lugar serve.",
+      "invite": "Comecem o contorno em outro ponto.",
+      "signs": ["circulo", "gota"]
+    },
+    {
+      "title": "Visita de três cantos",
+      "story": "O triângulo chegou com três mudanças de direção.",
+      "invite": "Sigam os três lados devagar.",
+      "signs": ["triangulo"]
+    },
+    {
+      "title": "Ponta para cima",
+      "story": "O triângulo aponta para cima e bate à janela da roda.",
+      "invite": "Encontrem as pontas sem contar a primeira duas vezes.",
+      "signs": ["triangulo", "janela"]
+    },
+    {
+      "title": "Virou",
+      "story": "Ele virou no chão. Continua com três lados.",
+      "invite": "Girem uma folha com um triângulo desenhado.",
+      "signs": ["triangulo", "seta"]
+    },
+    {
+      "title": "A praça quadrada",
+      "story": "Uma praça quadrada apresenta seus quatro cantos.",
+      "invite": "Toquem uma vez em cada canto de um quadrado grande.",
+      "signs": ["quadrado"]
+    },
+    {
+      "title": "Dois contornos",
+      "story": "Uma volta lisa e outra com cantos esperam na calçada.",
+      "invite": "Escolham qual contorno fazer primeiro.",
+      "signs": ["circulo", "quadrado"]
+    },
+    {
+      "title": "Uma roda de amigos",
+      "story": "Cada forma conta sua viagem de um jeito.",
+      "invite": "Recriem círculo, triângulo ou quadrado com um gesto.",
+      "signs": ["triangulo", "circulo", "quadrado"]
+    },
+    {
+      "title": "Sinal da entrada",
+      "story": "Uma roda na entrada quer dizer “começar aqui”.",
+      "invite": "Escolham o lugar de partida no papel.",
+      "signs": ["circulo", "seta"]
+    },
+    {
+      "title": "O par de sinais",
+      "story": "Círculo e quadrado mostram o caminho.",
+      "invite": "Descubram o par antes de pensar no próximo.",
+      "signs": ["circulo", "quadrado"]
+    },
+    {
+      "title": "Mais um par",
+      "story": "A rua ganha outro pedaço igual. A visita segue andando.",
+      "invite": "Façam os pares com duas batidas diferentes.",
+      "signs": ["circulo", "quadrado", "circulo", "quadrado"]
+    },
+    {
+      "title": "Uma placa coberta",
+      "story": "Depois do círculo, a placa está escondida.",
+      "invite": "Prevejam o que o padrão indica e decidam se querem ver.",
+      "signs": ["circulo", "pano"]
+    },
+    {
+      "title": "A placa aparece",
+      "story": "Era o quadrado do segundo par. A rua ficou legível.",
+      "invite": "Percorram a sequência sem pular sinal.",
+      "signs": ["circulo", "quadrado", "circulo", "quadrado"]
+    },
+    {
+      "title": "A rua inventa",
+      "story": "Agora são dois círculos e só depois um quadrado.",
+      "invite": "Separem o novo trio da regra antiga.",
+      "signs": ["circulo", "circulo", "quadrado"]
+    },
+    {
+      "title": "A curva não atrapalha",
+      "story": "Os sinais fazem curva, mas o trio mantém a ordem.",
+      "invite": "Reproduzam a sequência dobrando o caminho no papel.",
+      "signs": ["circulo", "circulo", "quadrado", "seta"]
+    },
+    {
+      "title": "Casa de chegada",
+      "story": "O último sinal diz que é hora de olhar para trás.",
+      "invite": "Recontem o caminho a partir de uma placa escolhida.",
+      "signs": ["janela", "quadrado"]
+    },
+    {
+      "title": "Um pacote grande",
+      "story": "A visita leva um pacote comprido até a porta.",
+      "invite": "Mostrem com os braços uma coisa comprida.",
+      "signs": ["carta", "janela"]
+    },
+    {
+      "title": "Uma entrada estreita",
+      "story": "A porta não tem a largura do pacote deitado.",
+      "invite": "Imaginem um jeito de mudar a posição do desenho.",
+      "signs": ["janela", "carta"]
+    },
+    {
+      "title": "Experimentar ao lado",
+      "story": "Longe da porta, o pacote gira um pouco.",
+      "invite": "Girem no papel, sem forçar nenhum objeto em abertura real.",
+      "signs": ["carta", "seta"]
+    },
+    {
+      "title": "A ponta passa",
+      "story": "A parte mais estreita aponta agora para o vão.",
+      "invite": "Indiquem qual lado do pacote está diante da porta.",
+      "signs": ["seta", "janela"]
+    },
+    {
+      "title": "Nem tudo cabe",
+      "story": "O pacote quadrado maior não entra nem quando gira um pouco.",
+      "invite": "Compare o tamanho, não apenas o nome das formas.",
+      "signs": ["quadrado", "janela"]
+    },
+    {
+      "title": "Outra porta",
+      "story": "Atrás da casa há um portão de papel bem mais largo.",
+      "invite": "Escolham qual abertura investigar no desenho.",
+      "signs": ["janela", "janela"]
+    },
+    {
+      "title": "Encomenda entregue",
+      "story": "O pacote encontrou uma entrada. A porta não precisou andar.",
+      "invite": "Narrem o que mudou de posição.",
+      "signs": ["carta", "quadrado"]
+    },
+    {
+      "title": "Um desenho da viagem",
+      "story": "A visita desenha o pacote antes e depois de virar.",
+      "invite": "Façam duas marcas para lembrar as posições.",
+      "signs": ["carta", "seta", "carta"]
+    },
+    {
+      "title": "Mapa na mesa",
+      "story": "A praça cabe no papel com um sinal inventado.",
+      "invite": "Escolham um sinal para a praça.",
+      "signs": ["quadrado", "arvore"]
+    },
+    {
+      "title": "O começo da trilha",
+      "story": "A casa ficou marcada com uma pequena janela.",
+      "invite": "Encontrem a partida pela marca combinada.",
+      "signs": ["janela", "seta"]
+    },
+    {
+      "title": "Até a árvore",
+      "story": "Uma seta leva da casa à árvore.",
+      "invite": "Andem com o dedo no sentido da seta.",
+      "signs": ["janela", "seta", "arvore"]
+    },
+    {
+      "title": "Duas praças?",
+      "story": "Um mapa usa círculo, outro usa quadrado para a mesma praça.",
+      "invite": "Procurem as duas legendas antes de escolher um caminho.",
+      "signs": ["circulo", "quadrado"]
+    },
+    {
+      "title": "Legenda por perto",
+      "story": "A palavra do adulto ajuda a lembrar qual figura quer dizer praça.",
+      "invite": "Expliquem um sinal a quem não participou da escolha.",
+      "signs": ["quadrado", "prato"]
+    },
+    {
+      "title": "Caminho de volta",
+      "story": "A volta começa onde a ida terminou. A seta mudou de sentido.",
+      "invite": "Troquem início e chegada num desenho.",
+      "signs": ["arvore", "seta", "janela"]
+    },
+    {
+      "title": "Guia por um dia",
+      "story": "Agora é a visita quem mostra a rua para o adulto.",
+      "invite": "O adulto segue a indicação da criança, mesmo que invente outra rua.",
+      "signs": ["seta", "triangulo"]
+    },
+    {
+      "title": "Casa, enfim",
+      "story": "O mapa dobra e repousa. A rua continua no faz de conta.",
+      "invite": "Escolham um marco para lembrar a visita.",
+      "signs": ["janela", "lua"]
+    }
+  ],
+  "nivel-5": [
+    {
+      "title": "Envelope na mesa",
+      "story": "Uma carta sem destino esperava na mesa do correio.",
+      "invite": "Onde escrever o nome de quem vai receber?",
+      "signs": ["carta", "banco"]
+    },
+    {
+      "title": "Nome de flor",
+      "story": "A primeira carta vai para a Flor. Como reconhecer seu envelope?",
+      "invite": "Inventem uma marca e ditem o nome a um adulto.",
+      "signs": ["flor", "carta"]
+    },
+    {
+      "title": "Nome de folha",
+      "story": "A Folha também vai receber. Ela escolhe outro sinal.",
+      "invite": "Compare as duas marcas, sem exigir escrita convencional.",
+      "signs": ["folha", "carta"]
+    },
+    {
+      "title": "Por dentro",
+      "story": "Dentro do envelope cabe um desenho que só a Flor vai conhecer.",
+      "invite": "Imaginem uma mensagem sem mostrá-la ainda.",
+      "signs": ["carta", "flor"]
+    },
+    {
+      "title": "Por fora",
+      "story": "O lado de fora conta para onde ir. Não precisa revelar a surpresa.",
+      "invite": "Separem a função do endereço da função da mensagem.",
+      "signs": ["carta", "seta"]
+    },
+    {
+      "title": "Dois envelopes juntos",
+      "story": "A chuva imaginária apagou um dos sinais. O carteiro não adivinha.",
+      "invite": "Como descobrir o destino sem abrir a carta de outra pessoa?",
+      "signs": ["gota", "carta", "carta"]
+    },
+    {
+      "title": "Pergunta à remetente",
+      "story": "A remetente reconheceu seu desenho e refez o sinal.",
+      "invite": "Peçam uma confirmação antes de levar a carta.",
+      "signs": ["folha", "carta"]
+    },
+    {
+      "title": "A fila das entregas",
+      "story": "A Flor fica perto da ponte. A Folha espera junto da árvore.",
+      "invite": "Escolham por qual entrega começar.",
+      "signs": ["ponte", "arvore"]
+    },
+    {
+      "title": "Um carimbo inventado",
+      "story": "Uma roda desenhada marca que a carta já passou pela mesa.",
+      "invite": "Inventem um carimbo de papel, sem confundi-lo com o destino.",
+      "signs": ["circulo", "carta"]
+    },
+    {
+      "title": "Pronta para sair",
+      "story": "A bolsa fecha. O caminho começa fora do envelope.",
+      "invite": "Digam a quem pertence uma das cartas ou apontem seu sinal.",
+      "signs": ["carta", "seta"]
+    },
+    {
+      "title": "Cinco cartas",
+      "story": "Na mesa há cinco cartas esperando. A maleta leva só duas de cada vez.",
+      "invite": "Desenhem cinco marcas grandes no papel.",
+      "signs": ["carta", "carta", "carta", "carta", "carta"]
+    },
+    {
+      "title": "A primeira dupla",
+      "story": "Duas cartas entram na maleta. A mesa parece mais vazia.",
+      "invite": "Separem a dupla e mostrem o que ficou.",
+      "signs": ["carta", "carta", "banco"]
+    },
+    {
+      "title": "Três esperam",
+      "story": "A maleta saiu, mas três cartas continuam na mesa.",
+      "invite": "Contem só as que ainda não foram levadas.",
+      "signs": ["carta", "carta", "carta"]
+    },
+    {
+      "title": "Outra viagem",
+      "story": "A maleta volta vazia e escolhe mais duas.",
+      "invite": "Formem a segunda dupla sem repetir a primeira entrega.",
+      "signs": ["carta", "carta"]
+    },
+    {
+      "title": "A que ficou",
+      "story": "Uma carta aguarda sozinha. Ninguém esqueceu dela.",
+      "invite": "Aponte a última carta e planeje sua viagem.",
+      "signs": ["carta", "banco"]
+    },
+    {
+      "title": "Três saídas",
+      "story": "Duas, duas e uma: todas atravessaram a porta.",
+      "invite": "Marquem cada viagem, não uma viagem para cada carta.",
+      "signs": ["seta", "seta", "seta"]
+    },
+    {
+      "title": "Um recibo",
+      "story": "A Folha desenhou uma marca por carta recebida.",
+      "invite": "Inventem um sinal de entrega diferente do endereço.",
+      "signs": ["folha", "carta"]
+    },
+    {
+      "title": "A conta de volta",
+      "story": "A mesa vazia não diz sozinha quantas cartas chegaram.",
+      "invite": "Juntem os registros das três viagens.",
+      "signs": ["banco", "carta"]
+    },
+    {
+      "title": "Outra maleta",
+      "story": "Se coubessem três, a primeira viagem seria diferente.",
+      "invite": "Brinquem com grupos de três e dois no papel.",
+      "signs": ["carta", "carta", "carta"]
+    },
+    {
+      "title": "Fim da rodada",
+      "story": "As cartas estão distribuídas. A maleta descansa para amanhã.",
+      "invite": "Recontem a viagem como uma história, sem precisar escrever números.",
+      "signs": ["carta", "lua"]
+    },
+    {
+      "title": "Primeiro marco",
+      "story": "O carteiro sai da janela da escola com um mapa novo.",
+      "invite": "Mostrem o começo antes de andar.",
+      "signs": ["janela", "seta"]
+    },
+    {
+      "title": "A ponte",
+      "story": "Antes de chegar à árvore ele cruza a ponte pequena.",
+      "invite": "Façam a travessia com o dedo.",
+      "signs": ["janela", "ponte"]
+    },
+    {
+      "title": "Sombra da árvore",
+      "story": "Depois da ponte vem a árvore. Sua sombra cobre um banco.",
+      "invite": "O que o carteiro viu antes da árvore?",
+      "signs": ["ponte", "arvore", "banco"]
+    },
+    {
+      "title": "A pausa no banco",
+      "story": "No banco o carteiro verifica o endereço sem abrir a mensagem.",
+      "invite": "Escolham qual sinal procurar no mapa.",
+      "signs": ["banco", "carta"]
+    },
+    {
+      "title": "Uma seta faltou",
+      "story": "Do banco saem dois caminhos. A seta sumiu do papel.",
+      "invite": "Decidam que pergunta fazer em vez de adivinhar.",
+      "signs": ["banco", "seta", "seta"]
+    },
+    {
+      "title": "Ajuda da Folha",
+      "story": "A Folha aponta a janela do outro lado da árvore.",
+      "invite": "Acrescentem ao desenho um marco que ajude a decidir.",
+      "signs": ["folha", "arvore", "janela"]
+    },
+    {
+      "title": "O caminho de ida",
+      "story": "Janela, ponte, árvore, banco. O mapa guarda a ordem.",
+      "invite": "Reproduzam a ordem em voz, gesto ou desenho.",
+      "signs": ["janela", "ponte", "arvore", "banco"]
+    },
+    {
+      "title": "A volta começa",
+      "story": "Partindo do banco, o primeiro marco da volta já não é a janela.",
+      "invite": "Qual marco se encontra antes de voltar à ponte?",
+      "signs": ["banco", "arvore", "ponte"]
+    },
+    {
+      "title": "Outra perspectiva",
+      "story": "Quem espera na janela vê o carteiro chegar de outro lado.",
+      "invite": "Girem o papel sem trocar a ordem dos marcos reais.",
+      "signs": ["janela", "arvore"]
+    },
+    {
+      "title": "Um mapa para amanhã",
+      "story": "A ida e a volta ganharam setas diferentes.",
+      "invite": "Expliquem uma das setas a alguém que não viu a brincadeira.",
+      "signs": ["seta", "ponte", "seta"]
+    },
+    {
+      "title": "Uma carta voltou",
+      "story": "Chegou resposta da Flor. Tem um desenho de roda e um banco.",
+      "invite": "Contem o que se vê antes de imaginar o que quer dizer.",
+      "signs": ["flor", "carta", "banco"]
+    },
+    {
+      "title": "Um convite?",
+      "story": "A Folha acha que a Flor quer brincar, mas falta saber onde.",
+      "invite": "Formulem uma pergunta sobre o desenho.",
+      "signs": ["folha", "circulo"]
+    },
+    {
+      "title": "A praça aparece",
+      "story": "No outro lado há uma árvore desenhada perto do banco.",
+      "invite": "Conversem sobre como reconhecer esse lugar no mapa.",
+      "signs": ["arvore", "banco"]
+    },
+    {
+      "title": "Falta a hora",
+      "story": "A praça está clara; a hora da roda ainda não.",
+      "invite": "Que sinal distinguiria manhã de noite?",
+      "signs": ["sol", "lua"]
+    },
+    {
+      "title": "Escrever com ajuda",
+      "story": "A criança dita. O adulto escreve as palavras do convite sem trocá-las pelas suas.",
+      "invite": "Escolham a primeira frase em voz ou por desenho.",
+      "signs": ["carta", "flor"]
+    },
+    {
+      "title": "Para quem não viu",
+      "story": "Uma amiga nova não conhece o banco da praça.",
+      "invite": "Acrescentem um marco visível para quem vem da ponte.",
+      "signs": ["ponte", "banco"]
+    },
+    {
+      "title": "Conferir o destino",
+      "story": "O envelope recebe o sinal da amiga. O convite continua lá dentro.",
+      "invite": "Revisem quem convida e quem é convidada.",
+      "signs": ["carta", "folha"]
+    },
+    {
+      "title": "A resposta da roda",
+      "story": "A amiga manda uma roda desenhada com três lugares.",
+      "invite": "Inventem o sentido da resposta e contem como pensaram.",
+      "signs": ["circulo", "prato", "prato"]
+    },
+    {
+      "title": "Um encontro",
+      "story": "As cartas ficam lado a lado. Cada pessoa conta um pedaço do caminho.",
+      "invite": "Vale apontar, narrar ou deixar que o adulto leia.",
+      "signs": ["carta", "ponte", "flor"]
+    },
+    {
+      "title": "O correio descansa",
+      "story": "A última mensagem é um até logo. O jardim guarda lugar para outra história.",
+      "invite": "Escolham qual carta guardar como memória do encontro.",
+      "signs": ["carta", "flor", "lua"]
+    }
+  ]
+}

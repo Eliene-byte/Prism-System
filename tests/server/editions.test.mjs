@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { PDFDocument, PDFName } from 'pdf-lib';
+import { plan, locate } from '../../shared/colecao/anuais/plano.mjs';
+import { compile } from '../../scripts/anuais/compilar.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +12,7 @@ import plates from '../../shared/colecao/pranchas.json' with { type: 'json' };
 import labs from '../../shared/colecao/bancadas.json' with { type: 'json' };
 import { setup, publish } from './helpers.mjs';
 
-test('edição: 5+9+3 volumes distintos, pranchas identificadas, PDF com doze páginas e recurso para cada ano', () => {
+test('edição: 17 PDFs paginados com texto correspondente ao leitor e recursos por ano', async () => {
   const stages = ['infantil', 'iniciais', 'finais', 'medio'];
   assert.deepEqual(
     stages.map((s) => catalog.filter((x) => x.stage === s).length),
@@ -39,12 +43,20 @@ test('edição: 5+9+3 volumes distintos, pranchas identificadas, PDF com doze p�
         paragraphs.add(p);
       }
     }
-    const pdf = readFileSync(new URL(`../../public/livros/${e.id}.pdf`, import.meta.url)).toString(
-      'latin1',
+    const bytes = readFileSync(new URL(`../../public/livros/${e.id}.pdf`, import.meta.url));
+    const pdf = await PDFDocument.load(bytes, { updateMetadata: false }),
+      b2 = compile(e.id),
+      sum = plan(e.id);
+    assert.equal(pdf.getPageCount(), sum.total, e.id);
+    assert.equal(b2.pages.length, sum.total);
+    assert.ok(
+      pdf.catalog.has(PDFName.of('StructTreeRoot')) && pdf.catalog.has(PDFName.of('Outlines')),
     );
-    assert.ok(pdf.startsWith('%PDF'));
-    assert.equal((pdf.match(/\/Type\s*\/Page\b/g) || []).length, 12);
-    assert.ok(pdf.includes('/StructTreeRoot'));
+    assert.ok(
+      pdf.getSubject().endsWith(createHash('sha256').update(JSON.stringify(b2)).digest('hex')),
+      e.id + ' · PDF e páginas digitais divergem',
+    );
+    assert.equal(b2.pages.at(-1).project.title, b.project.title);
     if (e.stage !== 'infantil') {
       const l = labs[e.id];
       assert.ok(l.min <= l.start && l.max >= l.start && l.step > 0 && l.question && l.paper);
@@ -118,4 +130,68 @@ test('um volume pode integrar um roteiro publicado sem abrir permissões nem reg
   const s = await p.ok();
   assert.deepEqual(s.works.find((w) => w.id === id).sequence, ['ano-5', 'horta']);
   assert.deepEqual(s.attempts, []);
+});
+
+test('intervalos contíguos, conteúdo em cada fólio, progressão por idade e cinco matérias de 100 páginas no Fundamental II', () => {
+  const counts = [16, 20, 24, 32, 40, 100, 150, 200, 250, 300, 500, 500, 500, 500, 600, 600, 600];
+  assert.equal(
+    counts.reduce((s, n) => s + n, 0),
+    4932,
+  );
+  for (const [index, e] of catalog.entries()) {
+    const p = plan(e.id),
+      b = compile(e.id),
+      early = e.stage === 'infantil',
+      seen = new Set();
+    assert.equal(p.total, counts[index]);
+    assert.equal(p.count, early ? 4 : 25);
+    assert.equal(locate(e.id, 0), undefined);
+    assert.equal(locate(e.id, p.total + 1), undefined);
+    assert.equal(locate(e.id, 1.5), undefined);
+    if (!early)
+      assert.deepEqual(
+        p.areas.map((a) => a.name),
+        ['Português', 'Matemática', 'Ciências', 'História', 'Geografia'],
+      );
+    let cursor = 1;
+    for (const area of p.areas) {
+      assert.equal(area.first, cursor);
+      assert.equal(area.chapters.length, early ? 4 : 5);
+      if (e.stage === 'finais') assert.equal(area.last - area.first + 1, 100);
+      for (const ch of area.chapters) {
+        assert.equal(ch.first, cursor);
+        if (e.stage === 'finais') assert.equal(ch.last - ch.first + 1, 20);
+        for (; cursor <= ch.last; cursor++) {
+          const f = b.pages[cursor - 1];
+          assert.equal(f.n, cursor);
+          if (e.stage === 'finais') {
+            if (cursor === ch.first) assert.equal(f.kind, 'Abertura de capítulo');
+            if (cursor === ch.last) assert.equal(f.kind, 'Desafio de síntese');
+          }
+          if (f.figure?.kind === 'planta') assert.ok(f.figure.cut < f.figure.h);
+          assert.equal(locate(e.id, cursor).chapter.serial, ch.serial);
+          assert.ok(f.title && f.lead && f.kind);
+          if (early) assert.ok(f.signs.length && f.invite && !f.tasks.length);
+          else {
+            assert.ok(f.text.length && f.tasks.length);
+            for (const t of [...f.tasks, ...(f.worked ? [f.worked] : [])])
+              assert.ok(t.question && t.answer);
+          }
+          const content = JSON.stringify([
+            f.lead,
+            f.text,
+            f.table,
+            f.worked,
+            f.tasks,
+            f.extension,
+            f.invite,
+          ]);
+          assert.ok(!seen.has(content), e.id + ' · página de conteúdo repetida: ' + cursor);
+          seen.add(content);
+        }
+      }
+      assert.equal(cursor, area.last + 1);
+    }
+    assert.equal(cursor, b.total + 1);
+  }
 });

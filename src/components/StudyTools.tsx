@@ -1,3 +1,4 @@
+import { plan } from '../../shared/colecao/anuais/plano.mjs';
 import { useEffect, useRef, useState } from 'react';
 import { foldText, getBook, getLesson, getStage, matchesLesson, orderedLessons } from '../content';
 import { labs, missions } from '../learning/experiments';
@@ -27,11 +28,27 @@ export function SearchPanel({
   const volumes =
     term.length < 2
       ? []
-      : editions.filter((b) =>
-          foldText(
+      : editions.flatMap((b) => {
+          const outline = plan(b.id);
+          // For a discipline/chapter query, take the reader to its first real folio.
+          for (const area of outline.areas) {
+            const chapter = area.chapters.find((ch) => foldText(ch.title).includes(term));
+            const target = foldText(area.name).includes(term) ? area : chapter;
+            if (target)
+              return [
+                {
+                  b,
+                  href: bookHref(b.id, 'pagina/' + target.first),
+                  hint: `${area.name} · p. ${target.first}`,
+                },
+              ];
+          }
+          return foldText(
             `expedições livro ${b.title} ${b.focus} ${b.label} ${shortStage[b.stage]}`,
-          ).includes(term),
-        );
+          ).includes(term)
+            ? [{ b, href: bookHref(b.id), hint: `${outline.total} páginas` }]
+            : [];
+        });
   const online =
     term.length >= 2 &&
     foldText(
@@ -92,15 +109,15 @@ export function SearchPanel({
             </a>
           );
         })}
-        {volumes.map((b) => (
-          <a key={b.id} href={bookHref(b.id)} onClick={onFollow}>
+        {volumes.map(({ b, href, hint }) => (
+          <a key={b.id} href={href} onClick={onFollow}>
             <span className="result-icon">
               <Icon name="books" size={20} />
             </span>
             <span>
               <strong>{b.title}</strong>
               <small>
-                Livro · {shortStage[b.stage]} · {b.label}
+                Livro · {shortStage[b.stage]} · {b.label} · {hint}
               </small>
             </span>
             <Icon name="arrow" size={16} />

@@ -1,78 +1,96 @@
 # Expedições · livros por ano
 
-**17 livros temáticos originais em português brasileiro**, do Nível 1 da Educação Infantil à 3ª série do Ensino Médio. A edição impressa tem 12 páginas por volume (204 no conjunto). Em cada um há abertura, sumário, duas pranchas, quatro capítulos com leitura e investigação, quatro ateliês de aplicação, projeto integrador, glossário, propostas comentadas e créditos. Os ateliês acrescentam um documento ou situação, pistas, uma questão nova, conferência e extensão — não são capas ou páginas de amostra.
+**Edição 02: 17 livros, 4.932 páginas, da Educação Infantil ao Ensino Médio.** Cada ano tem um volume próprio. Uma página no leitor corresponde à mesma página física no PDF; a identificação do livro, os índices, as pistas e os créditos entram nos fólios, sem introduzir capas extras nem deslocar capítulos.
+
+| Etapa | Páginas por volume, na ordem dos anos | Total da etapa |
+|---|---|---:|
+| Infantil · Níveis 1–5 | 16, 20, 24, 32, 40 | 132 |
+| Fundamental I · 1º–5º ano | 100, 150, 200, 250, 300 | 1.000 |
+| Fundamental II · 6º–9º ano | **500 em cada ano** | **2.000** |
+| Médio · 1ª–3ª série | 600 em cada série | 1.800 |
 
 ## Como experimentar
 
-1. Na mesa inicial, abra **Escolha o livro do seu ano** ou **Livros por ano** (`#/livros`). Em **Qual é o seu ano?**, escolha e confirme **Estudar neste ano**. Abrir uma capa da estante **sem** confirmar a escolha permite consultar o livro sem trocar a preferência.
-2. Para experimentar a primeira infância, escolha **Nível 2 — O jardim faz eco**. Ouça a acolhida, escolha **Brincar agora**, toque em **Ouvir a sequência** e faça o eco. O som não liga sozinho. As figuras, a orientação escrita e a possibilidade de apontar para que um adulto toque permitem brincar sem velocidade, leitura autônoma, fala ou microfone. Nos níveis iniciais as propostas se destinam ao encontro da criança com um adulto, inclusive no papel e fora da tela.
-3. No **5º ano**, teste quantos litros faltam no reservatório ao mudar a fração cheia. Na **3ª série**, altere o número de fontes fracas detectadas e estime a composição do catálogo. A simulação permite conferir a própria previsão **ou** explorar a explicação sem responder. O Médio pede justificativas e discussão dos limites; não reutiliza um jogo infantil com outro rótulo.
-4. No leitor, **Examinar imagem inteira** abre a prancha sem o recorte da capa. Os capítulos permitem experimentar, abrir pistas, registrar uma resposta opcional (exceto na roda infantil) e marcar explicitamente a conclusão. Abrir não significa concluir. No projeto, guarde um registro ou, na primeira infância, a memória do encontro pelo adulto. A mesa retoma o último capítulo visitado ainda não concluído; se ele estiver concluído, procura o primeiro pendente. Com todos concluídos, oferece o projeto.
-5. **Trocar de ano** não apaga o trabalho de outro volume. **Portal completo** conserva a mesa e as ferramentas anteriores; **Voltar à mesa sem ano** remove o modo por ano sem apagar registros.
-6. Para imprimir, use **Baixar livro em PDF** na ficha. A abertura do catálogo também oferece **Baixar os 17 livros (ZIP)**, organizado por etapa. O ZIP é recomposto no build a partir dos mesmos PDFs: não é necessário copiar ou imprimir páginas da aplicação.
+1. Na mesa, abra **Livros por ano** (`#/livros`). Escolha uma capa para consultar sem mudar de ano. Para adotar o ano, use **Estudar neste ano** na estante ou **Usar este ano na minha mesa** na ficha.
+2. Abra o **6º ano**. Em **Sumário por matéria**, Matemática mostra as páginas **101–200**. Abra o primeiro capítulo: a página 101, *Duas fileiras que fecham*, traz um problema de divisibilidade, o exemplo comentado e uma investigação independente. **Página anterior** volta à última página de Português. **Ver esta página no PDF** abre o mesmo fólio.
+3. Em **Ir à página**, indique um número de 1 até o total do volume. A leitura guarda automaticamente a **última página aberta com sucesso**. Reabrir **Continuar leitura** volta a ela, mesmo que o capítulo já esteja marcado. Visitar não conclui: a marca de conclusão é uma escolha explícita. Cada página não infantil tem um caderno opcional, com conferência separada da tentativa.
+4. No **Nível 1**, leia em voz alta *Cadê o pato?* com uma criança. Cada página tem uma pequena cena, figuras e um convite; a criança pode só olhar. O adulto pode virar a página, fechar o livro ou usar **Brincar agora**. A voz de acolhida e as instruções dos jogos só tocam por escolha, sem pedir microfone. Os níveis organizam o material, não são uma prescrição rígida de idade.
+5. No **5º ano**, teste a bancada do reservatório. Na **3ª série**, altere a detecção de fontes fracas na bancada do catálogo estelar. O projeto do volume aparece também na **última página impressa**. **Oficinas da primeira edição** conserva as quatro leituras temáticas, os ateliês e seus registros antigos. São complementos, não páginas contadas duas vezes.
+6. **Baixar livro em PDF** salva um volume; **Baixar os 17 livros (ZIP)** salva os mesmos PDFs, separados por etapa, com índice textual. O ZIP não contém contas, notas ou respostas de estudantes.
 
-![Estante digital da coleção Expedições](expedicoes/estante.webp)
+![Estante dos livros por ano](expedicoes/estante.webp)
+
+## Estrutura do Fundamental II
+
+Em **cada** um dos quatro livros: **5 matérias × 5 capítulos × 20 páginas = 500 páginas**. Os intervalos se repetem, **os capítulos e casos mudam com o ano**.
+
+| Matéria | Fólios | Inícios dos cinco capítulos |
+|---|---:|---|
+| Português | 1–100 | 1, 21, 41, 61, 81 |
+| Matemática | 101–200 | 101, 121, 141, 161, 181 |
+| Ciências | 201–300 | 201, 221, 241, 261, 281 |
+| História | 301–400 | 301, 321, 341, 361, 381 |
+| Geografia | 401–500 | 401, 421, 441, 461, 481 |
+
+Por exemplo, a página 101 abre **divisibilidade e repartições** no 6º, **inteiros e variações** no 7º, **potências e escalas** no 8º e **notação científica** no 9º. Em Ciências, a abertura da matéria passa de **misturas** a **equilíbrio de alavancas**, **potência e consumo** e **escalas do Sistema Solar**. Cada um desses 100 capítulos tem uma abertura e termina com um **desafio de síntese próprio**, não com outra versão numérica do exemplo inicial. Entre eles há leituras, comparações, problemas resolvidos e séries de aplicação com dados variados. No 6º ano, por exemplo, o capítulo iniciado na página 101 fecha na página 120 com as fitas de 48 e 60 cm: cortar em pedaços iguais e encontrar marcas coincidentes exigem raciocínios diferentes.
+
+![Leitor do sexto ano na primeira página de Matemática](expedicoes/leitor.webp)
 
 ## Índice da edição
 
-| Etapa / ano | PDF integral | Projeto de fechamento |
-|---|---|---|
-| Infantil · Nível 1 | [Cadê o pato?](../public/livros/nivel-1.pdf) | O livro de aparecer |
-| Infantil · Nível 2 | [O jardim faz eco](../public/livros/nivel-2.pdf) | O concerto pequenino |
-| Infantil · Nível 3 | [Um campo cheio de pares](../public/livros/nivel-3.pdf) | Um piquenique para todos |
-| Infantil · Nível 4 | [A visita das formas](../public/livros/nivel-4.pdf) | A rua de papel |
-| Infantil · Nível 5 | [O correio das flores](../public/livros/nivel-5.pdf) | A entrega dos convites |
-| Fundamental · 1º ano | [A rua dos nomes](../public/livros/ano-1.pdf) | O guia da nossa rua |
-| Fundamental · 2º ano | [Notícias do quintal](../public/livros/ano-2.pdf) | O jornal de uma folha |
-| Fundamental · 3º ano | [O museu das sombras](../public/livros/ano-3.pdf) | Exposição sem vitrine |
-| Fundamental · 4º ano | [Cartógrafos do caminho](../public/livros/ano-4.pdf) | O mapa que aceita revisão |
-| Fundamental · 5º ano | [A cidade de toda a água](../public/livros/ano-5.pdf) | O boletim das águas |
-| Fundamental · 6º ano | [O arquivo das pedras](../public/livros/ano-6.pdf) | Dossiê de uma paisagem |
-| Fundamental · 7º ano | [A arquitetura do comum](../public/livros/ano-7.pdf) | Memorial de um abrigo |
-| Fundamental · 8º ano | [O jornal da energia](../public/livros/ano-8.pdf) | Uma edição verificável |
-| Fundamental · 9º ano | [Vestígios de um planeta](../public/livros/ano-9.pdf) | Laudo da trilha |
-| Médio · 1ª série | [A cidade em função do Sol](../public/livros/serie-1.pdf) | Parecer para um pátio habitável |
-| Médio · 2ª série | [O clima em quatro quadros](../public/livros/serie-2.pdf) | Nota técnica sobre mudança |
-| Médio · 3ª série | [Um céu de dados](../public/livros/serie-3.pdf) | Defesa de uma escolha de pesquisa |
+| Ano | Páginas | PDF integral | Projeto |
+|---|---:|---|---|
+| Nível 1 | 16 | [Cadê o pato?](../public/livros/nivel-1.pdf) | O livro de aparecer |
+| Nível 2 | 20 | [O jardim faz eco](../public/livros/nivel-2.pdf) | O concerto pequenino |
+| Nível 3 | 24 | [Um campo cheio de pares](../public/livros/nivel-3.pdf) | Um piquenique para todos |
+| Nível 4 | 32 | [A visita das formas](../public/livros/nivel-4.pdf) | A rua de papel |
+| Nível 5 | 40 | [O correio das flores](../public/livros/nivel-5.pdf) | A entrega dos convites |
+| 1º ano | 100 | [A rua dos nomes](../public/livros/ano-1.pdf) | O guia da nossa rua |
+| 2º ano | 150 | [Notícias do quintal](../public/livros/ano-2.pdf) | O jornal de uma folha |
+| 3º ano | 200 | [O museu das sombras](../public/livros/ano-3.pdf) | Exposição sem vitrine |
+| 4º ano | 250 | [Cartógrafos do caminho](../public/livros/ano-4.pdf) | O mapa que aceita revisão |
+| 5º ano | 300 | [A cidade de toda a água](../public/livros/ano-5.pdf) | O boletim das águas |
+| 6º ano | 500 | [O arquivo das pedras](../public/livros/ano-6.pdf) | Dossiê de uma paisagem |
+| 7º ano | 500 | [A arquitetura do comum](../public/livros/ano-7.pdf) | Memorial de um abrigo |
+| 8º ano | 500 | [O jornal da energia](../public/livros/ano-8.pdf) | Uma edição verificável |
+| 9º ano | 500 | [Vestígios de um planeta](../public/livros/ano-9.pdf) | Laudo da trilha |
+| 1ª série | 600 | [A cidade em função do Sol](../public/livros/serie-1.pdf) | Parecer para um pátio habitável |
+| 2ª série | 600 | [O clima em quatro quadros](../public/livros/serie-2.pdf) | Nota técnica sobre mudança |
+| 3ª série | 600 | [Um céu de dados](../public/livros/serie-3.pdf) | Defesa de uma escolha de pesquisa |
 
-## O que muda com o ano
+## O que muda no conteúdo
 
-| Fase | Experiência principal |
-|---|---|
-| Infantil, Nível 1 | História breve, acolhida, mediação e pareamento entre duas formas; gesto e olhar valem como participação. |
-| Infantil, Níveis 2–5 | Eco de símbolos e som, correspondência um a um com figuras marcáveis, continuação de padrões e comunicação por desenhos. O conjunto de jogos, a pista inicial, o número de escolhas e a complexidade variam. |
-| Fundamental, 1º e 2º | Primeiras leituras, participação oral ou escrita, jogos como apoio e bancadas de janelas e pousos. |
-| Fundamental, 3º–5º | Mãos à obra, leitura de régua, escala de mapa e partes do reservatório; registro e revisão com apoio opcional. |
-| Fundamental, 6º–9º | Investigação de fontes e modelos: tempo geológico, borda com área fixa, energia ou rapidez com pausa. |
-| Médio, 1ª–3ª | Casos com hipóteses, previsão, cálculo, contraexemplo ou objeção: custos de cobertura, albedo e viés de detecção. |
+- **Infantil:** quatro histórias por volume, em 132 cenas ilustradas no conjunto. A proposta passa de atenção compartilhada e presença/ausência a ritmo, correspondência, contorno, mapas e mensagens. Texto curto, desenho vetorial legível, mediação e brincadeira corporal em lugar de prova ou campo obrigatório de escrita.
+- **Fundamental I:** as cinco matérias têm, respectivamente, 20, 30, 40, 50 e 60 páginas **cada uma** do 1º ao 5º ano. Leitura acompanhada, sílabas, bilhetes, contagens, pequenas plantas e fontes da vida cotidiana dão lugar a interpretação, medidas, frações e argumentação. Jogos ainda estão disponíveis no 1º e 2º anos.
+- **Fundamental II:** cinco disciplinas por livro, com aberturas conceituais, exemplos, tabelas, leitura de fontes, questões e respostas explicadas. Em Matemática, Ciências e Geografia, as séries de problemas usam modelos e dados de exercício explicitados; as coordenadas municipais consultadas têm fonte identificada. As leituras históricas cruzam recortes, evidência e limite de interpretação.
+- **Médio:** 120 páginas por matéria, cinco capítulos de 24. Os casos exigem explicitar hipóteses e incerteza: domínio de uma função, modelos térmicos, fontes e recortes de arquivo, probabilidade condicional e viés de seleção. O portal mantém as bancadas e o projeto integrador distintos por série.
 
-![Brincadeira de pareamento no nível inicial](expedicoes/brincadeira.webp) ![Bancada de amostragem do Ensino Médio](expedicoes/bancada.webp)
+![Leitura ilustrada no celular](expedicoes/roda.webp) ![Brincadeira de pareamento](expedicoes/brincadeira.webp)
 
-**Rotas:** `#/livros`, `#/livros?etapa=medio`, `#/livros/<id>`, `#/livros/<id>/1` a `/4`, `/projeto`, `/brincar` (Infantil e primeiros dois anos) e `/bancada` (Fundamental e Médio). A busca global aceita título, assunto editorial e rótulo do ano. IDs, etapas e PDFs vêm do [catálogo](../shared/colecao/catalogo.json); os 21 itens do acervo multimídia anterior continuam disponíveis.
+**Endereços:** `#/livros?etapa=finais`, `#/livros/<id>`, `#/livros/<id>/pagina/<n>`, `/projeto`, `/brincar` e `/bancada`. Os endereços antigos `/1` a `/4` continuam apontando para as oficinas, **não** são remapeados para as páginas 1–4. A busca do portal reconhece ano, título, matéria e título de capítulo; um resultado disciplinar pode levar direto ao fólio. **Portal completo**, **Trocar de ano**, **Voltar à mesa sem ano** e os 21 materiais multimídia anteriores continuam disponíveis.
 
-## Turma, privacidade e uso sem rede
+## Conta, turma e estudo sem rede
 
-A coordenação pode definir o ano na abertura ou em **Secretaria → Quadro de turmas**. O servidor só aceita anos da etapa correspondente. Quando a matrícula de estudante indica um único ano explícito, ele é a recomendação da mesa. Não se deduz ano por nome da turma, idade, desempenho ou perfil da família. Turmas antigas continuam funcionando sem ano; anos conflitantes não produzem uma suposição. Uma preferência pessoal prevalece e pode voltar a **Seguir o ano da turma**. O docente pode adicionar um livro na **Sequência de materiais** de uma publicação, sem transformar o progresso individual em nota.
+A coordenação pode informar o ano em **Secretaria → Quadro de turmas**. Um único ano explícito nas matrículas orienta a mesa, sem inferência pela idade. A preferência pessoal pode sobrepor o ano ou voltar a **Seguir o ano da turma**. Docentes podem indicar um volume em uma sequência de materiais. Ler ou marcar um capítulo não produz nota escolar.
 
-O servidor guarda a associação da *turma* ao ano; não recebe as respostas, as tentativas dos jogos ou os registros pessoais da coleção. Ano escolhido, posição, conclusões por capítulo e registros (até 2.500 caracteres cada) ficam no navegador em `prisma:expedicoes:v1:<escopo>`, separados por visitante/conta. Sem armazenamento gravável, sobrevivem às mudanças de página naquela sessão. Sair da conta não transfere os registros para o visitante.
+Em `prisma:expedicoes:v1:<escopo>`, a preferência, a página retomada, as conclusões e as anotações de até 2.500 caracteres são separadas por volume e por visitante/conta. Os marcadores da edição 02 são distintos dos quatro marcadores antigos. Sem armazenamento gravável há memória só para a sessão. A API escolar não recebe esse caderno.
 
-As sete locuções sintetizadas em português brasileiro estão em `public/vozes/`: acolhida, quatro instruções, incentivo para nova tentativa e confirmação. São arquivos de áudio locais, **não** narração integral dos livros nem voz capturada da criança. No eco, os tons são criados localmente por ação do participante e os mesmos símbolos ficam visíveis. Não há ranking, anúncios nem chamada a uma IA para abrir os materiais.
+Em **Perfil → Guardar material sem internet**, o pacote optativo reúne os 17 leitores paginados, PDFs individuais, pranchas, áudios, bancadas e demais recursos públicos (aproximadamente 65 MB). O arquivo ZIP fica fora do cache para não duplicar os PDFs. O worker responde a faixas de bytes em PDF, áudio e vídeo, não intercepta `/api/` e não presume uma identidade escolar offline.
 
-Em **Perfil → Guardar material sem internet**, o pacote optativo inclui os leitores, 17 PDFs individuais, 20 pranchas e sete MP3s. O ZIP conjunto só é baixado por demanda com conexão para não duplicar os PDFs no cache. O worker responde a faixas de bytes de áudio/vídeo e não guarda `/api/`. Contas e matrícula precisam de rede; uma reabertura offline sem sessão confirmada não assume a identidade do último estudante.
+## Fontes e direitos
 
-## Fontes visuais
+- **Texto e atividades:** as sequências, aberturas, fichas de história e oficinas de redação são do Prisma. Os excertos identificados de *Dom Casmurro*, *Memórias Póstumas de Brás Cubas*, *Papéis Avulsos* e *Histórias sem Data*, de **Machado de Assis (1839–1908)**, são textos em domínio público, não textos novos do Prisma. A [antologia comentada](../shared/colecao/anuais/literatura.json) identifica o trecho e a transcrição consultada, a partir da [distribuição de textos do acervo Machado/MEC](https://github.com/luxedo/dataset-machado-de-assis/tree/a13ca4a72f268f46db64804a67930d4c0f6db8e7). Não foi incorporado o software desse repositório.
+- **História:** o [arquivo de estudos](../shared/colecao/anuais/arquivo.json) distingue enquadramento temporal, explicação e limites; as referências de contextualização apontam para revisões fixas dos verbetes da Wikipédia, não se apresentam como fontes primárias nem reproduzem livros comerciais. Os pequenos arquivos de memórias locais usados para exercitar comparação são fictícios e identificados como tais.
+- **Geografia:** [seleção de 41 pontos municipais](../shared/colecao/anuais/lugares.json) do [cadastro de Kelvin S. do Prado](https://github.com/kelvins/municipios-brasileiros/blob/503e2f70bbf1b4b7ec0b1f68b09086ccc38fe861/csv/municipios.csv), [MIT](../shared/colecao/anuais/LICENCA-coordenadas.txt). Coordenadas arredondadas a centésimos de grau; pontos não representam limites municipais. Os demais números dos modelos simulados não são apresentados como medições reais desses municípios.
+- **Arte:** 20 pranchas locais de 975 a 1.920 px de largura. A [ficha por imagem](../shared/colecao/pranchas.json) identifica criador, arquivo em revisão fixa, licença, descrição e transformação. As imagens em domínio público/CC0 estão identificadas individualmente nos READMEs do WordPress [Twenty Twenty-Two](https://github.com/WordPress/wordpress-develop/blob/174722c6a764c29f2db4d8a424b042497646c63e/src/wp-content/themes/twentytwentytwo/readme.txt), [Twenty Twenty-Four](https://github.com/WordPress/wordpress-develop/blob/174722c6a764c29f2db4d8a424b042497646c63e/src/wp-content/themes/twentytwentyfour/readme.txt) e [Twenty Twenty-Five](https://github.com/WordPress/wordpress-develop/blob/174722c6a764c29f2db4d8a424b042497646c63e/src/wp-content/themes/twentytwentyfive/readme.txt); as pranchas científicas usam edições determinadas de [Astronomy 2e](https://github.com/openstax/osbooks-astronomy/blob/63157f370b09c06a4cc12832384aaaf4de1ced3b/LICENSE) e [Biology 2e](https://github.com/openstax/osbooks-biology-bundle/blob/d2779c2edfb435e75047325434fe2fe93d5aa120/LICENSE) sob CC BY 4.0, com o crédito de cada figura. As sequências vetoriais infantis são desenhos originais. Há também 491 esquemas nas páginas do Fundamental e do Médio: barras de fração, plantas, triângulos, gráficos, cadeias alimentares e malhas de orientação. São gerados a partir dos dados do próprio exercício, com descrição textual, sem depender só de cor.
+- **Voz:** sete locuções locais em pt-BR, de acolhida, instrução e encorajamento nos jogos; não se trata de narração integral. Nada toca automaticamente e a criança não precisa gravar voz.
 
-São **20 reproduções locais**, com faixa de 975 a 1.920 pixels de largura, preservando os detalhes disponíveis na edição de origem; não são resultados de busca usados sem verificação. A [ficha por imagem](../shared/colecao/pranchas.json) traz arquivo em revisão fixa, crédito, registro da licença, descrição em português, dimensão e transformação. A capa digital pode enquadrar a foto; o leitor tem acesso à imagem integral e o PDF não a corta.
-
-- Gravuras, botânica, paisagens e arquitetura: os READMEs oficiais de [Twenty Twenty-Two](https://github.com/WordPress/wordpress-develop/blob/174722c6a764c29f2db4d8a424b042497646c63e/src/wp-content/themes/twentytwentytwo/readme.txt), [Twenty Twenty-Four](https://github.com/WordPress/wordpress-develop/blob/174722c6a764c29f2db4d8a424b042497646c63e/src/wp-content/themes/twentytwentyfour/readme.txt) e [Twenty Twenty-Five](https://github.com/WordPress/wordpress-develop/blob/174722c6a764c29f2db4d8a424b042497646c63e/src/wp-content/themes/twentytwentyfive/readme.txt) identificam as imagens utilizadas como **CC0/domínio público**. A licença do código do tema não foi usada como licença das imagens.
-- Registros científicos: figuras creditadas, entre outros, a NASA, ESA, NOAA e USGS, nas edições específicas de [Astronomy 2e](https://github.com/openstax/osbooks-astronomy/blob/63157f370b09c06a4cc12832384aaaf4de1ced3b/LICENSE) e [Biology 2e](https://github.com/openstax/osbooks-biology-bundle/blob/d2779c2edfb435e75047325434fe2fe93d5aa120/LICENSE) da OpenStax/Rice University sob **CC BY 4.0**. A ficha liga também o módulo com a legenda e o crédito de cada figura. Não se presume que versões posteriores tenham a mesma licença ou que todo material da NASA ou de terceiros seja livre.
-
-Os números usados em modelos didáticos fictícios não são medições extraídas das fotografias. Não há reprodução de apostilas, imagens, bancos ou marca de editora comercial; a referência é a organização de uma sequência didática. Os volumes são completos como percursos temáticos, **não** alegam cobrir todo o currículo anual, certificação BNCC, equivalência ao SAS ou endosso das fontes.
+As quantidades de páginas são escolhas editoriais. A organização por ano **não certifica cobertura integral da BNCC**, equivalência ao SAS ou endosso por editora, instituição ou fonte visual.
 
 ## Manutenção e verificação
 
-- Texto e oficinas: `shared/colecao/{volumes,oficinas,bancadas}.json`; imagens: `public/pranchas/`; PDFs publicados: `public/livros/`. Alterar a fonte editorial exige regenerar os PDFs correspondentes.
-- `npm ci && npm run build` prepara ZIP/worker e serve a edição publicada sem precisar de ferramentas de impressão. Para **reeditar PDFs**, é necessário Chromium do Playwright e ImageMagick (`convert`): `npx playwright install chromium && npm run livros:pdf`. `PRISMA_TEST_CHROMIUM` pode apontar para outro Chromium local. O gerador verifica o espaço em cada página, incorpora fontes e gera PDFs com texto selecionável, estrutura e links.
-- `tests/server/editions.test.mjs` e `tests/editions.spec.ts` cobrem estrutura, artefatos, permissão de secretaria, matrículas distintas/conflitantes, roteiros, leitura, todas as bancadas, jogos, som real, persistência, sessão sem armazenamento e cache offline. Asserções não dependem de conta ou mídia externa.
+O [plano editorial](../shared/colecao/anuais/plano.mjs) define intervalos fechados de base 1. [Programa](../shared/colecao/anuais/programa.json), [aberturas](../shared/colecao/anuais/aberturas.json) e [desafios de síntese do Fundamental II](../shared/colecao/anuais/fechos.json), [portais das matérias](../shared/colecao/anuais/porticos.json), cenas, fontes, repertórios e [compositores de exercícios](../scripts/anuais) alimentam tanto o papel quanto o leitor. O aluno baixa o texto de um volume por vez; a geração é local e determinística, não depende de conta, serviço de IA ou chamada externa.
 
-Na verificação desta edição, passaram **34 testes de servidor/conteúdo + 100 fluxos Playwright** do portal. Os 17 PDFs foram abertos por um leitor de PDF: 204 páginas com texto, sumários, imagens, oficinas nos fólios esperados e links de crédito. A inspeção automatizada de 14 estados da coleção em 320 e 1.360 px não apontou transbordamento horizontal, exceções JavaScript nem violações nos critérios A/AA verificados pelo axe; isso não substitui avaliação pedagógica ou auditoria humana de acessibilidade.
+- `npm ci && npm run build`: prepara os JSONs do leitor, o ZIP e o worker a partir dos PDFs publicados. `npm start` serve a distribuição. `npm run dev` também prepara os arquivos de leitura.
+- `npm run livros:leitor`: recompõe somente os fólios digitais. **Mudou uma página?** Refaça também os PDFs com `npx playwright install chromium` e `npm run livros:pdf` (requer ImageMagick `convert`; `PRISMA_TEST_CHROMIUM` pode indicar um Chromium local). O gerador verifica se o conteúdo cabe, inclui texto selecionável, marcadores, links e estrutura; compacta os objetos sem rasterizar as páginas. Guarda nos metadados a impressão SHA-256 da fonte paginada. O ZIP é recomposto automaticamente, sem segunda cópia no Git.
+- `npm test`: além dos fluxos do portal, verifica PDFs reais e impressão da fonte, intervalos completos, conteúdo não duplicado no volume, salto de página, limites, troca de matéria e de identidade, marcadores antigos, jogos, bancadas, cache e recuperação de falha no carregamento. O PDF e o leitor também podem ser comparados depois do build com `python scripts/conferir-livros.py` (opcional; requer PyMuPDF).

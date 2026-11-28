@@ -77,9 +77,9 @@ export default function PublicPack() {
         <Icon name="download" size={15} /> ESTUDO SEM INTERNET
       </span>
       <p>
-        Guarde os 17 livros com PDFs, pranchas e voz dos jogos, além dos cadernos, filmes, Atlas e
-        bancadas (cerca de 24 MB). Contas, entregas, notas e relatórios escolares exigem conexão e
-        não entram no pacote.
+        Guarde a leitura paginada dos 17 livros, os PDFs, as pranchas e a voz dos jogos, além dos
+        cadernos, filmes, Atlas e bancadas (cerca de 65 MB). Contas, entregas, notas e relatórios
+        escolares exigem conexão e não entram no pacote.
       </p>
       {supported ? (
         <button

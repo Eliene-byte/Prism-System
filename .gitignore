@@ -14,3 +14,5 @@ test-results/
 
 # Reproducible bundle of the individually published books (prebuild / predev).
 public/livros/expedicoes-prisma.zip
+# Compiled paginated reader; rebuilt locally from the editorial sources.
+public/leitura/

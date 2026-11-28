@@ -1,0 +1,86 @@
+[
+  {
+    "text": "Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-me, sentou-se ao pé de mim, falou da Lua e dos ministros, e acabou recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus. Sucedeu, porém, que, como eu estava cansado, fechei os olhos três ou quatro vezes; tanto bastou para que ele interrompesse a leitura e metesse os versos no bolso.",
+    "label": "Machado de Assis · Dom Casmurro, cap. I · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/domCasmurro.txt",
+    "question": "O que a cena permite saber sobre o ouvinte e o que ela não permite saber sobre os versos?",
+    "answer": "O narrador diz que estava cansado e fechou os olhos. Ao dizer que os versos talvez não fossem inteiramente maus, ele evita um julgamento seguro sobre a qualidade deles."
+  },
+  {
+    "text": "Não consultes dicionários. Casmurro não está aqui no sentido que eles lhe dão, mas no que lhe pôs o vulgo de homem calado e metido consigo. Dom veio por ironia, para atribuir-me fumos de fidalgo. Tudo por estar cochilando!",
+    "label": "Machado de Assis · Dom Casmurro, cap. I · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/domCasmurro.txt",
+    "question": "Por que o narrador dispensa o dicionário ao se apresentar?",
+    "answer": "Ele precisa explicar um uso particular da alcunha no bairro e a ironia do “Dom”. O significado em circulação naquela história importa mais que uma definição geral."
+  },
+  {
+    "text": "Um dia, há bastantes anos, lembrou-me reproduzir no Engenho Novo a casa em que me criei na antiga Rua de Mata-cavalos, dando-lhe o mesmo aspecto e economia daquela outra, que desapareceu.",
+    "label": "Machado de Assis · Dom Casmurro, cap. II · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/domCasmurro.txt",
+    "question": "Que duas casas estão ligadas pela memória e qual delas poderia aparecer em uma fotografia do presente da narração?",
+    "answer": "A antiga casa da Rua de Mata-cavalos já desapareceu. A do Engenho Novo foi construída para reproduzi-la: uma imagem atual mostraria a reprodução, não o original."
+  },
+  {
+    "text": "O meu fim evidente era atar as duas pontas da vida, e restaurar na velhice a adolescência. Pois, senhor, não consegui recompor o que foi nem o que fui. Em tudo, se o rosto é igual, a fisionomia é diferente.",
+    "label": "Machado de Assis · Dom Casmurro, cap. II · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/domCasmurro.txt",
+    "question": "Que limite da reconstrução aparece entre “rosto” e “fisionomia”?",
+    "answer": "A semelhança exterior da casa não devolve a experiência de quem viveu ali. O próprio narrador reconhece que não recompôs o passado nem a si mesmo."
+  },
+  {
+    "text": "Agora que expliquei o título, passo a escrever o livro. Antes disso, porém, digamos os motivos que me põem a pena na mão.",
+    "label": "Machado de Assis · Dom Casmurro, cap. II · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/domCasmurro.txt",
+    "question": "A narração está mostrando uma cena da juventude ou comentando a organização do livro? Justifique.",
+    "answer": "“Agora que expliquei o título” aponta para o que o leitor acabou de ler. O narrador anuncia os motivos de escrever; ele comenta o próprio relato."
+  },
+  {
+    "text": "A primeira edição destas Memórias Póstumas de Brás Cubas foi feita aos pedaços na Revista Brasileira, pelos anos de 1880. Postas mais tarde em livro, corrigi o texto em vários lugares. Agora que tive de o rever para a terceira edição, emendei ainda alguma coisa e suprimi duas ou três dúzias de linhas.",
+    "label": "Machado de Assis · Memórias Póstumas de Brás Cubas, prólogo da terceira edição · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/memoriasBras.txt",
+    "question": "Que diferença o prólogo estabelece entre publicar em revista e reeditar o livro?",
+    "answer": "O texto passou da publicação em partes ao volume e depois por novas correções e cortes. A edição que chega ao leitor não é uma cópia intocada da primeira."
+  },
+  {
+    "text": "O que faz do meu Brás Cubas um autor particular é o que ele chama “rabugens de pessimismo”. Há na alma deste livro, por mais risonho que pareça, um sentimento amargo e áspero, que está longe de vir de seus modelos. É taça que pode ter lavores de igual escola, mas leva outro vinho.",
+    "label": "Machado de Assis · Memórias Póstumas de Brás Cubas, prólogo · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/memoriasBras.txt",
+    "question": "O que a comparação entre taça e vinho ajuda a distinguir?",
+    "answer": "A forma pode lembrar modelos anteriores, como os enfeites da taça. O sentimento amargo da obra seria outro conteúdo, o vinho da comparação."
+  },
+  {
+    "text": "Que Stendhal confessasse haver escrito um de seus livros para cem leitores, coisa é que admira e consterna. O que não admira, nem provavelmente consternará é se este outro livro não tiver os cem leitores de Stendhal, nem cinqüenta, nem vinte e, quando muito, dez. Dez? Talvez cinco.",
+    "label": "Machado de Assis · Memórias Póstumas de Brás Cubas, “Ao leitor” · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/memoriasBras.txt",
+    "question": "Que efeito produz a contagem decrescente de leitores?",
+    "answer": "O narrador desce de cem para cinquenta, vinte, dez e talvez cinco. A aparente modéstia cria humor e transforma o leitor presente em participante da provocação."
+  },
+  {
+    "text": "Mas eu ainda espero angariar as simpatias da opinião, e o primeiro remédio é fugir a um prólogo explícito e longo. O melhor prólogo é o que contém menos coisas, ou o que as diz de um jeito obscuro e truncado.",
+    "label": "Machado de Assis · Memórias Póstumas de Brás Cubas, “Ao leitor” · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/romance/memoriasBras.txt",
+    "question": "Qual é a graça de elogiar um prólogo curto dentro do próprio prólogo?",
+    "answer": "A voz comenta e encena ao mesmo tempo a dificuldade de se apresentar. O leitor percebe uma distância entre anunciar discrição e gastar linhas para fazê-lo."
+  },
+  {
+    "text": "Avulsos são eles, mas não vieram para aqui como passageiros, que acertam de entrar na mesma hospedaria. São pessoas de uma só família, que a obrigação do pai fez sentar à mesma mesa.",
+    "label": "Machado de Assis · Papéis Avulsos, advertência · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/conto/papeisAvulsos.txt",
+    "question": "Que diferença há entre a imagem da hospedaria e a da família à mesa?",
+    "answer": "Na hospedaria os encontros poderiam ocorrer por acaso. A família sugere parentesco entre os textos e uma escolha de quem os reuniu no volume."
+  },
+  {
+    "text": "As crônicas da vila de Itaguaí dizem que em tempos remotos vivera ali um certo médico, o Dr. Simão Bacamarte, filho da nobreza da terra e o maior dos médicos do Brasil, de Portugal e das Espanhas. Estudara em Coimbra e Pádua.",
+    "label": "Machado de Assis · O alienista, cap. I · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/conto/papeisAvulsos.txt",
+    "question": "A apresentação do médico soa neutra? Observe o tamanho do elogio.",
+    "answer": "O narrador invoca as crônicas e alarga o elogio da vila a países inteiros. Essa hipérbole pede que o leitor examine a autoridade, não que a aceite sem reservas."
+  },
+  {
+    "text": "De todos os contos que aqui se acham há dois que efetivamente não levam data expressa; os outros a têm, de maneira que este título Histórias sem Data parecerá a alguns ininteligível, ou vago. Supondo, porém, que o meu fim é definir estas páginas como tratando, em substância, de coisas que não são especialmente do dia, ou de um certo dia, penso que o título está explicado. E é o pior que lhe pode acontecer, pois o melhor dos títulos é ainda aquele que não precisa de explicação.",
+    "label": "Machado de Assis · Histórias sem Data, advertência · texto em domínio público",
+    "url": "https://github.com/luxedo/dataset-machado-de-assis/blob/a13ca4a72f268f46db64804a67930d4c0f6db8e7/txt/conto/historiasSemData.txt",
+    "question": "Como o autor modifica o sentido de “sem data” depois de reconhecer que vários contos têm data expressa?",
+    "answer": "Ele passa da data escrita para a ideia de assunto não restrito a uma ocasião. Depois ironiza a própria necessidade de explicar o título."
+  }
+]

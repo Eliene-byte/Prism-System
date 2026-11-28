@@ -98,18 +98,20 @@ function parse(hash: string): Route {
     view,
     stage,
     detail:
-      view === 'escola' || view === 'livros' || view === 'inicio'
-        ? path.split('/').slice(1, 3).join('/')
-        : ((view === 'percurso' && id === 'estudar') || view === 'laboratorios') && id && part
-          ? `${id}/${part}`
-          : view === 'acervo' ||
-              view === 'filme' ||
-              view === 'percurso' ||
-              view === 'laboratorios' ||
-              view === 'trilha' ||
-              view === 'assistente'
-            ? id || ''
-            : '',
+      view === 'livros'
+        ? path.split('/').slice(1).join('/')
+        : view === 'escola' || view === 'inicio'
+          ? path.split('/').slice(1, 3).join('/')
+          : ((view === 'percurso' && id === 'estudar') || view === 'laboratorios') && id && part
+            ? `${id}/${part}`
+            : view === 'acervo' ||
+                view === 'filme' ||
+                view === 'percurso' ||
+                view === 'laboratorios' ||
+                view === 'trilha' ||
+                view === 'assistente'
+              ? id || ''
+              : '',
     ...(view === 'escola' && id === 'praticar'
       ? {
           practice: {

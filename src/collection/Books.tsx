@@ -1,3 +1,6 @@
+import { AnnualIndex, AnnualProgress, default as AnnualReader } from './AnnualReader';
+import { SaveResponse } from './Notebook';
+import { plan, locate } from '../../shared/colecao/anuais/plano.mjs';
 import { useEffect, useState } from 'react';
 import volumes from '../../shared/colecao/volumes.json' with { type: 'json' };
 import workshops from '../../shared/colecao/oficinas.json' with { type: 'json' };
@@ -82,61 +85,20 @@ function Download({ e }: { e: Edition }) {
     </a>
   );
 }
-function BookProgress({ e, study }: { e: Edition; study: EditionStudy }) {
+function LegacyProgress({ e, study }: { e: Edition; study: EditionStudy }) {
   const m = study.mark(e.id);
   return (
     <div className="ed-progress">
       <span>
-        <b>{m.done.length}</b> de 4 capítulos concluídos{m.project ? ' · projeto registrado' : ''}
+        <b>{m.done.length}</b> de 4 oficinas complementares concluídas
+        {m.project ? ' · projeto registrado' : ''}
       </span>
-      <progress value={m.done.length} max={4} aria-label={'Progresso de ' + e.title} />
+      <progress
+        value={m.done.length}
+        max={4}
+        aria-label={'Oficinas complementares de ' + e.title}
+      />
     </div>
-  );
-}
-function SaveResponse({
-  study,
-  e,
-  section,
-  label,
-}: {
-  study: EditionStudy;
-  e: Edition;
-  section: string;
-  label: string;
-}) {
-  const saved = study.mark(e.id).notes[section] || '';
-  const [content, setContent] = useState(saved),
-    [message, setMessage] = useState('');
-  return (
-    <form
-      className="ed-notebook"
-      onSubmit={(ev) => {
-        ev.preventDefault();
-        study.note(e.id, section, content);
-        setMessage(content.trim() ? 'Registro guardado.' : 'Registro apagado.');
-      }}
-    >
-      <label>
-        {label}
-        <textarea
-          rows={3}
-          maxLength={2500}
-          value={content}
-          placeholder="Escreva aqui, se quiser…"
-          onChange={(ev) => {
-            setContent(ev.target.value);
-            setMessage('');
-          }}
-        />
-      </label>
-      <div>
-        <button className="ed-button light" type="submit">
-          <Icon name="notes" size={15} />
-          Guardar registro
-        </button>
-        <small role="status">{message || 'Opcional · não é enviado à turma.'}</small>
-      </div>
-    </form>
   );
 }
 function Cover({ e, small = false }: { e: Edition; small?: boolean }) {
@@ -198,11 +160,13 @@ function Shelf({ study, stage }: { study: EditionStudy; stage: StageFilter }) {
             Coleção <em>Expedições</em>
           </h1>
           <p>
-            Um livro para cada ano. Do primeiro gesto à defesa de uma ideia, cada expedição começa
-            de um jeito diferente.
+            Um livro para cada ano: histórias ilustradas na infância, cinco matérias no Fundamental
+            e estudos de caso no Médio. A leitura cresce com o estudante.
           </p>
           <div className="series-count">
-            <b>17</b> volumes <i /> <b>4</b> etapas <i /> Digital + PDF
+            <b>17</b> volumes <i /> <b>4</b> etapas <i />{' '}
+            {editions.reduce((sum, b) => sum + plan(b.id).total, 0).toLocaleString('pt-BR')} páginas
+            · Tela e PDF
           </div>
           <a
             className="ed-text collection-download"
@@ -259,7 +223,7 @@ function Shelf({ study, stage }: { study: EditionStudy; stage: StageFilter }) {
       </section>
       <div className="ed-section-head">
         <div>
-          <span className="ed-eyebrow">CATÁLOGO / EDIÇÃO 01</span>
+          <span className="ed-eyebrow">CATÁLOGO / EDIÇÃO 02</span>
           <h2>Livros por ano</h2>
         </div>
         <span>
@@ -299,6 +263,9 @@ function Shelf({ study, stage }: { study: EditionStudy; stage: StageFilter }) {
                     </span>
                     <h4>{b.title}</h4>
                     <p>{b.focus}</p>
+                    <small className="edition-length">
+                      {plan(b.id).total} páginas · {plan(b.id).count} capítulos
+                    </small>
                     <span className="card-foot">
                       Consultar livro <Icon name="arrow" size={14} />
                     </span>
@@ -309,9 +276,9 @@ function Shelf({ study, stage }: { study: EditionStudy; stage: StageFilter }) {
         </section>
       ))}
       <p className="edition-colophon">
-        Textos e atividades originais Prisma. Os níveis da Educação Infantil organizam a coleção,
-        não são uma tabela obrigatória de idades. Cada volume é um percurso temático
-        interdisciplinar, não uma grade anual de todas as disciplinas. Na abertura:{' '}
+        Atividades Prisma e trechos literários com fonte identificada. Os níveis da Educação
+        Infantil organizam a coleção, não são uma tabela obrigatória de idades. Os percursos por
+        matéria não equivalem a uma certificação de cobertura curricular. Na abertura:{' '}
         <i>Patos na água</i>, de Goyō Hashiguchi, na adaptação CC0 do Twenty Twenty-Two.
       </p>
     </div>
@@ -355,14 +322,17 @@ function Opening({ e, study, home = false }: { e: Edition; study: EditionStudy; 
           </div>
           <h1>{e.title}</h1>
           <p>{home ? mode.intro : b.intro}</p>
+          <div className="annual-spec">
+            <strong>{plan(e.id).total} páginas</strong>
+            <span>·</span>
+            {early
+              ? '4 histórias ilustradas'
+              : `${plan(e.id).areas.length} matérias · ${plan(e.id).count} capítulos`}
+          </div>
           <div className="ed-actions">
             <a className="ed-button" href={bookHref(e.id, dest)}>
               <Icon name="book" size={17} />
-              {dest === 'projeto'
-                ? 'Retomar projeto'
-                : mark.done.length || mark.last !== 1
-                  ? 'Continuar leitura'
-                  : mode.action}
+              {mark.page ? 'Continuar leitura' : mode.action}
             </a>
             {hasGames(e) && (
               <a className="ed-button play" href={bookHref(e.id, 'brincar')}>
@@ -406,34 +376,44 @@ function Opening({ e, study, home = false }: { e: Edition; study: EditionStudy; 
         </section>
       )}
       <div className="ed-index-grid">
-        <section className="ed-index">
-          <div className="ed-section-head">
-            <div>
-              <span className="ed-eyebrow">MAPA DO VOLUME / 04 CAPÍTULOS</span>
-              <h2>{early ? 'Nossas histórias' : 'Sumário do livro'}</h2>
-            </div>
-          </div>
-          <ol>
-            {b.chapters.map((c, i) => (
-              <li key={c.title}>
-                <a href={bookHref(e.id, i + 1)}>
-                  <span className="chapter-n">{number(i + 1)}</span>
-                  <span>
-                    <small>{c.area}</small>
-                    <strong>{c.title}</strong>
-                  </span>
-                  {mark.done.includes(i + 1) ? (
-                    <span className="ed-complete">
-                      <Icon name="check" />
-                      <span className="sr-only">Concluído</span>
-                    </span>
-                  ) : (
-                    <Icon name="right" size={15} />
-                  )}
-                </a>
-              </li>
-            ))}
-          </ol>
+        <div>
+          <AnnualIndex e={e} study={study} />
+          <details className="ed-disclosure legacy-sections">
+            <summary>Oficinas da primeira edição · 4 percursos extras</summary>
+            <section className="ed-index">
+              <div className="ed-section-head">
+                <div>
+                  <span className="ed-eyebrow">CADERNO COMPLEMENTAR / EDIÇÃO 01</span>
+                  <h2>Oficinas e ateliês</h2>
+                </div>
+              </div>
+              <ol>
+                {b.chapters.map((c, i) => (
+                  <li key={c.title}>
+                    <a href={bookHref(e.id, i + 1)}>
+                      <span className="chapter-n">{number(i + 1)}</span>
+                      <span>
+                        <small>{c.area}</small>
+                        <strong>{c.title}</strong>
+                      </span>
+                      {mark.done.includes(i + 1) ? (
+                        <span className="ed-complete">
+                          <Icon name="check" />
+                          <span className="sr-only">Concluído</span>
+                        </span>
+                      ) : (
+                        <Icon name="right" size={15} />
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <LegacyProgress e={e} study={study} />
+              <a className="ed-text" href={bookHref(e.id, study.resumeLegacy(e))}>
+                Retomar caderno complementar <Icon name="arrow" size={15} />
+              </a>
+            </section>
+          </details>
           <a className="index-project" href={bookHref(e.id, 'projeto')}>
             <Icon name="flag" size={20} />
             <span>
@@ -442,12 +422,12 @@ function Opening({ e, study, home = false }: { e: Edition; study: EditionStudy; 
             </span>
             <Icon name="right" size={15} />
           </a>
-        </section>
+        </div>
         <aside className="volume-side">
           <span className="ed-eyebrow">FICHA DE LEITURA</span>
           <h2>{mode.name}</h2>
           <p>{mode.intro}</p>
-          <BookProgress e={e} study={study} />
+          <AnnualProgress e={e} study={study} />
           {hasGames(e) && e.stage !== 'infantil' && (
             <a className="ed-text" href={bookHref(e.id, 'bancada')}>
               <Icon name="flask" />
@@ -456,7 +436,11 @@ function Opening({ e, study, home = false }: { e: Edition; study: EditionStudy; 
           )}
           <Download e={e} />
           <small>
-            Livro integral · 12 páginas, incluindo quatro ateliês, projeto, pistas e créditos.
+            Livro integral · {plan(e.id).total} páginas.{' '}
+            {early
+              ? 'Histórias para brincar com um adulto.'
+              : `${plan(e.id).total / 5} páginas por matéria, em cinco capítulos.`}{' '}
+            O projeto fecha o livro; as oficinas extras ficam na plataforma.
           </small>
           {home && (
             <a className="ed-text" href={bookHref(e.id)}>
@@ -540,7 +524,7 @@ function Chapter({ e, n, study }: { e: Edition; n: number; study: EditionStudy }
       </a>
       <header className="chapter-head">
         <span className="ed-eyebrow">
-          {e.label} / {mode.read}
+          {e.label} / Caderno complementar · {mode.read}
         </span>
         <p className="chapter-tag">
           Capítulo {number(n)} <i /> {c.area}
@@ -610,9 +594,9 @@ function Chapter({ e, n, study }: { e: Edition; n: number; study: EditionStudy }
           </div>
         </div>
         <aside className="chapter-rail">
-          <span className="ed-eyebrow">NESTE VOLUME</span>
+          <span className="ed-eyebrow">OFICINAS COMPLEMENTARES</span>
           <h2>{e.title}</h2>
-          <nav aria-label="Capítulos do livro">
+          <nav aria-label="Oficinas da primeira edição">
             {b.chapters.map((u, i) => (
               <a
                 key={u.title}
@@ -624,7 +608,7 @@ function Chapter({ e, n, study }: { e: Edition; n: number; study: EditionStudy }
               </a>
             ))}
           </nav>
-          <BookProgress e={e} study={study} />
+          <LegacyProgress e={e} study={study} />
           {hasGames(e) && (
             <a className="ed-button play" href={bookHref(e.id, 'brincar')}>
               <Icon name="sprout" />
@@ -699,7 +683,7 @@ function Project({ e, study }: { e: Edition; study: EditionStudy }) {
               {x.split(': ')[1]}
             </p>
           ))}
-          <BookProgress e={e} study={study} />
+          <AnnualProgress e={e} study={study} />
         </aside>
       </div>
       <PlateLab e={e} />
@@ -717,13 +701,18 @@ export default function Books({
   study: EditionStudy;
   home?: boolean;
 }) {
-  const [id, part] = detail.split('/'),
+  const [id, part, num, ...excess] = detail.split('/'),
     e = home ? study.selected : getEdition(id);
   let view;
   if (!id && !home) view = <Shelf study={study} stage={stage} />;
   else if (
     !e ||
-    (!home && part && !['1', '2', '3', '4', 'brincar', 'bancada', 'projeto'].includes(part)) ||
+    (!home &&
+      (excess.length > 0 ||
+        (part === 'pagina'
+          ? !/^[1-9]\d{0,2}$/.test(num || '') || !locate(id, Number(num))
+          : num !== undefined ||
+            (part && !['1', '2', '3', '4', 'brincar', 'bancada', 'projeto'].includes(part))))) ||
     (e && part === 'brincar' && !hasGames(e)) ||
     (e?.stage === 'infantil' && part === 'bancada')
   )
@@ -736,6 +725,8 @@ export default function Books({
       </section>
     );
   else if (!part || home) view = <Opening key={e.id} e={e} study={study} home={home} />;
+  else if (part === 'pagina')
+    view = <AnnualReader key={e.id} e={e} study={study} n={Number(num)} />;
   else if (part === 'bancada') view = <Bench key={e.id} edition={e} />;
   else if (part === 'brincar') view = <Games key={e.id} edition={e} />;
   else if (part === 'projeto') view = <Project key={e.id} e={e} study={study} />;

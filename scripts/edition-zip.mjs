@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { zipSync, strToU8 } from 'fflate';
 import catalog from '../shared/colecao/catalogo.json' with { type: 'json' };
+import { plan } from '../shared/colecao/anuais/plano.mjs';
 const dir = new URL('../public/livros/', import.meta.url);
 const groups = {
   infantil: '1-Educacao-Infantil',
@@ -13,9 +14,18 @@ const files = Object.fromEntries(
   catalog.map((b) => [`${groups[b.stage]}/${b.id}.pdf`, readFileSync(new URL(b.id + '.pdf', dir))]),
 );
 files['LEIA-ME.txt'] = strToU8(
-  'SISTEMA PRISMA · COLEÇÃO EXPEDIÇÕES\n17 volumes temáticos interdisciplinares · Edição 01, 2026\n\n' +
-    catalog.map((b) => `${b.label} — ${b.title} (${groups[b.stage]}/${b.id}.pdf)`).join('\n') +
-    '\n\nCada livro inclui sumário, quatro capítulos com ateliês, projeto, pistas de revisão, descrição das atividades sem tela e créditos das imagens. As licenças e links das fontes de cada prancha constam no próprio PDF. Os materiais são originais do Prisma, não uma reprodução de coleção comercial.\n',
+  `SISTEMA PRISMA · COLEÇÃO EXPEDIÇÕES\n17 volumes anuais · Edição 02, 2026 · ${catalog.reduce((sum, b) => sum + plan(b.id).total, 0).toLocaleString('pt-BR')} páginas\n\n` +
+    catalog
+      .map(
+        (b) =>
+          `${b.label} — ${b.title} · ${plan(b.id).total} páginas (${groups[b.stage]}/${b.id}.pdf)`,
+      )
+      .join('\n') +
+    '\n\nInfantil: histórias e brincadeiras ilustradas para ler com companhia. Fundamental e Médio: Português, Matemática, Ciências, História e Geografia. Em cada livro do 6º ao 9º ano há 100 páginas e 5 capítulos por matéria. A tela e o PDF usam a mesma paginação. O projeto integrador fecha o livro. A plataforma também guarda as oficinas complementares, os jogos e as bancadas. Fontes e créditos acompanham as leituras e as imagens.\n\nCoordenadas municipais: seleção arredondada do cadastro municipios-brasileiros, de Kelvin S. do Prado. Licença dos dados:\n' +
+    readFileSync(
+      new URL('../shared/colecao/anuais/LICENCA-coordenadas.txt', import.meta.url),
+      'utf8',
+    ),
 );
 writeFileSync(
   new URL('expedicoes-prisma.zip', dir),
