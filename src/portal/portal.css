@@ -1416,3 +1416,117 @@
   margin: 12px 0 0;
   min-height: 36px;
 }
+
+/* A visible front door to the yearly books; the original subject library is still available. */
+.year-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #d7d6e4;
+  border-radius: 11px;
+  background: #efedf7;
+  color: #3b3658;
+  padding: 13px 18px;
+  margin: 0 0 17px;
+  font-family: var(--portal-font);
+}
+.year-strip:hover {
+  border-color: #9992b8;
+  background: #e9e6f4;
+}
+.year-strip small,
+.year-strip strong {
+  display: block;
+}
+.year-strip small {
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+.year-strip strong {
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.year-strip .strip-emblem {
+  width: 43px;
+  height: 43px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c5c0d9;
+  border-radius: 8px;
+  background: #fff9;
+}
+.year-strip > svg:last-child {
+  margin-left: auto;
+  flex: none;
+}
+.year-strip .strip-detail {
+  margin-left: auto;
+  font-size: 0.83rem;
+}
+.year-strip .strip-detail + svg {
+  margin-left: 0;
+}
+.school-year-link {
+  margin: 15px 0;
+}
+.school-year-link small {
+  letter-spacing: 0;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+.profile-year {
+  background: #f4f2f8;
+  border: 1px solid #d9d5e3;
+  border-radius: 7px;
+  padding: 12px;
+}
+.profile-year p {
+  font-size: 0.88rem;
+  margin: 4px 0;
+}
+.year-office {
+  display: block;
+  margin-top: 4px;
+  max-width: 100%;
+  width: 100%;
+  padding: 8px;
+}
+.resource-room .portal-title > .portal-inline {
+  margin-top: 10px;
+}
+.picker-actions {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+@media (max-width: 650px) {
+  .year-strip {
+    padding: 12px;
+    gap: 10px;
+  }
+  .year-strip .strip-detail {
+    display: none;
+  }
+  .year-strip .strip-detail + svg {
+    margin-left: auto;
+  }
+  .year-strip small {
+    letter-spacing: 0.035em;
+    font-size: 0.61rem;
+  }
+  .year-strip strong {
+    font-size: 0.95rem;
+  }
+}
+.young-nav .nav-item {
+  min-height: 46px;
+  font-size: 0.95rem;
+}
+.young-nav a:first-child {
+  background: #e9f2e6;
+  color: #315f53;
+  font-weight: 700;
+}

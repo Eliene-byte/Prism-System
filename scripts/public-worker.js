@@ -28,7 +28,7 @@ async function fromPack(request, path) {
     hit = await cache.match(path);
   if (!hit) return fetch(request);
   const range = request.headers.get('Range');
-  if (!range || !path.endsWith('.webm')) return hit;
+  if (!range || !/\.(webm|mp3)$/.test(path)) return hit;
   // Video clients seek with one byte range. Serve it from the frozen film even when offline.
   const bytes = await hit.arrayBuffer(),
     size = bytes.byteLength,
@@ -40,7 +40,8 @@ async function fromPack(request, path) {
   return new Response(bytes.slice(start, end + 1), {
     status: 206,
     headers: {
-      'Content-Type': 'video/webm',
+      'Content-Type':
+        hit.headers.get('Content-Type') || (path.endsWith('.mp3') ? 'audio/mpeg' : 'video/webm'),
       'Accept-Ranges': 'bytes',
       'Content-Range': `bytes ${start}-${end}/${size}`,
       'Content-Length': String(end - start + 1),

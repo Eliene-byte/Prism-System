@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { validateSequence } from './resource-sequence.mjs';
+import editions from '../shared/colecao/catalogo.json' with { type: 'json' };
 import { portalSchema } from './portal-schema.mjs';
 import { studySchema } from './study-schema.mjs';
 import { chapters } from './study-content.mjs';
@@ -139,9 +140,10 @@ export class Store {
     this.run('INSERT INTO users VALUES(?,?,?,?,?,?)', uid, sid, name, role, handle, hash);
     return this.get('SELECT * FROM users WHERE id=?', uid);
   }
-  classroom(sid, name, stage) {
+  classroom(sid, name, stage, year = '') {
     name = text(name, 64, 2, 'Nome da turma');
     insist(stages.includes(stage), 'Selecione uma etapa.');
+    this.validateYear(year, stage);
     insist(
       !this.get('SELECT id FROM classes WHERE sid=? AND name=?', sid, name),
       'Já existe uma turma com esse nome.',
@@ -149,22 +151,58 @@ export class Store {
     );
     const cid = id();
     this.run('INSERT INTO classes VALUES(?,?,?,?)', cid, sid, name, stage);
+    if (year) this.run('INSERT INTO class_years VALUES(?,?)', cid, year);
     return cid;
   }
+  validateYear(year, stage) {
+    insist(
+      year === '' || editions.some((b) => b.id === year && b.stage === stage),
+      'Escolha um ano correspondente à etapa da turma.',
+    );
+  }
+  setClassYear(sid, cid, year) {
+    cid = text(cid, 80, 1, 'Turma');
+    const c = this.get('SELECT stage FROM classes WHERE id=? AND sid=?', cid, sid);
+    insist(c, 'Turma não encontrada.', 404);
+    this.validateYear(year, c.stage);
+    if (year)
+      this.run(
+        'INSERT INTO class_years VALUES(?,?) ON CONFLICT(cid) DO UPDATE SET year=excluded.year',
+        cid,
+        year,
+      );
+    else this.run('DELETE FROM class_years WHERE cid=?', cid);
+  }
   safeUser(u) {
-    return { id: u.id, name: u.name, role: u.role };
+    const years =
+      u.role === 'estudante'
+        ? this.all(
+            'SELECT DISTINCT y.year FROM members m JOIN class_years y ON y.cid=m.cid JOIN classes c ON c.id=m.cid WHERE m.uid=? AND c.sid=?',
+            u.id,
+            u.sid,
+          )
+        : [];
+    return {
+      id: u.id,
+      name: u.name,
+      role: u.role,
+      ...(years.length === 1 ? { year: years[0].year } : {}),
+    };
   }
   classList(u) {
     if (u.role === 'coordenacao')
-      return this.all('SELECT id,name,stage FROM classes WHERE sid=? ORDER BY name', u.sid);
+      return this.all(
+        'SELECT c.id,c.name,c.stage,y.year FROM classes c LEFT JOIN class_years y ON y.cid=c.id WHERE c.sid=? ORDER BY c.name',
+        u.sid,
+      );
     if (u.role === 'familia')
       return this.all(
-        'SELECT DISTINCT c.id,c.name,c.stage FROM classes c JOIN members m ON m.cid=c.id JOIN family f ON f.child=m.uid WHERE f.parent=? AND c.sid=? ORDER BY c.name',
+        'SELECT DISTINCT c.id,c.name,c.stage,y.year FROM classes c LEFT JOIN class_years y ON y.cid=c.id JOIN members m ON m.cid=c.id JOIN family f ON f.child=m.uid WHERE f.parent=? AND c.sid=? ORDER BY c.name',
         u.id,
         u.sid,
       );
     return this.all(
-      'SELECT c.id,c.name,c.stage FROM classes c JOIN members m ON m.cid=c.id WHERE m.uid=? AND c.sid=? ORDER BY c.name',
+      'SELECT c.id,c.name,c.stage,y.year FROM classes c LEFT JOIN class_years y ON y.cid=c.id JOIN members m ON m.cid=c.id WHERE m.uid=? AND c.sid=? ORDER BY c.name',
       u.id,
       u.sid,
     );

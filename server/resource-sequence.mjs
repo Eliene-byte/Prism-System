@@ -1,5 +1,9 @@
 import manifest from '../shared/acervo.json' with { type: 'json' };
-const publicIds = new Set(manifest.flatMap((group) => Object.values(group.recursos)));
+import books from '../shared/colecao/catalogo.json' with { type: 'json' };
+const publicIds = new Set([
+  ...manifest.flatMap((group) => Object.values(group.recursos)),
+  ...books.map((b) => b.id),
+]);
 // A route is an ordered list of public catalog keys, never HTML, uploads or arbitrary URLs.
 export function validateSequence(value) {
   if (

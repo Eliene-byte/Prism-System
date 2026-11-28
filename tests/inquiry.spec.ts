@@ -446,7 +446,10 @@ test('uma fonte que excede o tempo não impede usar a outra e não vira referên
   );
   try {
     await page.goto('/#/assistente');
+    // The fast source must actually finish before we advance the shared deadline.
+    const wikiDone = page.waitForEvent('requestfinished', (r) => r.url().startsWith(wiki + '?'));
     await send(page, 'Pesquise o Censo.');
+    await wikiDone;
     await expect.poll(() => started).toBe(1);
     await page.clock.fastForward(8600);
     await expect(notes(page).getByRole('link')).toHaveCount(1);

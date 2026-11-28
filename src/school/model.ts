@@ -2,9 +2,9 @@ import { getStage, type StageId } from '../content';
 import type { Rhythm } from './community';
 import { lessonHref, labHref } from '../navigation';
 export type Role = 'coordenacao' | 'docente' | 'estudante' | 'familia';
-export type User = { id: string; name: string; role: Role };
+export type User = { id: string; name: string; role: Role; year?: string };
 export type Person = User & { classIds: string[] };
-export type Classroom = { id: string; name: string; stage: StageId };
+export type Classroom = { id: string; name: string; stage: StageId; year?: string | null };
 export type Kind = 'aula' | 'tarefa' | 'prova' | 'simulado';
 export type Phase = 'rascunho' | 'agendada' | 'aberta' | 'encerrada';
 export type Question = {

@@ -13,8 +13,8 @@ export function seedDemo(store, day) {
       caio = make('Caio', 'estudante', 'caio'),
       noa = make('Noa', 'estudante', 'noa'),
       parent = make('Alex', 'familia', 'alex');
-    const first = store.classroom(sid, '5º ano · Ipê', 'iniciais'),
-      second = store.classroom(sid, '8º ano · Jatobá', 'finais');
+    const first = store.classroom(sid, '5º ano · Ipê', 'iniciais', 'ano-5'),
+      second = store.classroom(sid, '8º ano · Jatobá', 'finais', 'ano-8');
     for (const [cid, users] of [
       [first, [teacher, lia, caio]],
       [second, [teacher, noa]],

@@ -1,7 +1,19 @@
 import { useState } from 'react';
-import { catalog, byResource, formats } from '../portal/catalog';
+import { catalog, formats } from '../portal/catalog';
+import { editions, bookHref } from '../collection/catalog';
 import { Icon } from '../components/Marks';
 import { Field } from './Shared';
+
+const sequenceMaterials = [
+  ...catalog.map((r) => ({ ...r, label: formats[r.format].label })),
+  ...editions.map((b) => ({
+    id: b.id,
+    title: b.title,
+    label: 'Livro · ' + b.label,
+    href: bookHref(b.id),
+  })),
+];
+const byResource = new Map(sequenceMaterials.map((r) => [r.id, r]));
 
 export function SequenceEditor({
   steps,
@@ -34,11 +46,11 @@ export function SequenceEditor({
             onChange={(e) => setPick(e.target.value)}
           >
             <option value="">Escolha no acervo…</option>
-            {catalog
+            {sequenceMaterials
               .filter((r) => !steps.includes(r.id))
               .map((r) => (
                 <option key={r.id} value={r.id}>
-                  {formats[r.format].label} · {r.title}
+                  {r.label} · {r.title}
                 </option>
               ))}
           </select>
@@ -63,7 +75,7 @@ export function SequenceEditor({
               <li key={id}>
                 <b>{String(i + 1).padStart(2, '0')}</b>
                 <span>
-                  <small>{formats[r.format].label}</small>
+                  <small>{r.label}</small>
                   {r.title}
                 </span>
                 <div className="sequence-order">
@@ -113,7 +125,7 @@ export function MaterialSequence({ steps = [] }: { steps?: string[] }) {
             <b>{String(i + 1).padStart(2, '0')}</b>
             <a href={r.href}>
               <span>
-                <small>{formats[r.format].label}</small>
+                <small>{r.label}</small>
                 {r.title}
               </span>
               <Icon name="arrow" size={16} />

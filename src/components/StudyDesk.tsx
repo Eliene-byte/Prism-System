@@ -149,6 +149,17 @@ export function Desk({
           )}
         </div>
       </header>
+      <a className="year-strip" href="#/livros">
+        <span className="strip-emblem">
+          <Icon name="books" size={25} />
+        </span>
+        <span>
+          <small>COLEÇÃO EXPEDIÇÕES · 17 VOLUMES</small>
+          <strong>Escolha o livro do seu ano</strong>
+        </span>
+        <span className="strip-detail">Do Nível 1 à 3ª série do Médio</span>
+        <Icon name="arrow" size={18} />
+      </a>
       <DeskOpening reading={reading} user={user} />
       <AreaShelf />
       <div className="portal-section-head">

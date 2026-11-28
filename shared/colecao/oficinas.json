@@ -1,0 +1,828 @@
+{
+  "nivel-1": [
+    {
+      "title": "Dois bicos na página",
+      "document": "O adulto desenha num papel grande um pato com bico largo e, ao lado, outra figura sem bico. Na hora de olhar, deixa o papel parado; quem passeia é o olhar.",
+      "clues": [
+        "Olhar o modelo",
+        "Procurar na página",
+        "Esperar"
+      ],
+      "question": "Aponte seu próprio desenho do bico e depois um bico na gravura. O que a criança escolhe acompanhar?",
+      "answer": "Pode olhar qualquer parte, não precisa encontrar a mesma. Nomeie a escolha que observou em vez de corrigir o olhar.",
+      "extend": "Faça o caminho ao contrário: acompanhe primeiro a direção do olhar da criança."
+    },
+    {
+      "title": "O livro atrás da mão",
+      "document": "Uma mão aberta na frente da figura cobre um pedacinho da água. Depois cobre a água toda. A página não mudou; a mão é que mudou de posição.",
+      "clues": [
+        "Uma parte aparece",
+        "A mão cobre",
+        "A mão sai"
+      ],
+      "question": "Espere um gesto entre esconder e mostrar. É necessário esconder a figura inteira para brincar?",
+      "answer": "Não. Deixar o bico visível oferece uma pista. Afaste a mão devagar se a criança quiser continuar olhando.",
+      "extend": "Troque a mão do adulto por uma aba grande da própria folha, sempre longe do rosto."
+    },
+    {
+      "title": "Duas ondas diferentes",
+      "document": "“Uma onda vai. Outra vem. A minha mão para. A sua, também?” Leia com pausas. Não espere que a criança copie todas as palavras nem todos os gestos.",
+      "clues": [
+        "Vai",
+        "Vem",
+        "Descansa"
+      ],
+      "question": "Faça uma onda pequena com o dedo. Se a criança mexer o pé, como responder sem exigir que use a mão?",
+      "answer": "Imite com seu pé ou diga “a onda chegou ao pé”. A brincadeira é de troca; mudar o movimento não é errar.",
+      "extend": "Façam uma onda visível bem devagar, sem voz, e observem se muda a atenção."
+    },
+    {
+      "title": "O tchau escolhido",
+      "document": "Na despedida há dois sinais possíveis: abrir a mão e pousar a mão. O adulto faz os sinais no próprio corpo e espera, sem tomar as mãos da criança.",
+      "clues": [
+        "Mão aberta",
+        "Mão pousada"
+      ],
+      "question": "Qual sinal vocês vão usar hoje para fechar o livro?",
+      "answer": "Qualquer um pode virar o sinal combinado. Se a criança não escolher ativamente, anuncie com calma que o encontro terminou.",
+      "extend": "Na próxima leitura, comece com o mesmo sinal de acolhida e veja se ele é reconhecido."
+    }
+  ],
+  "nivel-2": [
+    {
+      "title": "Um botão silencioso",
+      "document": "“Fecha a flor, dorme o som. Abre a flor, bom dia!” Uma voz pode acompanhar o gesto, mas também pode descansar enquanto as mãos contam a história.",
+      "clues": [
+        "Fechada",
+        "Aberta",
+        "Fechada"
+      ],
+      "question": "Mostre só com as mãos quando a flor está aberta. O parceiro consegue responder sem ouvir a voz?",
+      "answer": "Observe se ele acompanha o gesto. A confirmação pode ser um olhar, outra mão que abre ou uma palavra.",
+      "extend": "Deixe a criança inventar o sinal de “dormir” que o adulto vai seguir."
+    },
+    {
+      "title": "O eco que espera",
+      "document": "O visitante faz uma batida. A folha imita e depois inventa duas. Agora é a vez de o visitante responder. Cada parte da conversa tem um pequeno fim.",
+      "clues": [
+        "Minha batida",
+        "Sua resposta",
+        "Nossa pausa"
+      ],
+      "question": "Em vez de pedir uma cópia exata, experimente responder com uma batida suave a um gesto da criança. O que mantém a troca?",
+      "answer": "Alguém inicia e o outro percebe e responde. A resposta pode variar sem quebrar a conversa.",
+      "extend": "Façam a mesma conversa com dois movimentos visíveis, sem som."
+    },
+    {
+      "title": "Dois esconderijos",
+      "document": "A folha de mão se esconde perto do ombro; depois reaparece no colo. Se o adulto diz só “aqui” sem apontar, quem não está olhando perde a pista.",
+      "clues": [
+        "Perto do ombro",
+        "Sobre o colo"
+      ],
+      "question": "Ofereça os dois lugares e espere uma escolha com o olhar ou com a mão. Onde começou e onde terminou o passeio?",
+      "answer": "Descreva a escolha feita: “saiu do colo e foi ao ombro”, ou o inverso. O corpo da própria criança pode ficar parado.",
+      "extend": "Invente um terceiro lugar visível, como ao lado do joelho."
+    },
+    {
+      "title": "A regente da roda",
+      "document": "Uma pessoa abre a mão para começar e põe a mão no colo para terminar. Na segunda apresentação trocam de papel. Não é preciso fazer mais barulho para ser regente.",
+      "clues": [
+        "Começar",
+        "Fazer o gesto",
+        "Terminar"
+      ],
+      "question": "Como o adulto pode mostrar que está seguindo a criança, em vez de conduzir todas as ações?",
+      "answer": "Espere pelo sinal dela, acompanhe uma mudança de ritmo e pare quando ela parar. Aceite que a roda possa ser muito breve.",
+      "extend": "Apresentem o concerto a um brinquedo imaginário, sem obrigação de ter plateia."
+    }
+  ],
+  "nivel-3": [
+    {
+      "title": "A arrumação muda",
+      "document": "Na toalha há desenhos de uma flor grande, uma pequena e uma folha grande. Lia reúne as duas flores. O pato prefere reunir os dois desenhos grandes.",
+      "clues": [
+        "Flor grande",
+        "Flor pequena",
+        "Folha grande"
+      ],
+      "question": "Um mesmo desenho pode fazer parte de dois grupos que usam regras diferentes?",
+      "answer": "Sim. A flor grande participa do grupo das flores e do grupo dos desenhos grandes. Nomeie a regra antes de contar.",
+      "extend": "Desenhem outra figura que só entre em um desses grupos."
+    },
+    {
+      "title": "Quem ficou sem lugar?",
+      "document": "Dois bancos desenhados recebem dois convidados. O terceiro chega e encontra os bancos ocupados. A turma imagina uma solução sem tirar ninguém da roda.",
+      "clues": [
+        "Dois lugares",
+        "Três convidados"
+      ],
+      "question": "Mostre quem ainda não tem lugar e invente uma forma de acolher o convidado.",
+      "answer": "Um lugar a mais resolve a correspondência se cada pessoa usa um lugar. Também se pode desenhar um banco maior, explicando o novo combinado.",
+      "extend": "Façam a brincadeira com um convidado a menos. Agora sobra algum lugar?"
+    },
+    {
+      "title": "Perto não é mais",
+      "document": "O adulto desenha dois conjuntos de três flores. Em uma linha elas se encostam; na outra há grandes espaços entre elas. Os dois desenhos ocupam larguras diferentes.",
+      "clues": [
+        "Juntinhas",
+        "Espaçadas"
+      ],
+      "question": "Percorra uma flor de cada linha por vez. Alguma flor ficou sem par?",
+      "answer": "Não. A distância no papel é diferente, mas as três correspondências são completas.",
+      "extend": "Faça uma quarta flor numa das linhas e descubra o primeiro par que falta."
+    },
+    {
+      "title": "A toalha da tartaruga",
+      "document": "A borda da toalha tem um motivo que volta: folha, flor. O vento de faz de conta dobra um canto e esconde parte do desenho.",
+      "clues": [
+        "Folha e flor",
+        "Folha e flor",
+        "Folha e…"
+      ],
+      "question": "Antes de abrir o canto, aponte a figura que completa o terceiro par.",
+      "answer": "A flor completa o mesmo par das duas primeiras vezes. Mostre o bloco inteiro, não só a última figura.",
+      "extend": "Troque um motivo de propósito. Inventem um nome para essa nova borda."
+    }
+  ],
+  "nivel-4": [
+    {
+      "title": "O triângulo que virou",
+      "document": "Tri ficou deitado na folha. Um amigo acha que ele perdeu o nome porque uma ponta já não olha para o alto. Beto propõe caminhar com o dedo por toda a borda.",
+      "clues": [
+        "Andar",
+        "Virar",
+        "Voltar ao começo"
+      ],
+      "question": "Como mostrar que continua sendo o mesmo tipo de forma sem usar a palavra “em pé”?",
+      "answer": "Acompanhe os três lados retos e as três mudanças de direção. A quantidade não muda com a posição do papel.",
+      "extend": "Encontre dois triângulos desenhados de tamanhos diferentes e compare os contornos."
+    },
+    {
+      "title": "Bordas que se misturam",
+      "document": "Uma borda repete roda, triângulo. A outra repete roda, roda, triângulo. O começo de ambas tem uma roda, mas as regras não são iguais.",
+      "clues": [
+        "Um e um",
+        "Dois e um"
+      ],
+      "question": "Se só a primeira roda estiver visível, é possível decidir com certeza qual cerca é?",
+      "answer": "Não. Precisamos ver mais motivos ou saber a regra combinada. Antecipar é diferente de adivinhar sem pista.",
+      "extend": "Cubra e descubra um motivo de cada vez até conseguir distinguir as duas bordas."
+    },
+    {
+      "title": "A encomenda comprida",
+      "document": "Uma tira de papel tem um lado estreito e outro comprido. Comparada à passagem pelo lado comprido, parece não caber. Beto propõe girar a tira antes de decidir.",
+      "clues": [
+        "Lado comprido",
+        "Lado estreito",
+        "Abertura"
+      ],
+      "question": "O que vale comparar depois de girar o papel?",
+      "answer": "A largura da parte que vai atravessar com a largura da passagem. A tira continua do mesmo tamanho, mas se apresenta de outro jeito.",
+      "extend": "Desenhe uma passagem em que nenhuma das duas posições funcione."
+    },
+    {
+      "title": "Dois sinais, uma praça",
+      "document": "Um mapa usa estrela para a praça; outro, uma bolinha. Quem vai visitar a rua recebe apenas o primeiro mapa e a legenda do segundo.",
+      "clues": [
+        "Mapa da estrela",
+        "Legenda da bolinha"
+      ],
+      "question": "Por que a pessoa pode se perder mesmo quando os dois mapas representam a mesma praça?",
+      "answer": "Cada mapa tem seu combinado. É preciso entregar a legenda que corresponde aos sinais daquele desenho.",
+      "extend": "Faça dois mapas de um mesmo cantinho e troque as legendas para verificar o que confunde."
+    }
+  ],
+  "nivel-5": [
+    {
+      "title": "A carta sem nome",
+      "document": "Duas cartas dizem “vamos brincar”. Só uma tem o desenho do portão por fora. Nara sabe onde entregar essa carta porque o portão está na legenda do correio.",
+      "clues": [
+        "Mensagem dentro",
+        "Destino fora"
+      ],
+      "question": "O que acrescentar à outra carta para que um novo carteiro consiga entregá-la?",
+      "answer": "Um sinal de destino acompanhado de uma legenda ou de um nome ditado ao adulto. Mudar a mensagem de dentro não resolve sozinho.",
+      "extend": "Invente uma mensagem diferente para o mesmo destinatário."
+    },
+    {
+      "title": "Duas viagens da maleta",
+      "document": "Na primeira viagem saem duas cartas. Na segunda saem outras duas. Uma última continua na mesa, esperando. Entregue e ainda não entregue são grupos diferentes.",
+      "clues": [
+        "Primeira: duas",
+        "Segunda: duas",
+        "Na mesa: uma"
+      ],
+      "question": "Quantas cartas faziam parte desse correio antes das viagens?",
+      "answer": "Cinco. Desenhem as quatro que saíram e a que ficou, sem contar duas vezes uma carta já representada.",
+      "extend": "Conte agora só as que chegaram aos destinatários e explique por que o resultado muda."
+    },
+    {
+      "title": "A seta de volta",
+      "document": "Na ida para a janela, Nara passa pela árvore e depois pelo banco. Na volta, o banco aparece antes da árvore, mesmo sem ninguém mover o banco.",
+      "clues": [
+        "Árvore",
+        "Banco",
+        "Janela"
+      ],
+      "question": "Se o carteiro começa no banco, que informação falta para dizer seu próximo lugar?",
+      "answer": "Falta o sentido da viagem. Indo à janela, chega à janela; voltando à árvore, encontra a árvore.",
+      "extend": "Desenhem uma seta de ida e outra de volta em tamanhos grandes."
+    },
+    {
+      "title": "Um convite para quem não viu",
+      "document": "“Depois da história, no tapete.” Quem estava na conversa entende. Uma visita que chegou mais tarde não sabe se é convite, lembrete ou resposta.",
+      "clues": [
+        "Quem convida",
+        "Para onde",
+        "Em que momento"
+      ],
+      "question": "Dite uma versão que receba bem essa visita sem precisar contar toda a história da turma.",
+      "answer": "Por exemplo: “Visita, venha brincar no tapete depois da história. Nara.” Outras respostas servem se comunicarem a intenção, o lugar e o momento.",
+      "extend": "Ouça a resposta da visita e acrescente uma pista se ela ainda tiver dúvida."
+    }
+  ],
+  "ano-1": [
+    {
+      "title": "A oficina das placas",
+      "document": "PATO, GATO e PATA são três placas do jogo da rua. Nas duas primeiras muda o começo. Entre PATO e PATA, o começo permanece e a mudança está no final.",
+      "clues": [
+        "PATO",
+        "GATO",
+        "PATA"
+      ],
+      "question": "Qual par escolher para mostrar a alguém uma mudança só na última letra?",
+      "answer": "PATO e PATA. Compare posição por posição. Ler o final ajuda a não trocar as duas placas.",
+      "extend": "Invente uma frase oral que use uma das placas; peça ao colega que aponte a palavra usada."
+    },
+    {
+      "title": "O porteiro conta grupos",
+      "document": "O porteiro anotou três portas abertas e duas fechadas. Um visitante pergunta quantas portas há; outro quer saber por quantas se pode entrar agora.",
+      "clues": [
+        "Abertas: 3",
+        "Fechadas: 2"
+      ],
+      "question": "Que número responde a cada visitante se só as portas abertas permitem entrar agora?",
+      "answer": "Há cinco portas ao todo, mas três abertas para entrar. A mesma cena responde a perguntas diferentes.",
+      "extend": "Desenhe a cena depois que uma porta fechada se abre. Qual dos dois números mudou?"
+    },
+    {
+      "title": "O banco não conta como passo",
+      "document": "Quatro marcas representam portão, poste, banco e casa, nessa ordem. Iara começa com o dedo já no poste. Ela quer chegar à casa pelo banco.",
+      "clues": [
+        "Poste",
+        "Banco",
+        "Casa"
+      ],
+      "question": "Quantos movimentos faltam a partir do poste?",
+      "answer": "Dois: poste até banco e banco até casa. O lugar onde o dedo começa não é um movimento.",
+      "extend": "Explique a ida de volta sem começar no portão."
+    },
+    {
+      "title": "Bilhetes trocados",
+      "document": "Leia com ajuda: “Gato, traga o mapa. Iara.” Depois leia: “Iara, leve o mapa. Gato.” Os mesmos nomes aparecem, mas o pedido muda de direção.",
+      "clues": [
+        "Primeiro nome",
+        "Pedido",
+        "Assinatura"
+      ],
+      "question": "Quem recebe o segundo pedido? Quem assina?",
+      "answer": "Iara recebe; Gato assina. Antes de agir, leia o bilhete inteiro e não apenas o nome que saltou aos olhos.",
+      "extend": "Troque “mapa” por outra palavra útil na rua sem trocar quem envia."
+    }
+  ],
+  "ano-2": [
+    {
+      "title": "Um título que cabe na foto",
+      "document": "A redação propôs “Campo florido” e “Todas as flores da cidade abriram hoje”. A fotografia mostra flores num campo, mas não informa quando as flores abriram nem o que aconteceu na cidade inteira.",
+      "clues": [
+        "Lugar visível",
+        "Data desconhecida",
+        "Alcance da foto"
+      ],
+      "question": "Qual título fica mais próximo do que a fotografia permite dizer?",
+      "answer": "“Campo florido”. O segundo transforma uma vista local em afirmação sobre todas as flores e ainda inventa o dia de abertura.",
+      "extend": "Escreva outro título com no máximo seis palavras que preserve essa cautela."
+    },
+    {
+      "title": "A soma da semana",
+      "document": "Um mural imaginário registra 5 pousos pela manhã, 2 à tarde e nenhum à noite, durante três intervalos iguais. “Nenhum observado” é um registro do intervalo, não a prova de que não existem aves no lugar.",
+      "clues": [
+        "Manhã: 5",
+        "Tarde: 2",
+        "Noite: 0"
+      ],
+      "question": "Qual foi o total dos três intervalos? A linha com zero deve desaparecer da tabela?",
+      "answer": "O total é 7. Manter o zero informa que houve observação naquele intervalo. Uma célula vazia poderia significar que ninguém observou.",
+      "extend": "Faça uma tabela parecida em que um dos momentos não foi observado e anote “sem registro”."
+    },
+    {
+      "title": "Notícia ou convite?",
+      "document": "Texto A: “A turma encontrou um broto na terça.” Texto B: “Venha observar o broto na quinta.” Os dois falam da mesma planta, mas só um pede uma ação futura do leitor.",
+      "clues": [
+        "Acontecimento passado",
+        "Ação esperada"
+      ],
+      "question": "Que texto funcionaria no calendário de visitas? Que informação ainda poderia faltar?",
+      "answer": "O texto B convida para quinta. Lugar e horário ajudariam quem quer participar. O texto A serve melhor para relatar o que já aconteceu.",
+      "extend": "Transforme o texto A em legenda de um desenho sem inventar um horário."
+    },
+    {
+      "title": "A revisão da data",
+      "document": "O caderno diz “segunda: vaso no corredor” e “terça: vaso na janela”. A manchete “Vaso ficou a semana inteira na janela” ignora a primeira anotação.",
+      "clues": [
+        "Segunda: corredor",
+        "Terça: janela",
+        "Quarta: sem anotação"
+      ],
+      "question": "Reescreva a manchete sem afirmar o que não foi anotado.",
+      "answer": "“Na terça, vaso foi observado na janela” é uma possibilidade. A anotação não conta onde ele ficou na quarta.",
+      "extend": "Diga que nova observação seria útil para completar o próximo número do jornal."
+    }
+  ],
+  "ano-3": [
+    {
+      "title": "Sombras sobrepostas",
+      "document": "Duas sombras de cartões separados podem ocupar parte do mesmo pedaço da parede. Na área comum não surgiram dois novos objetos: dois caminhos de luz foram interceptados em relação à fonte.",
+      "clues": [
+        "Um cartão",
+        "Segundo cartão",
+        "Região comum"
+      ],
+      "question": "Se os contornos parecem um só, isso prova que há apenas um objeto diante da luz?",
+      "answer": "Não. Objetos diferentes podem produzir regiões sombreadas que se sobrepõem. Mover um cartão, mantendo o outro parado, ajuda a investigar.",
+      "extend": "Faça um desenho da região que deixaria de ser sombreada se apenas um cartão fosse retirado."
+    },
+    {
+      "title": "Medida sem régua inteira",
+      "document": "A régua de Joana perdeu a ponta do zero, mas as marcas de 4 a 12 continuam igualmente espaçadas. Ela alinha o começo de uma sombra desenhada ao 4 e o fim ao 11.",
+      "clues": [
+        "Início: 4 cm",
+        "Fim: 11 cm"
+      ],
+      "question": "Que conta permite usar a régua? Por que somar 4 e 11 não funciona?",
+      "answer": "O intervalo é 11 − 4 = 7 cm. Somar as posições não mede a distância entre elas. Conte os espaços de uma marca até a outra para conferir.",
+      "extend": "Invente duas outras marcas que definam um intervalo de 7 cm."
+    },
+    {
+      "title": "Caderno de condições",
+      "document": "Ficha A: fonte parada, parede parada, cartão perto da fonte. Ficha B: fonte parada, parede parada, cartão longe da fonte. Ficha C: fonte e cartão mudaram juntos. As fichas não são igualmente fáceis de comparar.",
+      "clues": [
+        "A: cartão perto",
+        "B: cartão longe",
+        "C: duas mudanças"
+      ],
+      "question": "Qual par escolher para estudar só a posição do cartão e por quê?",
+      "answer": "A e B. Fonte e parede permanecem nas mesmas condições; a posição do cartão é a diferença planejada. Com C, duas mudanças podem interferir.",
+      "extend": "Invente uma ficha D para investigar a distância da parede mantendo outro par de condições fixo."
+    },
+    {
+      "title": "Legenda de empréstimo",
+      "document": "Um visitante encontra “Régua: 8” sob o desenho de uma sombra. Falta saber se 8 é comprimento, horário ou número da peça. Um catálogo precisa orientar até quem não participou da aula.",
+      "clues": [
+        "Objeto",
+        "Medida com unidade",
+        "Condição"
+      ],
+      "question": "Proponha uma legenda fictícia que deixe a medida clara.",
+      "answer": "Por exemplo: “Sombra do cartão em papel, 8 cm de comprimento, fonte fixa”. O 8 passa a ter referente e unidade. Assinale que é um exemplo inventado.",
+      "extend": "Compare a legenda com a de um colega; aponte um detalhe que ambos deixaram de registrar."
+    }
+  ],
+  "ano-4": [
+    {
+      "title": "O mapa girado",
+      "document": "Dois mapas da mesma praça foram impressos, um com a seta norte no alto e outro com a seta norte para a esquerda da folha. O caminho do portão para a árvore segue para o norte nos dois.",
+      "clues": [
+        "Mapa A: norte acima",
+        "Mapa B: norte à esquerda"
+      ],
+      "question": "Como desenhar a mesma direção no mapa B sem copiar cegamente a seta do A?",
+      "answer": "Siga a seta norte de B: o trajeto aponta para a esquerda da folha. A orientação espacial não muda só porque se girou o desenho.",
+      "extend": "Explique por que “ande para cima no mapa” não é uma instrução universal."
+    },
+    {
+      "title": "Duas escalas para a mesma praça",
+      "document": "No primeiro desenho, cada lado de quadrinho vale 20 m. No segundo, vale 10 m. Uma rota de 60 m deve ter a mesma distância real em ambos.",
+      "clues": [
+        "Mapa A: 20 m",
+        "Mapa B: 10 m",
+        "Rota: 60 m"
+      ],
+      "question": "Quantos lados de quadrinho usar em cada mapa para essa rota só pelas linhas?",
+      "answer": "Três lados em A e seis em B. Diminuir a quantidade de metros por quadrinho exige mais quadrinhos para representar o mesmo percurso.",
+      "extend": "Crie uma legenda que impeça o visitante de confundir desenho maior com caminho real maior."
+    },
+    {
+      "title": "Memórias em desacordo",
+      "document": "Uma moradora diz que viu a ponte azul quando era pequena. Um desenho antigo é preto e branco. A cor não aparece nesse desenho, mas isso não torna impossível o relato.",
+      "clues": [
+        "Relato sobre cor",
+        "Desenho sem cor",
+        "Data desconhecida"
+      ],
+      "question": "Que conclusão é prudente e que nova fonte faria diferença?",
+      "answer": "O desenho não confirma nem contradiz sozinho a cor azul. Uma fotografia colorida datada ou um registro de pintura ajudaria a confrontar o relato.",
+      "extend": "Conte como você registraria no mapa uma informação que ainda está em dúvida."
+    },
+    {
+      "title": "Um caminho com pausas",
+      "document": "A rota A tem 80 m e não tem banco. A rota B tem 120 m e um banco a 60 m da partida. Uma pessoa quer ter lugar para descansar antes de completar 70 m.",
+      "clues": [
+        "A: 80 m sem banco",
+        "B: banco aos 60 m"
+      ],
+      "question": "Qual rota atende melhor a essa condição indicada? Que outra pergunta deve ser feita?",
+      "answer": "B oferece um banco antes de 70 m. Convém verificar se a passagem até ele é utilizável, o estado do banco e as necessidades da pessoa. Menor distância não resolve tudo.",
+      "extend": "Redija uma indicação que informe a vantagem de B sem fazer promessa de acessibilidade total."
+    }
+  ],
+  "ano-5": [
+    {
+      "title": "Três setas no ciclo",
+      "document": "Uma gota pode passar de poça a vapor e depois integrar uma gotícula. Outra entra no solo e chega mais tarde a um curso de água. O esquema não representa uma corrida entre as duas.",
+      "clues": [
+        "Poça para ar",
+        "Vapor para gotícula",
+        "Solo para curso de água"
+      ],
+      "question": "Em quais duas setas há mudança de estado físico claramente indicada?",
+      "answer": "Poça para vapor indica evaporação; vapor para gotícula indica condensação. Mover-se no solo até um curso de água não exige por si mudança de estado.",
+      "extend": "Acrescente uma seta possível às duas histórias e escreva a justificativa ao lado."
+    },
+    {
+      "title": "Metades com tamanhos diferentes",
+      "document": "Um tanque de 200 L está pela metade. Outro, de 120 L, está com três quartos. O segundo tem fração maior de sua capacidade ocupada, mas isso não resolve qual guarda mais litros.",
+      "clues": [
+        "A: metade de 200 L",
+        "B: três quartos de 120 L"
+      ],
+      "question": "Qual contém mais água e qual a diferença?",
+      "answer": "A contém 100 L e B contém 90 L. A tem 10 L a mais. A porcentagem ou fração descreve uma parte de um inteiro que precisa ser identificado.",
+      "extend": "Invente uma capacidade para B em que três quartos superem os 100 L de A."
+    },
+    {
+      "title": "O coletor ficou de fora",
+      "document": "Foram aplicados 12 L nos dois modelos. No primeiro, coletaram-se 9 L. No segundo, o recipiente virou antes da medida. A ficha “0 L” para o segundo transformaria falta de dado em dado falso.",
+      "clues": [
+        "Aplicado: 12 L",
+        "Primeiro: 9 L",
+        "Segundo: medição perdida"
+      ],
+      "question": "Como preencher o quadro e que comparação ainda é possível?",
+      "answer": "No segundo, escreva “sem medição”. No primeiro, 3 L não chegaram ao coletor. Não é possível comparar os dois volumes coletados sem repetir a medição perdida.",
+      "extend": "Prepare uma ficha que separe zero, medição perdida e quantidade realmente observada."
+    },
+    {
+      "title": "Um boletim para o conselho",
+      "document": "Na semana A, 100 estudantes usaram 500 L num uso fictício. Na semana B, 50 usaram 300 L no mesmo tipo de uso. O total caiu, mas o número de pessoas também mudou.",
+      "clues": [
+        "A: 500 L e 100 pessoas",
+        "B: 300 L e 50 pessoas"
+      ],
+      "question": "Qual é o volume por estudante em cada semana e o que isso muda na leitura?",
+      "answer": "São 5 L por estudante em A e 6 L em B. O total menor não significa menor uso médio por pessoa; também não explica sozinho por que houve diferença.",
+      "extend": "Escreva duas frases de boletim que apresentem total e média sem culpar os usuários."
+    }
+  ],
+  "ano-6": [
+    {
+      "title": "Uma legenda concorrente",
+      "document": "Ficha A chama a faixa clara de “pluma saindo do pico”. Ficha B diz “todo o material da erupção está visível”. A câmera registra uma vista externa, não um inventário completo do material emitido.",
+      "clues": [
+        "Descrição visual",
+        "Origem registrada",
+        "Limite do enquadramento"
+      ],
+      "question": "Reformule B para que não confunda parte observada com total produzido.",
+      "answer": "“A fotografia registra parte da pluma naquele instante.” Material oculto, fora do campo ou emitido em outros momentos não pode ser quantificado só com essa vista.",
+      "extend": "Indique uma informação cuja verificação exige outra fonte além da imagem."
+    },
+    {
+      "title": "Uma camada ausente",
+      "document": "No corte P, A está sob B e B sob C. No corte Q, próximo, A está diretamente sob C. Suponha que A e C foram identificadas corretamente e que os dois cortes não foram invertidos.",
+      "clues": [
+        "P: A, B, C",
+        "Q: A, C"
+      ],
+      "question": "Ofereça duas explicações possíveis para a ausência de B em Q sem inventar uma data.",
+      "answer": "B pode não ter sido depositada ali, ou pode ter sido removida antes da deposição de C. A ausência atual não distingue sozinha os mecanismos.",
+      "extend": "Esboce uma observação de superfície entre A e C que motivaria investigar erosão, sem tratá-la isoladamente como prova final."
+    },
+    {
+      "title": "Duas réguas do tempo",
+      "document": "Um cartaz representa 300 milhões de anos em 30 cm. Um detalhe ampliado representa só os últimos 30 milhões em outros 30 cm. Colar as réguas sem rótulos daria a impressão de que têm a mesma escala.",
+      "clues": [
+        "Visão geral: 300 milhões",
+        "Ampliação: 30 milhões",
+        "Largura: 30 cm"
+      ],
+      "question": "Um intervalo de 5 milhões de anos ocupa quanto espaço em cada régua?",
+      "answer": "Na geral, 0,5 cm (10 milhões por centímetro). Na ampliada, 5 cm (1 milhão por centímetro). O intervalo real não muda.",
+      "extend": "Escreva as duas legendas e indique graficamente qual trecho foi ampliado."
+    },
+    {
+      "title": "A ficha sem procedência",
+      "document": "A amostra X tem data, local e posição da camada. A Y traz só o texto “pedra da serra”. As duas são ásperas. O museu planeja reuni-las como se provassem um único evento.",
+      "clues": [
+        "X: contexto documentado",
+        "Y: descrição vaga"
+      ],
+      "question": "Qual parte da comparação é válida e qual conclusão deve ser suspensa?",
+      "answer": "É válido comparar o aspecto documentado das amostras. Não é válido atribuir a mesma origem e idade só pela textura; em Y faltam informações de procedência.",
+      "extend": "Crie um campo de catálogo que permita registrar “origem não verificada” sem deixar a peça anônima."
+    }
+  ],
+  "ano-7": [
+    {
+      "title": "Medir sem misturar vistas",
+      "document": "Em uma planta 1:100, a passagem mede 1,2 cm de largura. Na foto oblíqua ela mede 2 cm sobre o papel impresso. Uma estudante propõe usar a escala da planta também na fotografia.",
+      "clues": [
+        "Planta: 1,2 cm",
+        "Foto: 2 cm",
+        "Escala declarada só na planta"
+      ],
+      "question": "Qual largura real pode ser calculada com os dados e por que a outra medida não serve?",
+      "answer": "1,2 × 100 = 120 cm na planta. A foto não foi declarada ortogonal nem calibrada; seus 2 cm variam também com a impressão e a perspectiva.",
+      "extend": "Descreva qual vista adicional seria útil para conferir a altura livre do abrigo."
+    },
+    {
+      "title": "Uma calha só em três lados",
+      "document": "Uma cobertura retangular de 8 por 3 m encosta o lado comprido numa parede. A proposta de calha inclui apenas os três lados livres. Não basta copiar o perímetro completo do exercício anterior.",
+      "clues": [
+        "Parede: 8 m",
+        "Lado livre longo: 8 m",
+        "Laterais: 3 m cada"
+      ],
+      "question": "Quantos metros de calha entram nessa hipótese de orçamento?",
+      "answer": "8 + 3 + 3 = 14 m. O perímetro completo é 22 m, mas um trecho de 8 m ficou fora por decisão do projeto. A área de cobertura continua 24 m².",
+      "extend": "Refaça o cálculo se fosse um lado curto que encostasse na parede."
+    },
+    {
+      "title": "Desconto e reserva",
+      "document": "O fornecedor oferece 10% de desconto sobre R$ 1.200 de piso. Depois do desconto, a comissão quer reservar 10% do que efetivamente pagará. Uma pessoa diz que as porcentagens se anulam.",
+      "clues": [
+        "Preço inicial",
+        "Preço com desconto",
+        "Reserva sobre o novo preço"
+      ],
+      "question": "Qual total fica planejado para pagamento mais reserva?",
+      "answer": "O preço cai a R$ 1.080. A reserva é de R$ 108; o total planejado é R$ 1.188, não R$ 1.200. As duas porcentagens têm bases diferentes.",
+      "extend": "No orçamento, destaque qual parte é desembolso previsto e qual parte é margem, para não confundi-las."
+    },
+    {
+      "title": "Uma participação que não apareceu",
+      "document": "Uma consulta foi divulgada apenas por um cartaz no próprio pátio. A comissão recebeu vinte respostas. Uma aluna diz que não usava o pátio justamente pela falta de lugar para sentar.",
+      "clues": [
+        "Canal: cartaz no local",
+        "Respostas: 20",
+        "Usuários ausentes: não contados"
+      ],
+      "question": "Como redesenhar a escuta sem assumir que quem não respondeu não tem interesse?",
+      "answer": "Ofereça outros locais e formas de resposta, informe o objetivo e pergunte também a quem não frequenta o pátio. Ausência pode decorrer de barreira no próprio espaço.",
+      "extend": "Formule uma pergunta aberta que não sugira o abrigo como única solução possível."
+    }
+  ],
+  "ano-8": [
+    {
+      "title": "O aparelho mais potente",
+      "document": "Em um exemplo sem perdas adicionais, A tem 200 W e fica ligado meia hora. B tem 50 W e fica ligado duas horas. A etiqueta de A traz um número quatro vezes maior.",
+      "clues": [
+        "A: 0,2 kW por 0,5 h",
+        "B: 0,05 kW por 2 h"
+      ],
+      "question": "Qual consome mais energia nesses intervalos? Evite responder só pela potência.",
+      "answer": "Ambos consomem 0,10 kWh. Em B, a potência quatro vezes menor é compensada pelo tempo quatro vezes maior. Não se conclui daí que custem o mesmo por dia em qualquer rotina.",
+      "extend": "Mude apenas o tempo de B para que ele passe a consumir o dobro de A."
+    },
+    {
+      "title": "Duas parcelas na fatura",
+      "document": "Modelo didático: R$ 12 fixos mais R$ 0,80 por kWh. Com 25 kWh, o total é R$ 32. Uma notícia afirma que reduzir o consumo em 20% reduz obrigatoriamente o total também em 20%.",
+      "clues": [
+        "Parcela fixa: R$ 12",
+        "Variável: R$ 0,80 por kWh"
+      ],
+      "question": "Calcule a nova conta para 20 kWh e confira a afirmação.",
+      "answer": "O total é 12 + 16 = R$ 28. A redução é R$ 4 sobre R$ 32, ou 12,5%. Só a parcela variável acompanha os 20% de redução de energia.",
+      "extend": "Explique por que esse modelo não deve ser apresentado como uma tarifa oficial da sua cidade."
+    },
+    {
+      "title": "O dia que durou menos",
+      "document": "A edição traz “Sala A: 18 kWh; sala B: 15 kWh”. A usou equipamentos por 6 h e B por 3 h. A comparação total e a comparação por hora respondem a perguntas diferentes.",
+      "clues": [
+        "A: 18 kWh em 6 h",
+        "B: 15 kWh em 3 h"
+      ],
+      "question": "Qual sala teve maior energia por hora de funcionamento? O resultado julga sua eficiência?",
+      "answer": "A: 3 kWh/h, equivalente a 3 kW médios; B: 5 kW médios. B teve maior potência média no intervalo, mas eficiência exige conhecer o serviço produzido, entre outras condições.",
+      "extend": "Escolha um título para um gráfico dos totais e outro para um gráfico das taxas."
+    },
+    {
+      "title": "O editor pede uma correção",
+      "document": "A nota diz: “Troca de lâmpadas causou toda a queda”. O registro mostra que a ocupação também caiu. A redação não precisa esconder o erro nem trocar uma certeza excessiva por outra.",
+      "clues": [
+        "Fato medido",
+        "Atribuição antiga",
+        "Condição simultânea"
+      ],
+      "question": "Escreva uma errata que mantenha o fato válido e corrija a conclusão.",
+      "answer": "Por exemplo: “O consumo medido caiu no período. Como lâmpadas e ocupação mudaram juntas, os dados não permitem atribuir toda a queda à troca”.",
+      "extend": "Indique um dado que a redação poderia publicar junto com a próxima comparação."
+    }
+  ],
+  "ano-9": [
+    {
+      "title": "Uma trilha interrompida",
+      "document": "Em uma imagem simulada, a faixa de rodas desaparece atrás de uma rocha e reaparece na mesma direção. O trecho oculto não é visível. Um traço contínuo no croqui pode sugerir que todo o trajeto foi observado.",
+      "clues": [
+        "Segmento visto",
+        "Trecho encoberto",
+        "Segmento visto"
+      ],
+      "question": "Como representar no laudo uma continuação inferida sem fazê-la passar por observação direta?",
+      "answer": "Use, por exemplo, linha tracejada com legenda “trajeto inferido”. A continuidade aparente sustenta a hipótese, mas o trecho encoberto não foi visto.",
+      "extend": "Proponha outro ponto de vista que ajudaria a verificar a ligação entre os segmentos."
+    },
+    {
+      "title": "Dois pixels de incerteza",
+      "document": "Na imagem planar calibrada, 1 pixel corresponde a 0,025 m. A localização das pontas deixa a medida total entre 118 e 122 pixels. O intervalo já inclui a incerteza das duas extremidades.",
+      "clues": [
+        "Mínimo: 118 px",
+        "Centro: 120 px",
+        "Máximo: 122 px"
+      ],
+      "question": "Qual faixa de comprimento corresponde a esse intervalo no plano?",
+      "answer": "De 118 × 0,025 = 2,95 m a 122 × 0,025 = 3,05 m. Pode-se escrever 3,00 ± 0,05 m para essa fonte de incerteza, sem incluir outras não avaliadas.",
+      "extend": "Explique por que casas decimais extras no cálculo não eliminam a dúvida sobre as pontas."
+    },
+    {
+      "title": "Vai e volta",
+      "document": "Um robô avança 12 m em linha reta e retorna 4 m pelo mesmo caminho. O percurso dura 4 min. Distância total e deslocamento dependem de aspectos diferentes da viagem.",
+      "clues": [
+        "Ida: 12 m",
+        "Volta: 4 m",
+        "Tempo: 4 min"
+      ],
+      "question": "Compare rapidez média e magnitude da velocidade média no intervalo.",
+      "answer": "A distância é 16 m: rapidez média de 4 m/min. O deslocamento tem magnitude de 8 m e sentido da ida: magnitude da velocidade média de 2 m/min.",
+      "extend": "Desenhe um trajeto em que a distância seja positiva e o deslocamento final seja zero."
+    },
+    {
+      "title": "O parecer com duas metas",
+      "document": "A equipe quer medir o rastro e também localizar novas áreas para estudar. Cada opção disponível atende melhor a uma meta. Dizer apenas “esta é a melhor foto” esconde a prioridade usada na escolha.",
+      "clues": [
+        "Meta 1: medir",
+        "Meta 2: explorar",
+        "Recurso: uma imagem"
+      ],
+      "question": "Como redigir uma decisão verificável sem fingir que ambas as metas serão plenamente atendidas?",
+      "answer": "Nomeie a meta prioritária, a evidência que poderá ser obtida e o custo de adiar a outra. Diga o que faria rever a ordem. Não prometa escala onde não há referência.",
+      "extend": "Troque a prioridade e reescreva a conclusão sem alterar os fatos disponíveis."
+    }
+  ],
+  "serie-1": [
+    {
+      "title": "Comparar diferenças, não só médias",
+      "document": "Dois bancos iguais têm sensores de superfície. Às 10 h, A mede 38 °C e B, 36 °C. Ao meio-dia, A mede 44 °C e B, 39 °C. A cobertura de B foi instalada entre os horários; outras condições podem ter mudado.",
+      "clues": [
+        "A: 38 para 44 °C",
+        "B: 36 para 39 °C"
+      ],
+      "question": "Qual foi a diferença entre as variações? Como interpretá-la sem exagerar a evidência?",
+      "answer": "A subiu 6 °C; B, 3 °C. A diferença de variações é 3 °C. Isso é compatível com efeito da cobertura, mas um par de bancos e dois horários não controlam todos os fatores.",
+      "extend": "Proponha repetição com mais dias e pontos, indicando o que deve ser mantido comparável."
+    },
+    {
+      "title": "Resíduo do modelo",
+      "document": "A reta S(t) = 6 − 0,8t prevê a sombra a partir das 9 h. Em uma nova medição às 10h30, na mesma unidade e posição, a sombra foi 4,9 m. O valor observado não precisa coincidir exatamente com a curva.",
+      "clues": [
+        "t = 1,5 h",
+        "Observado: 4,9 m",
+        "Resíduo = observado − previsto"
+      ],
+      "question": "Calcule o resíduo e explique por que não faz sentido apagar a medição só por ela ser diferente.",
+      "answer": "A previsão é 4,8 m. O resíduo é +0,1 m. Pode refletir incerteza de medida ou limitação da reta; é preciso documentá-lo, comparar com a precisão do instrumento e investigar outros pontos.",
+      "extend": "Descreva um padrão de resíduos que faria suspeitar de curvatura no intervalo."
+    },
+    {
+      "title": "Uma taxa que muda o cruzamento",
+      "document": "Mantêm-se A(x) = 600 + 40x e o custo variável de B, mas B passa a cobrar R$ 450 fixos. O cruzamento antigo, em 20 m², pertence a outro conjunto de hipóteses.",
+      "clues": [
+        "A: 600 + 40x",
+        "B revisada: 450 + 55x"
+      ],
+      "question": "Qual é a nova área de empate e qual proposta ganha vantagem em 15 m²?",
+      "answer": "600 + 40x = 450 + 55x dá x = 10 m². Em 15 m², A custa R$ 1.200 e B R$ 1.275; A custa R$ 75 a menos.",
+      "extend": "Explique graficamente o que mudou na reta de B e o que permaneceu igual."
+    },
+    {
+      "title": "Uma média esconde a espera",
+      "document": "Duas zonas apresentam a mesma média de temperatura do ar no horário medido. Em uma há espera obrigatória de meia hora; na outra as pessoas só atravessam. A comissão discute aplicar a mesma prioridade.",
+      "clues": [
+        "Média do ar igual",
+        "Permanência diferente",
+        "Radiação não medida"
+      ],
+      "question": "Que inferência os dados sustentam e qual exigiria informação adicional?",
+      "answer": "As médias observadas são iguais nesse horário. Igualdade de exposição total ou de conforto não decorre disso: duração, sombra, vento e características de uso importam.",
+      "extend": "Escreva uma proposta de coleta que não exija identificar nem acompanhar individualmente os estudantes."
+    }
+  ],
+  "serie-2": [
+    {
+      "title": "Taxas entre fotos",
+      "document": "Considere áreas fictícias de 100, 80 e 70 unidades nos anos 0, 10 e 12 de um exemplo. O primeiro intervalo perde mais unidades ao todo. O segundo dura apenas dois anos.",
+      "clues": [
+        "Ano 0: 100",
+        "Ano 10: 80",
+        "Ano 12: 70"
+      ],
+      "question": "Em qual intervalo é maior a perda média anual absoluta? Não use esses valores como medições da geleira fotografada.",
+      "answer": "No primeiro são 20/10 = 2 unidades por ano. No segundo, 10/2 = 5. Uma perda total menor pode ocorrer mais depressa. Não se conclui que a perda foi uniforme dentro dos intervalos.",
+      "extend": "Compare com a perda média ao longo dos doze anos e identifique a informação que essa única média esconde."
+    },
+    {
+      "title": "Energia em um intervalo",
+      "document": "Para uma superfície opaca e incidência constante, uma diferença de absorção de 200 W/m² permanece por 30 minutos. Potência por unidade de área não é energia por unidade de área até que se leve em conta a duração.",
+      "clues": [
+        "Potência adicional: 200 W/m²",
+        "Duração: 1.800 s"
+      ],
+      "question": "Qual seria a energia adicional por metro quadrado nesse modelo? Indique uma razão para ela não ser automaticamente energia de fusão do gelo.",
+      "answer": "200 × 1.800 = 360.000 J/m², ou 360 kJ/m². Parte pode aquecer material ou ser trocada com o ambiente; faltam termos do balanço para calcular massa fundida.",
+      "extend": "Diga qual hipótese precisaria mudar se a incidência variasse fortemente durante os 30 minutos."
+    },
+    {
+      "title": "A média dos percentuais",
+      "document": "Dois setores fictícios tinham 80 e 20 unidades de área. Perdem, respectivamente, 10% e 50%. Um relatório tira a média simples dos percentuais e anuncia uma perda global de 30%.",
+      "clues": [
+        "Setor A: 80, perde 10%",
+        "Setor B: 20, perde 50%"
+      ],
+      "question": "Qual a perda relativa no conjunto e por que os 30% não representam o total?",
+      "answer": "As perdas são 8 e 10 unidades. O conjunto perde 18 de 100, ou 18%. A média global pondera pelos tamanhos iniciais; uma média simples daria o mesmo peso a setores desiguais.",
+      "extend": "Encontre uma situação em que a média simples dos dois percentuais seria correta para o conjunto."
+    },
+    {
+      "title": "Um critério de revisão",
+      "document": "O município fictício decide monitorar vazão em três pontos durante a estação seca. No segundo mês muda um sensor de lugar. Sem registrar essa mudança, uma quebra na série pode ser interpretada como alteração do próprio rio.",
+      "clues": [
+        "Antes: seção A",
+        "Depois: seção B",
+        "Instrumento transferido"
+      ],
+      "question": "O que registrar antes de comparar diretamente os valores?",
+      "answer": "Documentar local, data, método e eventual calibração conjunta entre os pontos. Mudança de procedimento pode explicar parte da diferença. Não emende séries diferentes como se fossem automaticamente contínuas.",
+      "extend": "Escreva um aviso curto para a legenda do gráfico que preserve a utilidade dos dados sem esconder a transição."
+    }
+  ],
+  "serie-3": [
+    {
+      "title": "Uma estrela e uma tela de poeira",
+      "document": "O modelo sem absorção prevê fluxo F para uma estrela a distância d. Suponha agora que o trajeto deixe passar só metade da potência que chegaria ao detector e que o analista ignore a perda.",
+      "clues": [
+        "Luminosidade conhecida",
+        "Fluxo medido: F/2",
+        "Absorção ignorada"
+      ],
+      "question": "A distância inferida ficaria maior ou menor que d e por qual fator idealizado?",
+      "answer": "Para obter metade do fluxo sem absorção, o modelo exige distância √2 vezes maior. O resultado superestima d. Isso mostra uma degenerescência entre distância e atenuação, não uma mudança real da posição.",
+      "extend": "Indique uma observação independente que poderia reduzir a ambiguidade, como outra estimativa de distância."
+    },
+    {
+      "title": "Correção que depende do grupo",
+      "document": "No catálogo simulado entram 36 luminosas e 12 fracas. As eficiências conhecidas no exemplo são 0,90 e 0,20. Dividir ambas as contagens pela mesma eficiência média preservaria a proporção enviesada.",
+      "clues": [
+        "36 a 90%",
+        "12 a 20%"
+      ],
+      "question": "Estime o tamanho de cada grupo de origem usando sua própria eficiência e compare a proporção corrigida com a observada.",
+      "answer": "36/0,90 = 40; 12/0,20 = 60. A fração luminosa estimada é 40%, contra 75% das detecções. A correção pressupõe eficiências conhecidas e pertinentes aos dados.",
+      "extend": "Diga como a incerteza em uma eficiência pequena afeta a confiança na correção correspondente."
+    },
+    {
+      "title": "Quando o preparo também custa",
+      "document": "Em outra simulação, há 12 h no total e cada campo exige 1 h de preparo antes da exposição. Um campo com 1 h de exposição rende 5 detecções; com 3 h, rende 9. Só contam campos concluídos, sem sobreposição.",
+      "clues": [
+        "Curto: 1 h + 1 h",
+        "Longo: 1 h + 3 h",
+        "Total: 12 h"
+      ],
+      "question": "Quantos campos e detecções cabem em cada estratégia? Compare com o caso em que o preparo já estava descontado.",
+      "answer": "Curto: 6 campos e 30 detecções. Longo: 3 campos e 27. O custo fixo reduz a vantagem em totais da cobertura; a pergunta sobre fontes fracas continua sem resposta específica.",
+      "extend": "Comente como comunicar essa mudança de hipótese sem acusar o cálculo anterior de estar errado."
+    },
+    {
+      "title": "O denominador da defesa",
+      "document": "Em um piloto, o plano X encontrou 4 fontes fracas em 2 campos e Y encontrou 6 em 6 campos. Os tempos de exposição não foram informados. Uma defesa de Y cita só “seis contra quatro”.",
+      "clues": [
+        "X: 4 em 2 campos",
+        "Y: 6 em 6 campos",
+        "Horas: não informadas"
+      ],
+      "question": "Construa a melhor objeção à comparação e indique algo que os dados de fato permitem afirmar.",
+      "answer": "Y tem maior total observado; X tem mais fontes fracas por campo (2 contra 1). Sem horas e condições de seleção, rendimento por hora e superioridade geral não podem ser inferidos.",
+      "extend": "Reescreva a conclusão usando explicitamente um denominador e uma condição de revisão diante de um piloto maior."
+    }
+  ]
+}

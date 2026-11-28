@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import manifest from '../shared/acervo.json' with { type: 'json' };
+import books from '../shared/colecao/catalogo.json' with { type: 'json' };
+import plates from '../shared/colecao/pranchas.json' with { type: 'json' };
 const dirs = ['assets', 'images', 'materiais'];
 const files = [
   'index.html',
@@ -10,6 +12,11 @@ const files = [
   'manifest.webmanifest',
   'prisma-192.png',
   'prisma-512.png',
+  ...books.map((b) => `livros/${b.id}.pdf`),
+  ...Object.keys(plates).map((k) => `pranchas/${k}.webp`),
+  ...['boas-vindas', 'parear', 'contar', 'padrao', 'ritmo', 'tente', 'conseguiu'].map(
+    (k) => `vozes/${k}.mp3`,
+  ),
   ...manifest
     .filter((g) => g.recursos.filme)
     .flatMap((g) => ['webm', 'webp', 'vtt'].map((ext) => `filmes/${g.recursos.caderno}.${ext}`)),

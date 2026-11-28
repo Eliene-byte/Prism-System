@@ -14,10 +14,12 @@ const api = createSchoolApi(),
     '.svg': 'image/svg+xml',
     '.webp': 'image/webp',
     '.webm': 'video/webm',
+    '.mp3': 'audio/mpeg',
     '.vtt': 'text/vtt; charset=utf-8',
     '.png': 'image/png',
     '.woff2': 'font/woff2',
     '.pdf': 'application/pdf',
+    '.zip': 'application/zip',
   };
 const app = createServer(async (req, res) => {
   if (await api.handle(req, res)) return;
@@ -35,7 +37,7 @@ const app = createServer(async (req, res) => {
       'Cache-Control',
       pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
     );
-    if (extname(file) === '.webm') {
+    if (['.webm', '.mp3'].includes(extname(file))) {
       const size = statSync(file).size;
       res.setHeader('Accept-Ranges', 'bytes');
       const range = req.headers.range;

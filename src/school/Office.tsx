@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { editions } from '../collection/catalog';
 import { getStage, stages, type StageId } from '../content';
 import { Icon } from '../components/Marks';
 import { Blank, Box, Field, Heading } from './Shared';
@@ -15,6 +16,7 @@ import {
 export function Office({ s, act, busy }: { s: Campus; act: Act; busy: boolean }) {
   const [name, setName] = useState(''),
     [stage, setStage] = useState<StageId>('iniciais'),
+    [year, setYear] = useState(''),
     [role, setRole] = useState<Role>('docente'),
     [target, setTarget] = useState(''),
     [person, setPerson] = useState(''),
@@ -50,7 +52,7 @@ export function Office({ s, act, busy }: { s: Campus; act: Act; busy: boolean })
             className="campus-form"
             onSubmit={(e) => {
               e.preventDefault();
-              void act('/turma', { name, stage }, () => setName(''));
+              void act('/turma', { name, stage, year }, () => setName(''));
             }}
           >
             <Field label="Nome da turma">
@@ -64,12 +66,30 @@ export function Office({ s, act, busy }: { s: Campus; act: Act; busy: boolean })
               />
             </Field>
             <Field label="Etapa da turma">
-              <select value={stage} onChange={(e) => setStage(e.target.value as StageId)}>
+              <select
+                value={stage}
+                onChange={(e) => {
+                  setStage(e.target.value as StageId);
+                  setYear('');
+                }}
+              >
                 {stages.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>
                 ))}
+              </select>
+            </Field>
+            <Field label="Ano do livro da turma">
+              <select value={year} onChange={(e) => setYear(e.target.value)}>
+                <option value="">Definir depois</option>
+                {editions
+                  .filter((b) => b.stage === stage)
+                  .map((b) => (
+                    <option value={b.id} key={b.id}>
+                      {b.label} · {b.title}
+                    </option>
+                  ))}
               </select>
             </Field>
             <button className="btn btn-green" disabled={busy}>
@@ -168,6 +188,28 @@ export function Office({ s, act, busy }: { s: Campus; act: Act; busy: boolean })
                 <span>{roster(s, c.id).length} estudante(s)</span>
               </summary>
               <div>
+                <p>
+                  <label>
+                    Ano da coleção · {c.name}
+                    <select
+                      className="year-office"
+                      value={c.year || ''}
+                      disabled={busy}
+                      onChange={(e) =>
+                        void act('/turma-ano', { classId: c.id, year: e.target.value })
+                      }
+                    >
+                      <option value="">Sem ano definido</option>
+                      {editions
+                        .filter((b) => b.stage === c.stage)
+                        .map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.label} · {b.title}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </p>
                 <p>
                   <b>Docência:</b>{' '}
                   {s.people

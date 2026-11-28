@@ -4,6 +4,8 @@ import { areaHref, pageNames, useRoute, type Route, type View } from './navigati
 import { useReading, type ReadingState, type StudyNote } from './useReading';
 import { Brand, Icon, type IconName } from './components/Marks';
 import Dialog from './components/Dialog';
+import { useEdition } from './collection/useEdition';
+import { bookHref, getEdition } from './collection/catalog';
 import { useAtlas } from './learning/useAtlas';
 import { Pathway } from './components/Pathway';
 import { FieldLab } from './components/FieldLab';
@@ -13,6 +15,7 @@ import { Activities, Library, Reader } from './components/ReadingRoom';
 import { NoteEditor, Notes, Profile, SearchPanel } from './components/StudyTools';
 
 import { api, materials, schoolHref, type User } from './school/model';
+const Books = lazy(() => import('./collection/Books'));
 const ResourceLibrary = lazy(() =>
   import('./portal/ResourceLibrary').then((m) => ({ default: m.ResourceLibrary })),
 );
@@ -29,6 +32,7 @@ const destinations: {
 }[] = [
   { view: 'inicio', label: 'Mesa de estudos', icon: 'desk' },
   { view: 'escola', label: 'Escola conectada', icon: 'school' },
+  { view: 'livros', label: 'Livros por ano', icon: 'book' },
   { view: 'acervo', label: 'Acervo multimídia', icon: 'layers' },
   { view: 'cadernos', label: 'Meus cadernos', icon: 'books' },
   { view: 'prisma-online', label: 'Prisma Online', icon: 'book' },
@@ -48,17 +52,25 @@ function Navigation({
   route,
   reading,
   onFollow,
+  simple = false,
+  yearProgress,
+  childYear,
   user,
 }: {
   user: User | null;
   route: Route;
   reading: ReadingState;
   onFollow?: () => void;
+  simple?: boolean;
+  yearProgress?: { label: string; done: number };
+  childYear?: string;
 }) {
   const reportActive = user
     ? route.view === 'escola' && route.detail === 'relatorios'
     : route.view === 'educador';
-  const completed = Object.values(reading.shelf.progress).filter((p) => p.done).length;
+  const completed =
+    yearProgress?.done ?? Object.values(reading.shelf.progress).filter((p) => p.done).length;
+  const total = yearProgress ? 4 : lessons.length;
   return (
     <>
       <a
@@ -74,89 +86,116 @@ function Navigation({
           className="main-nav"
           aria-label={user && user.role !== 'estudante' ? 'Menu do portal' : 'Menu do estudante'}
         >
-          {destinations.map((d) => {
-            const current =
-              (route.view === d.view && (d.view !== 'cadernos' || route.stage === 'all')) ||
-              (route.view === 'aula' && d.view === 'cadernos') ||
-              (route.view === 'filme' && d.view === 'acervo');
-            const count =
-              d.view === 'salvos'
-                ? reading.shelf.saved.length
-                : d.view === 'anotacoes'
-                  ? reading.shelf.notes.length
-                  : 0;
-            const section =
-              d.view === 'inicio'
-                ? 'Seu portal'
-                : d.view === 'acervo'
-                  ? 'Biblioteca e prática'
-                  : d.view === 'percurso'
-                    ? 'Meu estudo'
-                    : null;
-            return (
-              <Fragment key={d.view}>
-                {section && <span className="portal-nav-label">{section}</span>}
-                <a
-                  href={areaHref(d.view)}
-                  className={`nav-item ${current ? 'active' : ''}`}
-                  aria-current={current ? 'page' : undefined}
-                  onClick={onFollow}
-                >
-                  <Icon name={d.icon} size={18} />
-                  <span>{d.label}</span>
-                  {count > 0 && <small>{count}</small>}
-                </a>
-              </Fragment>
-            );
-          })}
+          {destinations
+            .filter((d) => !simple || ['inicio', 'escola', 'livros'].includes(d.view))
+            .map((d) => {
+              const current =
+                (route.view === d.view && (d.view !== 'cadernos' || route.stage === 'all')) ||
+                (route.view === 'aula' && d.view === 'cadernos') ||
+                (route.view === 'filme' && d.view === 'acervo');
+              const count =
+                d.view === 'salvos'
+                  ? reading.shelf.saved.length
+                  : d.view === 'anotacoes'
+                    ? reading.shelf.notes.length
+                    : 0;
+              const section =
+                d.view === 'inicio'
+                  ? 'Seu portal'
+                  : d.view === 'livros'
+                    ? 'Biblioteca e prática'
+                    : d.view === 'percurso'
+                      ? 'Meu estudo'
+                      : null;
+              return (
+                <Fragment key={d.view}>
+                  {section && <span className="portal-nav-label">{section}</span>}
+                  <a
+                    href={areaHref(d.view)}
+                    className={`nav-item ${current ? 'active' : ''}`}
+                    aria-current={current ? 'page' : undefined}
+                    onClick={onFollow}
+                  >
+                    <Icon name={d.icon} size={18} />
+                    <span>{d.label}</span>
+                    {count > 0 && <small>{count}</small>}
+                  </a>
+                </Fragment>
+              );
+            })}
         </nav>
-        <nav className="stage-nav" aria-label="Coleções por etapa">
-          <h2 className="nav-label">Procurar por etapa</h2>
-          {stages.map((s) => (
-            <a
-              key={s.id}
-              className={`stage-nav-item stage-${s.id}`}
-              href={areaHref('cadernos', s.id)}
-              onClick={onFollow}
-              aria-current={route.view === 'cadernos' && route.stage === s.id ? 'page' : undefined}
-            >
-              <i />
-              {s.name}
+        {simple ? (
+          <div className="young-nav">
+            {childYear && (
+              <a className="nav-item" href={bookHref(childYear, 'brincar')} onClick={onFollow}>
+                <Icon name="sprout" />
+                Brincar e ouvir
+              </a>
+            )}
+            <a className="nav-item" href="#/inicio/portal" onClick={onFollow}>
+              <Icon name="layers" />
+              Portal completo
             </a>
-          ))}
-        </nav>
-      </div>
-      <div className="sidebar-bottom">
-        <div className="mini-progress">
-          <div>
-            <span>
-              <Icon name="chart" size={15} /> Meu progresso
-            </span>
-            <b>{Math.round((completed * 100) / lessons.length)}%</b>
           </div>
-          <progress max={lessons.length} value={completed} aria-label="Cadernos concluídos" />
-          <small>
-            {completed} de {lessons.length} cadernos concluídos
-          </small>
-        </div>
-        <a
-          className={`educator-link ${reportActive ? 'active' : ''}`}
-          href={user ? '#/escola/relatorios' : areaHref('educador')}
-          onClick={onFollow}
-          aria-current={reportActive ? 'page' : undefined}
-        >
-          <Icon name="chart" size={16} /> {user ? 'Relatório da escola' : 'Painel do educador'}{' '}
-        </a>
-        <a
-          className="guide-link"
-          href="/materiais/guia-do-educador.pdf"
-          download="Sistema-Prisma-Guia-do-Educador.pdf"
-        >
-          <Icon name="cap" size={19} />
-          <span>Guia do educador</span>
-          <Icon name="download" size={14} />
-        </a>
+        ) : (
+          <nav className="stage-nav" aria-label="Coleções por etapa">
+            <h2 className="nav-label">Procurar por etapa</h2>
+            {stages.map((s) => (
+              <a
+                key={s.id}
+                className={`stage-nav-item stage-${s.id}`}
+                href={areaHref('cadernos', s.id)}
+                onClick={onFollow}
+                aria-current={
+                  route.view === 'cadernos' && route.stage === s.id ? 'page' : undefined
+                }
+              >
+                <i />
+                {s.name}
+              </a>
+            ))}
+          </nav>
+        )}
       </div>
+      {!simple && (
+        <div className="sidebar-bottom">
+          <div className="mini-progress">
+            <div>
+              <span>
+                <Icon name="chart" size={15} />{' '}
+                {yearProgress ? yearProgress.label + ' · meu livro' : 'Meu progresso'}
+              </span>
+              <b>{Math.round((completed * 100) / total)}%</b>
+            </div>
+            <progress
+              max={total}
+              value={completed}
+              aria-label={yearProgress ? 'Capítulos concluídos no livro' : 'Cadernos concluídos'}
+            />
+            <small>
+              {completed} de {total} {yearProgress ? 'capítulos' : 'cadernos'} concluídos
+            </small>
+          </div>
+          <a
+            className={`educator-link ${reportActive ? 'active' : ''}`}
+            href={user ? '#/escola/relatorios' : areaHref('educador')}
+            onClick={onFollow}
+            aria-current={reportActive ? 'page' : undefined}
+          >
+            <Icon name="chart" size={16} />{' '}
+            {user ? 'Relatório da escola' : 'Painel do educador'}{' '}
+          </a>
+          <a
+            className="guide-link"
+            href="/materiais/guia-do-educador.pdf"
+            download="Sistema-Prisma-Guia-do-Educador.pdf"
+          >
+            <Icon name="cap" size={19} />
+            <span>Guia do educador</span>
+            <Icon name="download" size={14} />
+          </a>
+        </div>
+      )}
     </>
   );
 }
@@ -170,6 +209,7 @@ export default function App() {
       prev?.id === next?.id &&
       prev?.role === next?.role &&
       prev?.name === next?.name &&
+      prev?.year === next?.year &&
       prev !== undefined
         ? prev
         : next,
@@ -240,19 +280,38 @@ function Workspace({
   const [panel, setPanel] = useState<Panel | null>(null);
   // Session-only fallback follows this identity across lessons, not across logins.
   const [notebookDrafts] = useState(() => new Map<string, unknown>());
+  const study = useEdition(notebookDrafts, user?.id || 'visitante', user?.year);
+  const gradeHome = route.view === 'inicio' && route.detail !== 'portal' && !!study.selected;
+  const shownEdition = gradeHome
+    ? study.selected
+    : route.view === 'livros'
+      ? getEdition(route.detail.split('/')[0])
+      : undefined;
+  const navEdition = shownEdition || study.selected;
+  const simple = navEdition?.stage === 'infantil' && (gradeHome || route.view === 'livros');
+  const editionTitle = shownEdition?.title;
+  const yearProgress = shownEdition
+    ? { label: shownEdition.label, done: study.mark(shownEdition.id).done.length }
+    : undefined;
   const main = useRef<HTMLElement>(null);
   const initial = useRef(true),
-    priorView = useRef(route.view);
+    priorView = useRef(route.view),
+    priorDetail = useRef(route.detail);
   const lesson = route.view === 'aula' ? getLesson(route.lessonId) : null;
   useEffect(() => {
-    document.title = `${lesson?.title || (route.view === 'inicio' ? 'Mesa de estudos' : pageNames[route.view])} · Sistema Prisma`;
-    if (route.view !== 'acervo' || priorView.current !== 'acervo' || initial.current) {
+    document.title = `${editionTitle || lesson?.title || (route.view === 'inicio' ? 'Mesa de estudos' : pageNames[route.view])} · Sistema Prisma`;
+    const filtering =
+      route.view === priorView.current &&
+      (route.view === 'acervo' ||
+        (route.view === 'livros' && !route.detail && !priorDetail.current));
+    if (!filtering || initial.current) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (!initial.current) main.current?.focus({ preventScroll: true });
     }
     priorView.current = route.view;
+    priorDetail.current = route.detail;
     initial.current = false;
-  }, [route, lesson]);
+  }, [route, lesson, editionTitle]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
@@ -260,6 +319,7 @@ function Workspace({
         route.view !== 'assistente' &&
         e.key === '/' &&
         !panel &&
+        !document.querySelector('dialog[open]') &&
         !e.ctrlKey &&
         !e.metaKey &&
         !e.altKey &&
@@ -303,7 +363,7 @@ function Workspace({
     );
   return (
     <div
-      className={`app-shell ensino-shell${['inicio', 'filme', 'acervo'].includes(route.view) || route.view === 'prisma-online' || route.view === 'trilha' || (route.view === 'escola' && /^(estudo|edicao|treino|praticar|arquivo)(\/|$)/.test(route.detail)) ? ' worktable' : ''}`}
+      className={`app-shell ensino-shell${['inicio', 'filme', 'acervo', 'livros'].includes(route.view) || route.view === 'prisma-online' || route.view === 'trilha' || (route.view === 'escola' && /^(estudo|edicao|treino|praticar|arquivo)(\/|$)/.test(route.detail)) ? ' worktable' : ''}`}
     >
       <a
         className="skip-link"
@@ -316,7 +376,14 @@ function Workspace({
         Pular para o conteúdo
       </a>
       <aside className="sidebar">
-        <Navigation user={user} route={route} reading={reading} />
+        <Navigation
+          yearProgress={yearProgress}
+          childYear={navEdition?.id}
+          simple={simple}
+          user={user}
+          route={route}
+          reading={reading}
+        />
       </aside>
       <div className="workspace">
         <header className="topbar">
@@ -373,7 +440,17 @@ function Workspace({
           </div>
         </header>
         <main className="page-container" tabIndex={-1} id="study-content" ref={main}>
-          {route.view === 'inicio' && (
+          {(route.view === 'livros' || gradeHome) && (
+            <Suspense fallback={<p role="status">Abrindo a coleção…</p>}>
+              <Books
+                detail={gradeHome ? '' : route.detail}
+                stage={route.stage}
+                study={study}
+                home={gradeHome}
+              />
+            </Suspense>
+          )}
+          {route.view === 'inicio' && !gradeHome && (
             <Desk
               key={reading.shelf.profile.stage}
               user={user}
@@ -514,11 +591,19 @@ function Workspace({
         >
           {panel.kind === 'menu' && (
             <div className="mobile-navigation">
-              <Navigation user={user} route={route} reading={reading} onFollow={close} />
+              <Navigation
+                yearProgress={yearProgress}
+                childYear={navEdition?.id}
+                simple={simple}
+                user={user}
+                route={route}
+                reading={reading}
+                onFollow={close}
+              />
             </div>
           )}
           {panel.kind === 'search' && <SearchPanel reading={reading} onFollow={close} />}
-          {panel.kind === 'profile' && <Profile reading={reading} onClose={close} />}
+          {panel.kind === 'profile' && <Profile reading={reading} study={study} onClose={close} />}
           {panel.kind === 'note' && (
             <NoteEditor
               reading={reading}

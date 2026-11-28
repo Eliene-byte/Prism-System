@@ -1,6 +1,12 @@
 import type { CSSProperties } from 'react';
 
 const paths = {
+  voice: (
+    <>
+      <path d="M3 9h4l5-4v14l-5-4H3zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+    </>
+  ),
+  pause: <path d="M8 5v14m8-14v14" />,
   talk: (
     <>
       <path d="M18.5 12.5a3 3 0 0 1-3 3H9L4 19v-4.8a3 3 0 0 1-1.5-2.6V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z" />

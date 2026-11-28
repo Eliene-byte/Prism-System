@@ -1,0 +1,138 @@
+[
+  {
+    "id": "nivel-1",
+    "label": "Nível 1",
+    "stage": "infantil",
+    "title": "Cadê o pato?",
+    "cover": "patos",
+    "focus": "Olhar, esconder e encontrar"
+  },
+  {
+    "id": "nivel-2",
+    "label": "Nível 2",
+    "stage": "infantil",
+    "title": "O jardim faz eco",
+    "cover": "hibisco",
+    "focus": "Voz, corpo e vez de falar"
+  },
+  {
+    "id": "nivel-3",
+    "label": "Nível 3",
+    "stage": "infantil",
+    "title": "Um campo cheio de pares",
+    "cover": "flor",
+    "focus": "Agrupar, comparar e contar"
+  },
+  {
+    "id": "nivel-4",
+    "label": "Nível 4",
+    "stage": "infantil",
+    "title": "A visita das formas",
+    "cover": "modulos",
+    "focus": "Contornos, caminhos e padrões"
+  },
+  {
+    "id": "nivel-5",
+    "label": "Nível 5",
+    "stage": "infantil",
+    "title": "O correio das flores",
+    "cover": "botanica",
+    "focus": "Mensagens, quantidades e percursos"
+  },
+  {
+    "id": "ano-1",
+    "label": "1º ano",
+    "stage": "iniciais",
+    "title": "A rua dos nomes",
+    "cover": "janelas",
+    "focus": "Primeiras leituras e números"
+  },
+  {
+    "id": "ano-2",
+    "label": "2º ano",
+    "stage": "iniciais",
+    "title": "Notícias do quintal",
+    "cover": "campo",
+    "focus": "Observar, registrar e comunicar"
+  },
+  {
+    "id": "ano-3",
+    "label": "3º ano",
+    "stage": "iniciais",
+    "title": "O museu das sombras",
+    "cover": "museu",
+    "focus": "Luz, medidas e legendas"
+  },
+  {
+    "id": "ano-4",
+    "label": "4º ano",
+    "stage": "iniciais",
+    "title": "Cartógrafos do caminho",
+    "cover": "arvore",
+    "focus": "Mapas, escala e memória"
+  },
+  {
+    "id": "ano-5",
+    "label": "5º ano",
+    "stage": "iniciais",
+    "title": "A cidade de toda a água",
+    "cover": "terra",
+    "focus": "Ciclos, frações e participação"
+  },
+  {
+    "id": "ano-6",
+    "label": "6º ano",
+    "stage": "finais",
+    "title": "O arquivo das pedras",
+    "cover": "vulcao",
+    "focus": "Geologia, cronologia e evidência"
+  },
+  {
+    "id": "ano-7",
+    "label": "7º ano",
+    "stage": "finais",
+    "title": "A arquitetura do comum",
+    "cover": "telhado",
+    "focus": "Geometria, orçamento e direito ao espaço"
+  },
+  {
+    "id": "ano-8",
+    "label": "8º ano",
+    "stage": "finais",
+    "title": "O jornal da energia",
+    "cover": "maquina",
+    "focus": "Potência, consumo e leitura crítica"
+  },
+  {
+    "id": "ano-9",
+    "label": "9º ano",
+    "stage": "finais",
+    "title": "Vestígios de um planeta",
+    "cover": "marte",
+    "focus": "Medida, inferência e responsabilidade"
+  },
+  {
+    "id": "serie-1",
+    "label": "1ª série",
+    "stage": "medio",
+    "title": "A cidade em função do Sol",
+    "cover": "escada",
+    "focus": "Funções, radiação e conforto urbano"
+  },
+  {
+    "id": "serie-2",
+    "label": "2ª série",
+    "stage": "medio",
+    "title": "O clima em quatro quadros",
+    "cover": "gelo",
+    "focus": "Séries temporais, energia e política pública"
+  },
+  {
+    "id": "serie-3",
+    "label": "3ª série",
+    "stage": "medio",
+    "title": "Um céu de dados",
+    "cover": "estrelas",
+    "focus": "Amostragem, escala e decisão pública"
+  }
+]

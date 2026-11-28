@@ -5,6 +5,8 @@ import { labHref, type StageFilter } from '../navigation';
 import type { ReadingState, StudyNote } from '../useReading';
 import { EmptyState, PageHeading, StageSelect } from './ReadingRoom';
 import { Icon } from './Marks';
+import { editions, bookHref, shortStage } from '../collection/catalog';
+import type { EditionStudy } from '../collection/useEdition';
 import PublicPack from './PublicPack';
 
 export function SearchPanel({
@@ -22,6 +24,14 @@ export function SearchPanel({
   }, []);
   const results = orderedLessons.filter((l) => matchesLesson(l, query));
   const term = foldText(query.trim());
+  const volumes =
+    term.length < 2
+      ? []
+      : editions.filter((b) =>
+          foldText(
+            `expedições livro ${b.title} ${b.focus} ${b.label} ${shortStage[b.stage]}`,
+          ).includes(term),
+        );
   const online =
     term.length >= 2 &&
     foldText(
@@ -54,6 +64,7 @@ export function SearchPanel({
       </label>
       <span className="results-count" role="status">
         {results.length} {results.length === 1 ? 'caderno encontrado' : 'cadernos encontrados'}
+        {volumes.length > 0 && ` · ${volumes.length} livro(s) por ano`}
         {online && ' · 1 material Prisma Online'}
         {benches.length > 0 &&
           ` · ${benches.length} ${benches.length === 1 ? 'laboratório' : 'laboratórios'}`}
@@ -81,6 +92,20 @@ export function SearchPanel({
             </a>
           );
         })}
+        {volumes.map((b) => (
+          <a key={b.id} href={bookHref(b.id)} onClick={onFollow}>
+            <span className="result-icon">
+              <Icon name="books" size={20} />
+            </span>
+            <span>
+              <strong>{b.title}</strong>
+              <small>
+                Livro · {shortStage[b.stage]} · {b.label}
+              </small>
+            </span>
+            <Icon name="arrow" size={16} />
+          </a>
+        ))}
         {online && (
           <a href="#/prisma-online" onClick={onFollow} className="tone-sage">
             <span className="result-icon">
@@ -117,7 +142,7 @@ export function SearchPanel({
         <Icon name="layers" size={15} /> Buscar também em filmes e práticas{' '}
         <Icon name="arrow" size={14} />
       </a>
-      {!online && !results.length && !benches.length && (
+      {!online && !results.length && !benches.length && !volumes.length && (
         <div className="empty-search">
           <p>Nenhum caderno ou laboratório com esse termo. Experimente “folhas” ou “matemática”.</p>
           <button
@@ -317,7 +342,15 @@ export function NoteEditor({
   );
 }
 
-export function Profile({ reading, onClose }: { reading: ReadingState; onClose: () => void }) {
+export function Profile({
+  reading,
+  study,
+  onClose,
+}: {
+  reading: ReadingState;
+  study: EditionStudy;
+  onClose: () => void;
+}) {
   const [name, setName] = useState(reading.shelf.profile.name),
     [stage, setStage] = useState<StageFilter>(reading.shelf.profile.stage);
   return (
@@ -349,6 +382,17 @@ export function Profile({ reading, onClose }: { reading: ReadingState; onClose: 
       <div className="form-label">
         Minha etapa
         <StageSelect stage={stage} onChange={setStage} />
+      </div>
+      <div className="profile-year">
+        <strong>Minha mesa por ano</strong>
+        <p>
+          {study.selected
+            ? `${study.selected.label} · ${study.selected.title}`
+            : 'Mesa geral, sem ano escolhido.'}
+        </p>
+        <a className="text-link" href="#/livros" onClick={onClose}>
+          Escolher ou trocar meu ano <Icon name="arrow" size={14} />
+        </a>
       </div>
       <a href="#/educador" className="text-link" onClick={onClose}>
         Consultar ficha do estudo individual <Icon name="arrow" size={14} />

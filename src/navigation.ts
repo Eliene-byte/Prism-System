@@ -3,6 +3,7 @@ import { lessons, stages, type StageId } from './content';
 
 export type View =
   | 'inicio'
+  | 'livros'
   | 'acervo'
   | 'filme'
   | 'cadernos'
@@ -30,6 +31,7 @@ export type Route = {
 };
 export const pageNames: Record<View, string> = {
   inicio: 'Início',
+  livros: 'Livros por ano',
   acervo: 'Acervo multimídia',
   filme: 'Sala de vídeo',
   cadernos: 'Meus cadernos',
@@ -75,6 +77,8 @@ function parse(hash: string): Route {
       ? 'aula'
       : [
             'acervo',
+            'livros',
+            'inicio',
             'filme',
             'cadernos',
             'atividades',
@@ -94,7 +98,7 @@ function parse(hash: string): Route {
     view,
     stage,
     detail:
-      view === 'escola'
+      view === 'escola' || view === 'livros' || view === 'inicio'
         ? path.split('/').slice(1, 3).join('/')
         : ((view === 'percurso' && id === 'estudar') || view === 'laboratorios') && id && part
           ? `${id}/${part}`

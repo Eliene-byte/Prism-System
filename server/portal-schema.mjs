@@ -1,5 +1,6 @@
 // Additive school tables: existing publications and submissions need no backfill.
 export const portalSchema = `
+CREATE TABLE IF NOT EXISTS class_years(cid TEXT PRIMARY KEY REFERENCES classes ON DELETE CASCADE, year TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS work_sequences(wid TEXT PRIMARY KEY REFERENCES works ON DELETE CASCADE, steps TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS reading_marks(
   cid TEXT NOT NULL REFERENCES classes ON DELETE CASCADE, lesson TEXT NOT NULL, passage TEXT NOT NULL,

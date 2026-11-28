@@ -402,7 +402,11 @@ export function createSchoolApi(opts = {}) {
             break;
           case '/turma':
             store.requireAdmin(user);
-            result = { id: store.classroom(user.sid, b.name, b.stage) };
+            result = { id: store.tx(() => store.classroom(user.sid, b.name, b.stage, b.year)) };
+            break;
+          case '/turma-ano':
+            store.requireAdmin(user);
+            store.setClassYear(user.sid, b.classId, b.year);
             break;
           case '/convite': {
             store.linkTarget(user, b.role, text(b.target, 80, 1, 'Vínculo'));

@@ -62,6 +62,16 @@ export function Mural({ s }: { s: Campus }) {
         {s.me.name}, aqui está o movimento da sua escola.
       </Heading>
       <MuralFocus s={s} />
+      {s.me.role === 'estudante' && (
+        <a className="year-strip school-year-link" href={s.me.year ? '#/inicio' : '#/livros'}>
+          <Icon name="book" size={23} />
+          <span>
+            <strong>{s.me.year ? 'Abrir minha mesa por ano' : 'Escolher meu livro por ano'}</strong>
+            <small>Coleção Expedições · estudo individual, sem nota escolar</small>
+          </span>
+          <Icon name="arrow" />
+        </a>
+      )}
       <Metrics
         items={[
           { title: 'Turmas vinculadas', n: s.classes.length, icon: 'cap' },

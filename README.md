@@ -2,6 +2,12 @@
 
 Ambiente didático escolar em português, da Educação Infantil ao Ensino Médio. A **mesa de estudos** reúne cadernos, atividades, Atlas e laboratórios. A **Escola conectada** acrescenta contas, turmas, planos pessoais, conversas, planejamento docente, avaliação e acompanhamento com dados persistidos no servidor. Os dois ambientes usam o mesmo material, mas não confundem leitura livre com nota da turma.
 
+## Livros por ano · Coleção Expedições
+
+**[17 livros completos para consultar ou baixar](docs/expedicoes.md#índice-da-edição):** Níveis 1–5 da Educação Infantil, 1º–9º anos do Fundamental e 1ª–3ª séries do Médio. Na mesa, abra **Escolha o livro do seu ano** (`#/livros`). Cada volume tem quatro capítulos com ateliês, atividades comentadas e projeto final, na tela e em PDF de 12 páginas. Também há um ZIP com a coleção.
+
+Escolher o ano adapta a mesa, não bloqueia a consulta aos outros livros. Os pequenos têm histórias para ler junto, quatro brincadeiras com voz em português e propostas sem tela. Fundamental e Médio ganham bancadas específicas do ano, registros e investigação progressivamente autônoma. Uma turma com ano definido pode sugerir o volume ao estudante. [Roteiro, títulos, licenças e limites curriculares](docs/expedicoes.md).
+
 ## Portal de ensino
 
 - **Estudar:** a mesa abre um caderno em foco e o **Acervo multimídia**, com 21 entradas filtráveis por área, etapa e formato. Os seis filmes podem ser vistos fora do diagnóstico e também no pacote offline.
@@ -76,7 +82,7 @@ Em **Escola conectada → Criar escola com conta de coordenação**, crie o aces
 - **Atlas:** doze habilidades em quatro etapas, com **48 questões**: sondagem, aplicação e dois problemas de revisão por habilidade. “Ainda não sei” orienta uma leitura focada, não gera nota. A primeira prática correta sem pista agenda revisão para três dias depois; com pista ou nova tentativa, para o dia seguinte. Revisões posteriores podem chegar a intervalos de 7 e 14 dias.
 - **Laboratórios:** horta em malha e rotação da Terra, com seis desafios de montagem. Só uma montagem conferida e correta entra no diário experimental.
 - **Ficha individual do Atlas:** diferencia conclusão de caderno, tentativa de primeira sem pista, resolução com apoio e evidência experimental. Acesso por `#/educador` ou no perfil local. Não se trata de certificação de domínio.
-- **Material sem internet:** na distribuição, abra o **perfil** e escolha **Guardar material sem internet**. O pacote optativo serve cadernos, fontes, ilustrações, filmes com legendas, Atlas, laboratórios e guia a partir do cache local. Exige HTTPS (ou localhost), navegador compatível e uma primeira preparação on-line. É possível remover o pacote sem apagar anotações. Ao reabrir sem autenticação confirmada, o estudo livre usa o espaço visitante, não assume a identidade da última conta.
+- **Material sem internet:** na distribuição, abra o **perfil** e escolha **Guardar material sem internet**. O pacote optativo serve os 17 livros e PDFs individuais, pranchas, voz dos jogos, cadernos, fontes, ilustrações, filmes com legendas, Atlas, laboratórios e guia a partir do cache local. Exige HTTPS (ou localhost), navegador compatível e uma primeira preparação on-line. É possível remover o pacote sem apagar anotações. Ao reabrir sem autenticação confirmada, o estudo livre usa o espaço visitante, não assume a identidade da última conta.
 - **Guia do educador:** seis páginas de mediação, cadernos, Atlas, operação escolar, ritmo, convivência e estudo por capítulo em `public/materiais/guia-do-educador.pdf`.
 
 O banco **escolar** começa com **34 questões adicionais** (20 objetivas e 14 abertas); as autorias da escola não ficam disponíveis para outras escolas. Os simulados usam pontos, não TRI. A [matriz de cobertura e limites](docs/cobertura-escolar.md) distingue recursos implementados de equivalências não demonstradas. Para avaliação pedagógica, use o [protocolo de piloto](docs/piloto-aprendizagem.md).
@@ -117,6 +123,7 @@ A prévia é para **dados fictícios**; ela não substitui um ambiente homologad
 | `src/App.tsx`, `navigation.ts`, `components/StudyDesk.tsx`                        | Navegação, sessão identificada, mesa e acesso à escola                                          |
 | `src/content.ts`, `components/ReadingRoom.tsx`, `StudyTools.tsx`, `useReading.ts` | Cadernos, busca, agenda de leitura e anotações                                                  |
 | `src/learning/`, `components/{Pathway,FieldLab,Educator}.tsx`                     | Sondagem, recomendação, revisões, bancadas e ficha individual                                   |
+| `src/collection/`, `shared/colecao/`, `public/livros/` | Edição por ano, ateliês, pranchas creditadas, mesa adaptada e PDFs |
 | `src/portal/`, `shared/` | Catálogo público de recursos, leitura com âncoras estáveis, filmes e entrada do portal |
 | `src/school/`                                                                     | Secretaria, autoria, planejamento, agenda, respostas, correção, roteiro e relatórios por perfil |
 | `server/store.mjs`, `bank.mjs`, `demo.mjs`                                        | Modelo SQLite, regras de negócio, acervo escolar e escola de exemplo                            |
@@ -129,7 +136,7 @@ A prévia é para **dados fictícios**; ela não substitui um ambiente homologad
 | `scripts/offline.mjs`, `components/PublicPack.tsx`                                | Pacote optativo de arquivos públicos para consulta sem rede                                     |
 | `docs/guia-do-educador.html`                                                      | Fonte do guia para impressão A4                                                                 |
 
-O assistente retoma a tipografia editorial da mesa (Newsreader e DM Sans), com as respostas do chat em Atkinson. Os livros, diagramas, avaliações, ferramentas escolares e o guia usam **Atkinson Hyperlegible Next**, com texto principal dos cadernos em 18 px e entrelinhas de 1,65.
+O assistente retoma a tipografia editorial da mesa (Newsreader e DM Sans), com as respostas do chat em Atkinson. Nos volumes Expedições, a leitura infantil e dos anos iniciais prioriza Atkinson; a investigação dos anos finais e do Médio usa Newsreader. Os seis cadernos anteriores, diagramas e avaliações, ferramentas escolares e o guia usam **Atkinson Hyperlegible Next**, com texto principal dos cadernos em 18 px e entrelinhas de 1,65.
 
 ## Verificar
 

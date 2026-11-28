@@ -57,12 +57,12 @@ export default function SchoolRoom({
     const epoch = ++version.current;
     const fresh = await api<Snapshot>('');
     if (active.current && epoch === version.current) {
-      if (fresh.me?.id !== identity?.id) onIdentity(fresh.me);
+      if (fresh.me?.id !== identity?.id || fresh.me?.year !== identity?.year) onIdentity(fresh.me);
       setData(fresh);
       setError('');
     }
     return fresh;
-  }, [identity?.id, onIdentity]);
+  }, [identity?.id, identity?.year, onIdentity]);
   useEffect(() => {
     active.current = true;
     const read = () => {

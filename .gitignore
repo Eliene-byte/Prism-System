@@ -11,3 +11,6 @@ test-results/
 *.sqlite
 *.sqlite-*
 .prisma-data/
+
+# Reproducible bundle of the individually published books (prebuild / predev).
+public/livros/expedicoes-prisma.zip

@@ -1,5 +1,7 @@
 # Portal escolar Prisma
 
+A [coleção Expedições por ano](expedicoes.md) complementa o acervo deste roteiro com 17 livros temáticos e uma mesa adaptada. Os 21 materiais multimídia descritos abaixo continuam disponíveis.
+
 A página inicial tem dois caminhos: **abrir um material** sem conta ou **entrar na sala digital**. Com uma sessão escolar válida, abrir `/` leva ao mural do perfil. O endereço `#/inicio` continua sendo a mesa individual. A identidade visual, as ilustrações, os modelos de aula e as questões são do Prisma; não há conexão com contas ou conteúdo da Geekie.
 
 ![Mesa do portal com um caderno em foco, atalhos da escola e áreas do acervo](portal/mesa.webp)

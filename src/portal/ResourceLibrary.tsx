@@ -46,6 +46,10 @@ export function ResourceLibrary({
           Acervo multimídia<span>.</span>
         </h1>
         <p>Escolha o que estudar e como aprender: ler, assistir, experimentar ou praticar.</p>
+        <a className="portal-inline" href="#/livros">
+          <Icon name="book" size={15} /> Procurando o livro do seu ano? Conheça a coleção Expedições{' '}
+          <Icon name="arrow" size={14} />
+        </a>
       </header>
       <div className="resource-tools">
         <label className="search-field">
