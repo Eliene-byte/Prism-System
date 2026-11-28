@@ -1,0 +1,33 @@
+{
+  "name": "sistema-prisma",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
+    "preview": "vite preview",
+    "test": "npm run test:escola && playwright test",
+    "start": "node server/start.mjs",
+    "test:escola": "node --test tests/server/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "@fontsource-variable/dm-sans": "^5.2.8",
+    "@fontsource-variable/newsreader": "^5.2.8",
+    "@heyputer/puter.js": "2.6.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

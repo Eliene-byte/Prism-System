@@ -1,1 +1,141 @@
-# Prism-System
+# Sistema Prisma
+
+Ambiente didático escolar em português, da Educação Infantil ao Ensino Médio. A **mesa de estudos** reúne cadernos, atividades, Atlas e laboratórios. A **Escola conectada** acrescenta contas, turmas, planos pessoais, conversas, planejamento docente, avaliação e acompanhamento com dados persistidos no servidor. Os dois ambientes usam o mesmo material, mas não confundem leitura livre com nota da turma.
+
+## Experimentar a mesa
+
+Em **Girar a Terra**, avance seis horas a partir do meio-dia solar em Macapá. O ponto da cidade acompanha o mapa; a luz não gira. A próxima aula deixa comparar canteiros de 18 m² e a seguinte amplia a nervura ou a borda de uma folha. **Estudar agora** abre o caderno correspondente. Mexer nesses modelos não conclui uma aula nem gera nota.
+
+**Com a turma** leva à escola e às devolutivas individuais; **Por conta própria** abre o Atlas do navegador. Veja o [plano de design, decisões e capturas da interface](docs/mesa-de-estudos.md).
+
+## Prisma Online · O que cabe em um pixel?
+
+Abra **Prisma Online** no menu ou `#/prisma-online`. O primeiro material aberto traz duas fotografias reais, uma lupa RGB interativa com medição por coordenada e prática com devolutiva. Não depende de IA nem de conta. Os fotógrafos disponibilizaram as imagens sob CC0; a [ficha de fontes e direitos](docs/prisma-online.md) inclui originais, autoria, revisão do acervo científico e transformações.
+
+## Estúdio do Assistente Prisma
+
+Em **Conversar → Ver exemplo de resposta**, experimente a leitura em blocos de palavras, sem envio à IA. Para conversar, clique na seta circular ou pressione **Enter**: a mensagem vai direto à IA, sem confirmação. **Shift+Enter** quebra a linha. Durante a espera, a seta vira um botão de parada. Respostas concluídas ficam inteiras no histórico; **Mostrar tudo** e a preferência de movimento reduzido dispensam o efeito. Para apagar uma conversa só desta aba, use a lixeira ao lado dela no histórico e confirme **Excluir conversa**.
+
+Com **Pesquisa na web · Auto**, o chat pode consultar a Wikipédia em português e, para temas como Censo, IPCA ou PIB, também a Agência IBGE Notícias. Ele pesquisa quando o modelo indica que não sabe, quando você pede fontes ou quando a pergunta parece depender de dados recentes. Os números na resposta abrem as páginas consultadas. Experimente **Pesquisar com fontes** e, depois, **“Não entendi; dê um exemplo”** para mudar a explicação. O controle abaixo da mensagem desliga a pesquisa sem desligar a conversa.
+
+- **Mesa de estudos ou Minha sala de aula → Perguntar à IA** (`#/assistente`): converse sobre um **tema livre**, mesmo fora do acervo. Se quiser trabalhar com um capítulo, use **Personalizar estudo** para escolher capítulo, dificuldade que quer trabalhar e ajuda (passo a passo, pista ou desafio). O chat tem histórico próprio e pode considerar o desempenho geral, não só a semana anterior. Antes de enviar, **Contexto** mostra a mensagem de base e os termos de uma eventual consulta; você pode desmarcar as trocas recentes ou incluir registros de estudo só nessa mensagem. Os registros da escola e do aparelho ficam de fora por padrão. Abra o treino já no foco escolhido e, depois da autoavaliação, volte ao assistente para revisar a ideia. **Estudar sem IA** consulta o material do Prisma sem transmitir a dúvida.
+- **Sala do professor → Criar por mim** (`#/assistente/criar`, somente `docente`): descreva a ideia e deixe o formato em **Automático**. A IA entrega um cartaz, uma apresentação, cartões de revisão ou um minizine já diagramado. Abra a peça, peça uma nova versão ou baixe o HTML completo para usar sem internet. **Abrir um exemplo** funciona sem chamar o provedor após confirmar o acesso à oficina. A estratégia adaptativa pode fazer uma tentativa compacta adicional apenas se autorizada e se houver corte, fim sem texto ou recusa explícita de cota. Visitantes, estudantes, famílias e coordenação não geram artefatos; o material Prisma Online é aberto.
+- **Ajustar plano** (`#/assistente/plano`): no acesso de estudante, peça outra distribuição de tempo, objetivo, prioridade ou uma reserva de tema livre. Compare o antes e o depois e, se aprovar, use **Confirmar e aplicar ao meu plano**. A mudança aparece em **Meu plano de estudos**, na conta escolar, não apenas no chat.
+- **Docente → Escola conectada → Questões → Adaptar questão e explicação:** selecione o nível pela sua observação ou pelas devolutivas liberadas da turma ou de um aluno. A IA propõe um novo enunciado **e** uma explicação. Revise o texto, a resposta e o critério e guarde **como nova questão**. Não altera uma atividade publicada; o aluno só vê a explicação depois da sua devolutiva.
+
+O chatbot não é o canal de conversa com a turma, não acessa suas mensagens e não atribui notas. Usa o mesmo provedor gratuito, sem chave, da trilha. Veja o [roteiro do assistente, exemplos e limites de compartilhamento](docs/assistente-prisma.md).
+
+## Planejar uma trilha com IA e guardar tarefas
+
+Abra **Trilha e tarefas** no menu (ou **Planejar trilha com IA** na mesa). A ficha reúne leituras, questões, Atlas, montagens e, para o próprio estudante, o histórico disponível nas turmas atuais. Escolha etapa, objetivo, tempo e ritmo. **Preparar trilha com IA → Autorizar e gerar** usa a **AI Horde**, em modo gratuito e anônimo, sem chave. É possível inspecionar o resumo, retirar a escola do envio ou escolher **Montar sem IA**, sem serviço externo.
+
+A sequência tem três encontros e três revisões, com datas, materiais do Prisma e critérios de verificação. **Levar sessões para tarefas** preenche a lista local. Em **Lista de tarefas → Usar Puter.js**, você pode abrir uma lista na sua conta Puter, criar/concluir/excluir tarefas e copiar as locais por confirmação. A conta Puter é opcional, não é usada pela IA e tem suas próprias cotas. A disponibilidade da fila gratuita não é garantida: em caso de falha, não há troca para serviço pago nem substituição do plano anterior. Veja o [guia de fontes, privacidade e testes](docs/trilha-e-tarefas.md).
+
+## Experimentar o estudo personalizado
+
+Na mesa, entre em **Estudo personalizado → Experimentar como estudante → Gerar minha trilha**. Se já estiver no plano da Lia, use **Abrir diagnóstico**. No mesmo capítulo de medidas, **Lia** recebe um desafio de superfície e **Caio**, uma retomada de contorno. A indicação vem da própria devolutiva, não do nome do personagem. A ficha separa participação, questões com pontuação integral/parcial/zero e pontos liberados.
+
+A edição reúne resumo, material ilustrado, filme curto com descrição e duas modalidades de prática. Uma pista ou um erro muda o próximo exercício. A resposta aberta é comparada pelo próprio estudante. Também dá para refazer uma questão devolvida sem alterar a nota, retomar um treino em outro aparelho ou escolher uma habilidade diretamente no capítulo. São **72 itens de treino e seis filmes próprios**, além do Atlas e do banco docente. Para turmas de Médio, o resultado liberado de um simulado da escola é uma **origem separada**, sem estimativa da nota do Enem.
+
+Veja [regras, limites e roteiro de demonstração](docs/estudo-personalizado.md), inclusive como conferir uma correção tardia, a virada de semana e o arquivo. Nenhuma resposta privada do treino vai para o relatório docente ou familiar.
+
+## Experimentar o plano pessoal e as conversas
+
+Na mesa, abra **Meu plano de estudos → Experimentar como estudante**. É uma escola fictícia só desta demonstração. Lia já tem uma semana montada. O atalho **Conversas da escola** também permite experimentar direto como estudante.
+
+- **Meu plano → Ajustar meu ritmo:** escolha o objetivo, as matérias prioritárias, leitura/prática e de 10 a 60 minutos por dia (ou dia livre). Cada plano cobre sete dias a partir da montagem, no calendário de Brasília. Cada bloco traz um motivo, uma ação e um destino real. Um prazo que não couber aparece à parte; não muda a data da atividade.
+- **De onde vêm as prioridades:** entregas pendentes por prazo, aulas publicadas, habilidades das correções **liberadas nos últimos 35 dias**, escolhas da pessoa e acervo da etapa. O quadro “Como este plano se adapta?” separa participação e pontos liberados para atividades com prazo nos sete dias anteriores. Falta de entrega e correção pendente não significam nota zero.
+- **Mudar a semana:** em **Reservar um bloco meu**, fixe um material, nome, duração e data. **Concluir bloco** não entrega uma prova. **Preciso retomar** procura outro dia disponível para a dúvida. **Reorganizar blocos** incorpora as novas evidências sem apagar registros ou reservas. As preferências e a semana persistem entre aparelhos; ao terminar o ciclo, o estudante monta outro e vê o resumo das últimas semanas. Os minutos são **planejados**, não tempo de tela medido.
+- **Levar uma dúvida ao docente:** abra **Perguntar a um professor** em uma atividade, material ou bloco. Na atividade ou no caderno, o título pode preencher o rascunho; o estudante edita e decide enviar. Não se anexam notas, anotações nem respostas. O bloco Atlas aponta para a próxima prática conforme a sondagem e as revisões **daquele navegador**, sem subir os registros individuais ao servidor.
+- **Conversar com colegas:** em **Conversas**, Lia pode escrever para **Caio**, **Marina** ou para o **5º ano · Ipê**. Troque para **Colega · Caio**, abra a direta com Lia e responda. Marina encontra as duas turmas dela, pode responder em particular e incluir uma **publicação já visível daquela sala** em um recado coletivo. Noa, da outra turma, não é contato de Lia. A escola própria funciona entre sessões independentes, não depende do seletor da demonstração.
+- **Convivência:** participantes podem pausar uma direta e sinalizar uma mensagem recebida. Só a mensagem sinalizada, seu contexto de sala/direta, autores e motivo vão à mesa da coordenação. Em **Convivência**, a escola decide manter ou ocultar a mensagem e pode pausar as diretas entre estudantes. Pausar não apaga o histórico nem fecha a sala coletiva. Retirar o último vínculo comum na Secretaria encerra o acesso à direta. A família não recebe nem navega pelas conversas. **Não há monitoramento humano automático nem garantia de atendimento imediato.**
+
+## Experimentar o fluxo escolar
+
+1. Na mesa, abra **Minha escola → Explorar escola de exemplo**. A demonstração cria uma escola isolada com personagens e registros fictícios; não há senhas públicas compartilhadas.
+2. Como **Docente**, abra **Planejar**. Escolha uma turma, publique um plano de aula sem nota ou componha tarefa, prova ou simulado. Selecione questões, pesos, datas e um caderno ou laboratório de apoio. Em **Questões** também é possível cadastrar itens próprios, com habilidade, referência curricular opcional, gabarito ou critério de correção.
+3. No seletor **Personagem da demonstração**, escolha **Estudante**. Abra a agenda, salve um rascunho no servidor ou confirme a entrega. A abertura e o encerramento são verificados no servidor, pelo calendário de Brasília. Questões objetivas são pontuadas automaticamente. O roteiro semanal prioriza prazos e evidência já devolvida, explicando a escolha.
+4. Volte a **Docente → Mesa de correção**, confira a resposta aberta, atribua pontos, escreva o comentário e **libere a devolutiva**. Uma entrega não realizada não vira zero; uma nota não liberada não aparece ao estudante nem à família.
+5. Como **Família**, abra o relatório da semana, escolha o período e consulte somente o estudante vinculado. Como **Coordenação**, compare turmas e planejamento. É possível baixar a seleção em CSV e imprimir o enunciado sem gabarito. Na atividade, **Projetar para a turma** mostra uma questão por vez sem entregas individuais: a docente decide quando revelar resposta ou comentário.
+
+### Escola própria: contas reais, sem troca livre de papéis
+
+Em **Escola conectada → Criar escola com conta de coordenação**, crie o acesso coordenador e guarde o **código da escola**. Na Secretaria, abra a primeira turma e gere convites de docente e estudante; para o acesso familiar, vincule um estudante já cadastrado. O destinatário abre **Tenho um convite** e define seu usuário e senha. Os próximos acessos usam o código da escola, usuário e senha, inclusive em outro navegador. Contas docentes podem receber novas turmas; a família pode ter mais de um vínculo. Convites são revogáveis, de uso único e expiram em sete dias. A coordenação pode retirar vínculos familiares ou de turma já ativados. **O seletor de personagens não existe nas escolas próprias.**
+
+## Estudo individual
+
+- **Seis cadernos** ilustrados, cada um com objetivo, observação, leitura, investigação e exercício com devolutiva. Estante, filtros, marcadores, busca por disciplina ou laboratório (`/`), anotações e retomada de página.
+- **Atlas:** doze habilidades em quatro etapas, com **48 questões**: sondagem, aplicação e dois problemas de revisão por habilidade. “Ainda não sei” orienta uma leitura focada, não gera nota. A primeira prática correta sem pista agenda revisão para três dias depois; com pista ou nova tentativa, para o dia seguinte. Revisões posteriores podem chegar a intervalos de 7 e 14 dias.
+- **Laboratórios:** horta em malha e rotação da Terra, com seis desafios de montagem. Só uma montagem conferida e correta entra no diário experimental.
+- **Ficha individual do Atlas:** diferencia conclusão de caderno, tentativa de primeira sem pista, resolução com apoio e evidência experimental. Acesso por `#/educador` ou no perfil local. Não se trata de certificação de domínio.
+- **Material sem internet:** na distribuição, abra o **perfil** e escolha **Guardar material sem internet**. O pacote optativo serve cadernos, fontes, ilustrações, Atlas, laboratórios e guia a partir do cache local. Exige HTTPS (ou localhost), navegador compatível e uma primeira preparação on-line. É possível remover o pacote sem apagar anotações. Ao reabrir sem autenticação confirmada, o estudo livre usa o espaço visitante, não assume a identidade da última conta.
+- **Guia do educador:** seis páginas de mediação, cadernos, Atlas, operação escolar, ritmo, convivência e estudo por capítulo em `public/materiais/guia-do-educador.pdf`.
+
+O banco **escolar** começa com **31 questões adicionais** (20 objetivas e 11 abertas); as autorias da escola não ficam disponíveis para outras escolas. Os simulados usam pontos, não TRI. A [matriz de cobertura e limites](docs/cobertura-escolar.md) distingue recursos implementados de equivalências não demonstradas. Para avaliação pedagógica, use o [protocolo de piloto](docs/piloto-aprendizagem.md).
+
+## Executar
+
+Node.js **22.13 ou superior** com `node:sqlite` e npm. No Node 22, o aviso experimental sobre SQLite é esperado.
+
+```sh
+npm ci
+npm run dev               # Vite + API escolar na mesma origem, porta 5173
+npm run build             # TypeScript, distribuição web e pacote público de estudo
+npm start                 # servidor HTTP da distribuição + API SQLite; pare o dev antes
+```
+
+`npm run preview` também atende a API na porta 4173. Para publicar **a escola conectada**, rode o servidor Node e forneça armazenamento persistente; hospedar apenas `dist/` não fornece autenticação nem sincronização escolar. Nenhum segredo de provedor é necessário. O Atlas e os planos escolares continuam baseados em regras; o chat, a adaptação docente e a geração opcional da trilha usam a API anônima da AI Horde diretamente do navegador. Só o armazenamento opcional de tarefas no Puter exige uma conta externa.
+
+| Variável                 | Uso                                                                                                                                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                   | Porta do `npm start` (5173 por padrão).                                                                                                                                                                    |
+| `PRISMA_DB`              | Caminho do SQLite em volume **privado, fora de `public/`, `dist/` e da raiz servida**. Padrão: `~/.local/share/sistema-prisma/escola.sqlite`. `:memory:` apenas para testes.                               |
+| `PRISMA_OPEN_SCHOOLS=0`  | Fecha o cadastro público de escolas após o provisionamento; convites existentes e acessos continuam funcionando.                                                                                           |
+| `PRISMA_SECURE_COOKIE=1` | Use atrás do proxy HTTPS na implantação. Sessões são cookies HttpOnly; em HTTPS, o servidor usa `Secure; SameSite=None; Partitioned` para permitir também a prévia incorporada em navegadores compatíveis. |
+
+### Onde ficam os dados
+
+- **Servidor:** escolas, pessoas, turmas, vínculos, provas, cópias imutáveis dos itens publicados, rascunhos de respostas, entregas e devolutivas; preferências, semanas, reservas pessoais, edições de estudo, respostas e autoavaliações privadas; mensagens, marcadores de leitura, pausas e decisões sobre sinalizações. As consultas são filtradas pelo papel e pelos vínculos da sessão. O estudante não recebe o gabarito docente no payload. Senhas usam scrypt com sal; sessões e convites têm identificadores aleatórios e só seus resumos criptográficos ficam no banco. As sessões expiram em sete dias. Demonstrações são limpas após 14 dias, na manutenção periódica durante o uso.
+- **Navegador:** estudo livre, notas pessoais, favoritos, tentativas do Atlas e preferências da mesa. As chaves visitantes `sistema-prisma:leituras:v1` e `sistema-prisma:atlas:v1` foram preservadas. Ao entrar na escola, cada conta usa um namespace individual no aparelho; os dados do visitante não são atribuídos a um aluno. Se não houver armazenamento gravável, o estudo individual continua na sessão.
+- **Serviços externos opcionais:** a AI Horde recebe apenas o envio autorizado da trilha, do chat ou da adaptação docente. No chatbot isso pode incluir **texto livre**, trocas anteriores e os agregados de desempenho selecionados. A pesquisa pública opcional do chat envia termos da pergunta à Wikipédia e, conforme o tema, ao IBGE, nunca as conversas anteriores ou fichas da escola. A busca fica pausada quando há registros anexados. O histórico do chatbot fica na aba por perfil; uma questão docente revisada só entra no banco por ação explícita. Não se sincronizam conversas da turma, gabaritos nem listas de alunos com a IA. O Puter.js guarda somente as tarefas da lista em nuvem, separada da lista local.
+- **Offline:** o service worker usa uma lista fechada gerada pelo build, exclusivamente de arquivos públicos. Não intercepta a API, não guarda conversas, planos pessoais nem relatórios e não envia mensagens ou entregas sem conexão. **O CSV escolar, diferente do CSV individual do Atlas, pode conter nomes de exibição e comentários.**
+
+A prévia é para **dados fictícios**; ela não substitui um ambiente homologado e não é um serviço de armazenamento permanente. Antes de cadastrar menores em produção, a instituição deve definir responsabilidades e bases legais, retenção e exclusão, revisão de vínculos, recuperação de acesso, auditoria, infraestrutura HTTPS, backups e restauração. As mensagens são texto no banco privado: não há criptografia ponta a ponta. Defina moderação humana, atendimento fora do sistema e prazos de retenção (inclusive de mensagens ocultadas e backups); não há exclusão automática por prazo para escolas reais. Use backup consistente do SQLite, inclusive em modo WAL. Não publique o banco nem suas cópias junto dos arquivos estáticos.
+
+## Organização
+
+| Área                                                                              | Responsabilidade                                                                                |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `src/App.tsx`, `navigation.ts`, `components/StudyDesk.tsx`                        | Navegação, sessão identificada, mesa e acesso à escola                                          |
+| `src/content.ts`, `components/ReadingRoom.tsx`, `StudyTools.tsx`, `useReading.ts` | Cadernos, busca, agenda de leitura e anotações                                                  |
+| `src/learning/`, `components/{Pathway,FieldLab,Educator}.tsx`                     | Sondagem, recomendação, revisões, bancadas e ficha individual                                   |
+| `src/school/`                                                                     | Secretaria, autoria, planejamento, agenda, respostas, correção, roteiro e relatórios por perfil |
+| `server/store.mjs`, `bank.mjs`, `demo.mjs`                                        | Modelo SQLite, regras de negócio, acervo escolar e escola de exemplo                            |
+| `server/rhythm.mjs`, `conversations.mjs`, `community-schema.mjs`                  | Montagem e revisão das semanas, diretório por vínculo, mensagens e moderação                    |
+| `server/study*.mjs`, `src/school/{WeeklyStudy,GuidedPractice,FreePractice}.tsx`   | Diagnóstico, elegibilidade, edições, material e passos de treino privados                       |
+| `src/trail/`, `server/trail-evidence.mjs`                                         | Ficha individual de histórico, trilha com IA ou sem IA, tarefas locais e Puter KV               |
+| `src/assistant/`, `src/school/AdaptQuestion.tsx`, `server/adaptation.mjs`         | Estúdio, artefatos e exportação, plano real, consentimento e variantes revisadas do banco       |
+| `public/filmes/`, `scripts/study-films.py`                                        | Filmes esquemáticos locais, legendas e fonte opcional de geração (Pillow + imageio-ffmpeg)      |
+| `server/api.mjs`, `vite-plugin.mjs`, `start.mjs`                                  | API autenticada de mesma origem em desenvolvimento e distribuição                               |
+| `scripts/offline.mjs`, `components/PublicPack.tsx`                                | Pacote optativo de arquivos públicos para consulta sem rede                                     |
+| `docs/guia-do-educador.html`                                                      | Fonte do guia para impressão A4                                                                 |
+
+O assistente retoma a tipografia editorial da mesa (Newsreader e DM Sans), com as respostas do chat em Atkinson. Os livros, diagramas, avaliações, ferramentas escolares e o guia usam **Atkinson Hyperlegible Next**, com texto principal dos cadernos em 18 px e entrelinhas de 1,65.
+
+## Verificar
+
+```sh
+npx playwright install chromium
+npm test             # API, regras pedagógicas e fluxos de navegador na distribuição compilada
+npm run test:escola   # somente integração HTTP/SQLite, incluindo reinício do serviço
+```
+
+A suíte do navegador inicia seu próprio servidor, com SQLite em memória e porta 5187; não usa os registros da prévia. `PRISMA_TEST_PORT` altera essa porta e `PRISMA_TEST_CHROMIUM` aceita o caminho de um Chromium instalado. Os testes cobrem, entre outros, os quatro papéis, contas em navegadores diferentes, convites usados/vencidos, isolamento por escola/turma/família, datas de abertura e prazo, correção ponderada, liberação, CSV, impressão, estudo sem rede, telas estreitas e compatibilidade com os registros anteriores. A suíte de comunidade cobre duas semanas, revisão e reserva por pessoa, mudança de dispositivo, recado com material, entrega de mensagens entre três navegadores, paginação, retirada de vínculo, pausa, decisão sobre sinalizações e a via de projeção.
+
+A suíte de estudo personalizado cobre semana civil, encerramento antecipado, finalidade das listas, pontuação parcial e liberação, edição congelada, dois caminhos na mesma turma, pistas, autocomparação, reentrada e privacidade. Valida ainda o treino livre, o arquivo paginado, o pós-simulado e a reprodução de filme no navegador estreito ou de mesa.
+
+A suíte da trilha confere consentimento, projeção sem identificadores, troca de conta e vínculo, todos os períodos, fila gratuita indisponível, respostas inválidas, interrupção e persistência local. O teste do Puter exercita o **SDK instalado** com transporte e conta fictícios, sem cobrar por chamadas externas.
+
+A suíte do assistente cobre conversa em várias trocas, revogação antes do envio, escolha de apoio e prática do aluno, separação do histórico da aba e versões docentes objetivas e abertas, sem exibir explicações antes da devolutiva individual.
+
+Os testes do material e do estúdio (`tests/online.spec.ts`, `tests/studio.spec.ts` e `tests/server/studio.test.mjs`) exercitam a lupa RGB, as fotografias CC0, o acesso docente, a recuperação após corte e o resultado renderizado, revisão e download offline, comparação e aplicação real no SQLite, autorização, mudança concorrente e preservação de dados. A geração externa é simulada nos testes, não na aplicação.

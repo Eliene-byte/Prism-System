@@ -1,0 +1,1279 @@
+/* A study diary and a school correspondence book, on the same paper as the reader. */
+.community-kicker,
+.rhythm-cover figcaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.68rem;
+  font-weight: 690;
+  letter-spacing: 0.13em;
+  color: #536648;
+  line-height: 1.45;
+}
+.community-kicker i,
+.rhythm-cover figcaption i {
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+.community-kicker b {
+  color: #8d784a;
+}
+.tab-unread,
+.mail-count {
+  display: inline-grid;
+  place-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 4px;
+  border-radius: 12px;
+  background: #365b48;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 670;
+}
+.mural-talk {
+  margin-left: 18px;
+}
+.gate-community-actions,
+.block-actions,
+.rhythm-settings-foot > div,
+.care-inbox article > div,
+.question-slip > div > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.gate-community-actions {
+  margin-top: 16px;
+}
+.rhythm-cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: clamp(20px, 2.7vw, 37px);
+  border: 1px solid #bebd9e;
+  border-left: 6px solid #738368;
+  border-radius: 3px 8px 7px 4px;
+  background: #f6f1df var(--texture);
+  box-shadow:
+    0 3px 0 -1px #e0dbc7,
+    0 4px 0 -1px #c8c4ae;
+}
+.rhythm-cover:before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #d9d3b8;
+  border-radius: 2px 5px;
+  pointer-events: none;
+}
+.rhythm-cover h2 {
+  margin: 8px 0;
+  font-size: clamp(1.85rem, 3.25vw, 3.25rem);
+  color: #2f4939;
+  line-height: 1.07;
+  overflow-wrap: anywhere;
+}
+.rhythm-cover h2 span {
+  color: #a77b3f;
+}
+.rhythm-cover p {
+  color: #525e49;
+  max-width: 48ch;
+  font-size: 1.04rem;
+}
+.rhythm-cover-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid #c6c5aa;
+  color: #4a5e49;
+  font-size: 0.87rem;
+  font-weight: 580;
+}
+.rhythm-cover figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  position: relative;
+}
+.rhythm-cover img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: clamp(135px, 14vw, 205px);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.rhythm-cover figcaption {
+  font-size: 0.59rem;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+  color: #616047;
+}
+.rhythm-toolbar,
+.rhythm-settings-foot,
+.rhythm-day-head,
+.thread-heading,
+.talk-composer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rhythm-toolbar {
+  padding: 15px 0;
+  margin: 9px 0 5px;
+  border-bottom: 1px solid var(--ledger-rule);
+}
+.rhythm-toolbar > div,
+.rhythm-settings-foot > span,
+.rhythm-day-head > span,
+.block-byline > span,
+.block-question,
+.talk-rule,
+.care-policy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rhythm-toolbar > div {
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: #4d624b;
+}
+.rhythm-toolbar progress {
+  height: 6px;
+  width: 68px;
+  accent-color: #527749;
+}
+.rhythm-toolbar .btn,
+.rhythm-settings-foot .btn,
+.block-actions .btn,
+.talk-pane .btn,
+.care-policy .btn,
+.care-inbox .btn {
+  padding: 8px 12px;
+  min-height: 36px;
+  font-size: 0.87rem;
+}
+.rhythm-toolbar .text-link {
+  padding-inline: 6px;
+}
+.rhythm-settings,
+.rhythm-board,
+.mail-index,
+.talk-pane,
+.care-inbox {
+  border: 1px solid var(--ledger-rule);
+  border-radius: 6px;
+  background: var(--surface) var(--texture);
+  min-width: 0;
+}
+.rhythm-settings {
+  margin: 19px 0;
+  padding: clamp(14px, 2.1vw, 25px);
+  border-top: 3px solid #af9669;
+}
+.rhythm-settings h2,
+.rhythm-board h2,
+.care-inbox h2,
+.mail-index h2 {
+  font-size: 1.42rem;
+  margin: 5px 0;
+}
+.rhythm-settings header p,
+.rhythm-fieldset p {
+  color: #5b6954;
+  font-size: 0.91rem;
+}
+.rhythm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+.rhythm-fieldset {
+  padding: 10px 0 14px;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.rhythm-fieldset legend,
+.talk-composer label,
+.report-message label {
+  font-size: 0.93rem;
+  font-weight: 620;
+  color: #3d563e;
+}
+.subject-choices,
+.budget-days {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.subject-choices label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  background: #f9faf3;
+  border: 1px solid #cbd3c2;
+  border-radius: 4px;
+}
+.subject-choices label:has(:checked) {
+  background: #e6eddd;
+  border-color: #90a882;
+}
+.subject-choices input {
+  accent-color: #416943;
+}
+.budget-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.budget-days label {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.budget-days span {
+  color: #53624c;
+  font-size: 0.82rem;
+}
+.budget-days select,
+.report-message select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 4px;
+  border-radius: 4px;
+  border: 1px solid #bdc9b4;
+  background: #fdfdf6;
+  color: #2f4936;
+  font-size: 0.9rem;
+}
+.rhythm-settings-foot {
+  margin-top: 8px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.rhythm-settings-foot > span {
+  font-size: 0.85rem;
+  color: #546648;
+}
+.rhythm-board {
+  margin-top: 16px;
+  overflow: hidden;
+}
+.rhythm-board > header {
+  padding: 16px 20px 8px;
+}
+.rhythm-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0 18px 16px;
+  border-bottom: 1px solid var(--ledger-rule);
+}
+.rhythm-days button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 75px;
+  border: 1px solid #d1d7c8;
+  border-radius: 4px;
+  background: #f5f6ed;
+  color: #46573d;
+}
+.rhythm-days button:hover {
+  border-color: #73916e;
+  background: #edf1e4;
+}
+.rhythm-days button[aria-pressed='true'] {
+  background: #365847;
+  color: #fff;
+  border-color: #2c483b;
+  box-shadow: inset 0 -3px 0 #d9b676;
+}
+.rhythm-days small {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 630;
+}
+.rhythm-days strong {
+  font-size: 1.32rem;
+  line-height: 1.2;
+}
+.rhythm-days button > span {
+  font-size: 0.7rem;
+}
+.rhythm-day-head {
+  padding: 13px 20px;
+  background: #edf1e6;
+  border-bottom: 1px solid #ced7c6;
+}
+.rhythm-day-head h3 {
+  font-size: 1.2rem;
+}
+.rhythm-day-head h3 span {
+  font-size: 0.9rem;
+  color: #54644e;
+  font-weight: 510;
+}
+.rhythm-day-head > span {
+  font-size: 0.8rem;
+  color: #4c6044;
+}
+.rhythm-block {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 13px;
+  padding: 19px 20px;
+  overflow-wrap: anywhere;
+}
+.rhythm-block + .rhythm-block {
+  border-top: 1px solid var(--ledger-rule);
+}
+.rhythm-index {
+  align-self: start;
+  text-align: center;
+  padding: 6px 3px;
+  background: #ebeee2;
+  border: 1px solid #cad3bb;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 690;
+  color: #456044;
+}
+.block-entrega .rhythm-index,
+.block-devolutiva .rhythm-index {
+  background: #f4ead0;
+  border-color: #d6c5a0;
+  color: #735827;
+}
+.block-byline {
+  display: flex;
+  gap: 6px 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: #5a684e;
+  font-size: 0.77rem;
+}
+.block-byline > span:first-child {
+  font-weight: 660;
+}
+.rhythm-block h3 {
+  margin: 5px 0;
+  font-size: 1.24rem;
+}
+.rhythm-block p {
+  font-size: 0.97rem;
+}
+.rhythm-block .block-reason,
+.block-local,
+.block-feedback {
+  margin-top: 7px;
+  color: #56644e;
+  font-size: 0.89rem;
+}
+.block-actions {
+  margin-top: 12px;
+}
+.block-question {
+  width: fit-content;
+  margin-top: 11px;
+  font-size: 0.83rem;
+  color: #3f6267;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.block-feedback {
+  display: block;
+  font-weight: 550;
+}
+.rhythm-explainer,
+.rhythm-history,
+.rhythm-advice,
+.question-slip,
+.care-policy {
+  padding: 14px 17px;
+  border: 1px solid var(--ledger-rule);
+  background: #f0f3e9;
+  border-radius: 5px;
+  margin-top: 15px;
+  color: #4b6047;
+}
+.rhythm-explainer summary,
+.talk-care summary {
+  cursor: pointer;
+  font-weight: 610;
+}
+.rhythm-explainer p,
+.rhythm-advice p {
+  margin-top: 6px;
+  font-size: 0.93rem;
+}
+.rhythm-history {
+  display: grid;
+  gap: 4px;
+  font-size: 0.89rem;
+}
+.rhythm-advice {
+  background: #f8f0dd;
+  border-color: #d5c7a5;
+}
+.rhythm-advice a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-decoration: underline;
+  margin-top: 6px;
+}
+.talk-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.78fr) minmax(0, 1.95fr);
+  gap: 15px;
+  align-items: start;
+}
+.mail-index {
+  border-top: 4px solid #879776;
+  overflow: hidden;
+  background-color: #f6f6eb;
+}
+.mail-index > header {
+  padding: 15px 15px 12px;
+}
+.mail-index h2 {
+  font-size: 1.33rem;
+  margin: 6px 0 12px;
+}
+.talk-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fffef7;
+  border: 1px solid #c4cdba;
+  border-radius: 4px;
+  padding: 6px 8px;
+  color: #64735b;
+}
+.talk-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  font-size: 0.87rem;
+  line-height: 1.65;
+  color: #344d38;
+}
+.talk-search input::placeholder,
+.talk-composer textarea::placeholder {
+  color: #667360;
+}
+.mail-index nav {
+  max-height: 490px;
+  overflow: auto;
+  padding: 0 6px 8px;
+  scrollbar-width: thin;
+}
+.mail-index nav h3 {
+  padding: 10px 9px 5px;
+  border-top: 1px solid #d5dccd;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #5b694c;
+}
+.mail-index nav section + section {
+  margin-top: 7px;
+}
+.mail-contact {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  min-width: 0;
+}
+.mail-contact:hover,
+.mail-contact[aria-current='page'] {
+  background: #e4ebdc;
+  border-color: #c6d2bb;
+}
+.mail-contact[aria-current='page'] {
+  box-shadow: inset 3px 0 #698663;
+}
+.talk-seal {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-content: center;
+  border: 1px solid #b7c6ae;
+  background: #e1ead8;
+  border-radius: 9px 9px 7px 8px;
+  font-size: 1.07rem;
+  font-weight: 660;
+  color: #3e623e;
+}
+.seal-turma {
+  background: #e2e9e7;
+  border-color: #b6c7c2;
+  color: #3c6265;
+}
+.seal-docente {
+  background: #f1e7ce;
+  border-color: #cec09d;
+  color: #73572d;
+}
+.mail-contact > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.mail-contact b,
+.mail-contact small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mail-contact b {
+  font-size: 0.97rem;
+}
+.mail-contact small {
+  font-size: 0.74rem;
+  color: #53634b;
+  line-height: 1.3;
+}
+.mail-none {
+  font-size: 0.9rem;
+  padding: 10px;
+}
+.mail-count {
+  min-width: 18px;
+  height: 18px;
+  font-size: 0.68rem;
+}
+.talk-pane {
+  overflow: hidden;
+  border-top: 4px solid #657e7c;
+}
+.thread-heading {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  background: #eef2eb;
+  border-bottom: 1px solid #c9d4c7;
+  padding: 14px 17px;
+  gap: 11px;
+}
+.thread-heading .talk-seal {
+  width: 42px;
+  height: 42px;
+  flex-basis: 42px;
+}
+.thread-heading .community-kicker {
+  font-size: 0.61rem;
+  color: #546b61;
+}
+.thread-heading h2 {
+  font-size: 1.31rem;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+.thread-heading small {
+  display: block;
+  color: #536554;
+  font-size: 0.8rem;
+}
+.talk-care {
+  background: #f4f6ee;
+  padding: 7px 15px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: #526650;
+}
+.talk-care summary svg,
+.talk-rule svg,
+.rhythm-toolbar svg {
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.talk-care p {
+  margin: 7px 0;
+}
+.thread-history {
+  min-height: 200px;
+  height: clamp(240px, 35vh, 410px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 10px 16px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  background: #f8f7ed var(--texture);
+}
+.thread-history > * {
+  flex-shrink: 0;
+}
+.talk-date {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  color: #626d58;
+  font-size: 0.7rem;
+}
+.talk-date:before,
+.talk-date:after {
+  content: '';
+  height: 1px;
+  width: 28px;
+  background: #c7cfbb;
+}
+.talk-message {
+  max-width: 92%;
+  width: fit-content;
+  align-self: flex-start;
+  border: 1px solid #cdd4c5;
+  border-left: 3px solid #9fae91;
+  border-radius: 3px 8px 8px 6px;
+  padding: 9px 12px;
+  background: #fffef7;
+  overflow-wrap: anywhere;
+}
+.talk-message.own {
+  align-self: flex-end;
+  border: 1px solid #bfceb6;
+  border-right: 3px solid #819d77;
+  border-radius: 8px 3px 6px 8px;
+  background: #e8f0df;
+}
+.talk-message header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  font-size: 0.74rem;
+  color: #526649;
+}
+.talk-message header b {
+  font-size: 0.88rem;
+  color: #304e38;
+}
+.talk-message time {
+  margin-left: auto;
+  padding-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.talk-message p {
+  white-space: pre-wrap;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.talk-message.removed p {
+  font-style: italic;
+  color: #5b6954;
+}
+.message-tools button,
+.message-tools small {
+  font-size: 0.7rem;
+  color: #596851;
+}
+.message-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.report-message {
+  margin-top: 7px;
+  padding: 9px 0 0;
+  border-top: 1px solid var(--line);
+}
+.report-message label {
+  display: grid;
+  gap: 3px;
+  font-size: 0.83rem;
+}
+.report-message p {
+  font-size: 0.85rem;
+  color: #535e4e;
+}
+.report-message > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.report-message .btn {
+  font-size: 0.78rem;
+}
+.page-messages {
+  align-self: center;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #becab3;
+  border-radius: 4px;
+  background: #f0f3e7;
+  color: #41563e;
+  font-size: 0.78rem;
+}
+.thread-empty {
+  margin: auto;
+  text-align: center;
+  max-width: 30ch;
+  color: #596951;
+}
+.thread-empty svg {
+  margin-bottom: 8px;
+}
+.thread-empty p {
+  font-size: 0.92rem;
+  margin-top: 5px;
+}
+.talk-composer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--ledger-rule);
+  background: #fcfcf5;
+}
+.talk-composer label {
+  display: block;
+  font-size: 0.85rem;
+}
+.talk-composer textarea {
+  width: 100%;
+  display: block;
+  border: 1px solid #b7c5af;
+  border-radius: 5px;
+  background: #fffef9;
+  padding: 8px 10px;
+  min-height: 62px;
+  resize: vertical;
+  color: #314a35;
+  font-size: 1rem;
+  line-height: 1.45;
+  margin: 4px 0 7px;
+}
+.talk-composer small,
+.talk-notice {
+  font-size: 0.78rem;
+  color: #57684e;
+}
+.talk-notice {
+  padding: 6px 16px;
+  background: #e7efdf;
+}
+.thread-paused,
+.talk-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #53664e;
+}
+.thread-paused {
+  padding: 13px 16px;
+}
+.thread-paused svg,
+.question-slip > svg {
+  flex-shrink: 0;
+}
+.talk-rule {
+  margin-top: 13px;
+}
+.talk-rule svg {
+  margin-top: 2px;
+}
+.question-slip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 14px;
+  background: #f7f1de;
+  border-color: #d6caab;
+}
+.question-slip p,
+.care-policy p {
+  font-size: 0.9rem;
+}
+.question-slip > div > div {
+  margin-top: 7px;
+}
+.care-policy {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+.care-policy > div {
+  flex: 1 1 230px;
+}
+.care-policy h2 {
+  font-size: 1.18rem;
+  margin: 0 0 3px;
+}
+.care-inbox {
+  padding: 18px;
+}
+.care-inbox article {
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+.care-inbox small {
+  color: #606b55;
+}
+.care-inbox h3 {
+  margin: 4px 0;
+}
+.care-inbox blockquote {
+  margin: 9px 0 13px;
+  padding: 9px 12px;
+  border-left: 3px solid #bba576;
+  background: #f6f0df;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .talk-layout {
+    grid-template-columns: minmax(162px, 0.7fr) minmax(0, 1.7fr);
+    gap: 10px;
+  }
+  .mail-index > header {
+    padding: 11px;
+  }
+  .budget-days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rhythm-toolbar progress {
+    width: 48px;
+  }
+}
+@media (max-width: 650px) {
+  .rhythm-cover {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.75fr);
+    gap: 5px;
+    padding: 17px 13px;
+  }
+  .rhythm-cover h2 {
+    font-size: 1.65rem;
+  }
+  .rhythm-cover p {
+    font-size: 0.92rem;
+  }
+  .rhythm-cover img {
+    height: auto;
+    max-height: 115px;
+  }
+  .rhythm-cover figcaption {
+    display: none;
+  }
+  .rhythm-cover .community-kicker {
+    font-size: 0.57rem;
+    gap: 4px;
+  }
+  .rhythm-cover .community-kicker i {
+    width: 10px;
+  }
+  .rhythm-cover-date {
+    font-size: 0.77rem;
+    padding-top: 7px;
+    margin-top: 8px;
+  }
+  .rhythm-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .rhythm-days {
+    gap: 3px;
+    padding: 0 8px 11px;
+  }
+  .rhythm-days button {
+    min-height: 58px;
+  }
+  .rhythm-days small,
+  .rhythm-days button > span {
+    font-size: 0.61rem;
+  }
+  .rhythm-days strong {
+    font-size: 1.05rem;
+  }
+  .rhythm-board > header,
+  .rhythm-day-head,
+  .rhythm-block {
+    padding: 12px;
+  }
+  .rhythm-block {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .rhythm-index {
+    font-size: 0.8rem;
+  }
+  .block-actions {
+    gap: 7px 10px;
+  }
+  .rhythm-toolbar {
+    gap: 9px;
+  }
+  .mural-talk {
+    margin: 9px 0 0 10px;
+  }
+  .talk-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mail-index > header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .mail-index h2 {
+    font-size: 1.14rem;
+    margin: 0;
+  }
+  .mail-index .community-kicker {
+    display: none;
+  }
+  .talk-search {
+    flex: 1 1 140px;
+  }
+  .mail-index nav {
+    max-height: 158px;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .mail-index nav section {
+    flex: 1 1 125px;
+    min-width: 0;
+  }
+  .mail-index nav section + section {
+    margin: 0;
+  }
+  .mail-index nav h3 {
+    padding: 4px 6px;
+  }
+  .mail-contact {
+    gap: 6px;
+    padding: 5px;
+  }
+  .mail-contact .talk-seal {
+    width: 26px;
+    height: 26px;
+    flex-basis: 26px;
+    font-size: 0.83rem;
+  }
+  .mail-contact .talk-seal svg {
+    width: 16px;
+  }
+  .mail-contact b {
+    font-size: 0.86rem;
+  }
+  .mail-contact small {
+    font-size: 0.69rem;
+  }
+  .thread-heading {
+    padding: 10px 12px;
+  }
+  .thread-history {
+    padding: 7px 9px 12px;
+    height: 270px;
+  }
+  .talk-message {
+    max-width: 95%;
+    padding: 7px 9px;
+  }
+  .talk-composer {
+    padding: 10px;
+  }
+  .talk-composer .btn {
+    font-size: 0.8rem;
+  }
+  .care-inbox {
+    padding: 13px;
+  }
+  .rhythm-cover:has(.gate-community-actions) {
+    grid-template-columns: 1fr;
+  }
+  .rhythm-cover:has(.gate-community-actions) figure {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .budget-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rhythm-day-head > span svg {
+    display: none;
+  }
+  .rhythm-block {
+    grid-template-columns: 1fr;
+  }
+  .rhythm-index {
+    display: none;
+  }
+  .rhythm-days button > span {
+    font-size: 0.55rem;
+  }
+  .rhythm-cover {
+    grid-template-columns: minmax(0, 1fr) 70px;
+  }
+  .talk-layout .mail-index nav {
+    max-height: 136px;
+  }
+  .mail-index nav section {
+    flex-basis: 110px;
+  }
+  .mural-talk {
+    margin-left: 0;
+  }
+}
+.reserve-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px dashed #9aaa90;
+  border-radius: 4px;
+  padding: 9px 14px;
+  color: #3c5b42;
+  background: #f3f6ec;
+  margin: 12px 0 0;
+  font-size: 0.91rem;
+}
+.reserve-form > p,
+.membership-actions small {
+  font-size: 0.87rem;
+  color: #58694f;
+}
+.release-reserve {
+  margin-top: 8px;
+}
+.membership-actions {
+  display: grid;
+  gap: 5px;
+  font-size: 0.86rem;
+  color: #4d6148;
+}
+.membership-actions > div {
+  display: flex;
+  align-items: center;
+  gap: 6px 9px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.talk-material {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  max-width: 100%;
+  border: 1px solid #bfcbb4;
+  border-radius: 4px;
+  background: #f8fbef;
+  padding: 5px 7px;
+  font-size: 0.83rem;
+  color: #375338;
+  margin-top: 7px;
+}
+.talk-material svg {
+  flex-shrink: 0;
+}
+.talk-composer .composer-material {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 6px 0;
+  font-size: 0.78rem;
+}
+.composer-material select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid #c7d1bd;
+  border-radius: 4px;
+  background: #f6f8ee;
+  color: #3e563f;
+  font-size: 0.83rem;
+}
+.talk-care summary svg {
+  display: inline-block;
+  margin-right: 3px;
+}
+.rhythm-next {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 9px;
+  padding: 7px 11px;
+  margin-top: 10px;
+  background: #355944;
+  border: 1px solid #294c37;
+  border-radius: 4px;
+  color: #fffdf3;
+}
+.rhythm-next svg {
+  flex-shrink: 0;
+}
+.rhythm-next small,
+.rhythm-next b {
+  display: block;
+}
+.rhythm-next small {
+  font-size: 0.59rem;
+  letter-spacing: 0.1em;
+  color: #e4ecda;
+}
+.rhythm-next b {
+  font-size: 0.92rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.rhythm-next:hover {
+  background: #284b37;
+}
+@media (min-width: 651px) {
+  .question-slip ~ .talk-layout .thread-history {
+    min-height: 160px;
+    height: clamp(160px, calc(100dvh - 682px), 330px);
+  }
+  .rhythm-cover {
+    padding-block: 19px;
+  }
+  .rhythm-cover img {
+    height: clamp(130px, 13vw, 185px);
+  }
+}
+.week-evidence {
+  padding: 9px 12px;
+  margin-top: 10px;
+  border: 1px solid var(--ledger-rule);
+  background: #fbfcf4;
+  border-radius: 4px;
+}
+.week-evidence dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 6px 0 0;
+}
+.week-evidence dt {
+  font-weight: 640;
+  font-size: 0.85rem;
+}
+.week-evidence dd {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.app-shell:has(.class-projection) {
+  display: block;
+}
+.app-shell:has(.class-projection) .sidebar,
+.app-shell:has(.class-projection) .topbar,
+.app-shell:has(.class-projection) .workspace-footer {
+  display: none;
+}
+.app-shell:has(.class-projection) .workspace {
+  margin: 0;
+  width: 100%;
+}
+.app-shell:has(.class-projection) .page-container {
+  margin: auto;
+  width: 100%;
+  max-width: 1440px;
+}
+.class-projection {
+  background: #f8f7ed var(--texture);
+  padding: clamp(14px, 3.5vw, 50px);
+  border: 1px solid var(--ledger-rule);
+  border-top: 5px solid #68836d;
+  border-radius: 5px;
+}
+.class-projection > header,
+.projection-controls,
+.projection-controls > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px 15px;
+}
+.projection-byline {
+  color: #55664b;
+  font-size: 1rem;
+  margin: 24px 0 4px;
+}
+.class-projection h1 {
+  font-size: clamp(1.8rem, 3.4vw, 3.4rem);
+}
+.project-slide {
+  margin: 20px 0;
+  padding: clamp(14px, 3vw, 38px);
+  background: #fffef8;
+  border: 1px solid #cbd4c2;
+  border-radius: 4px;
+}
+.project-slide h2 {
+  font-size: clamp(1.45rem, 2.8vw, 2.8rem);
+  margin: 10px 0 16px;
+  line-height: 1.25;
+}
+.project-slide li,
+.project-slide > p,
+.project-slide aside {
+  font-size: clamp(1.08rem, 1.9vw, 1.75rem);
+  white-space: pre-wrap;
+}
+.project-slide ol {
+  list-style-type: upper-alpha;
+  padding-left: 1.6em;
+}
+.project-slide li {
+  padding: 4px 8px;
+}
+.project-answer,
+.project-slide aside {
+  background: #e9f0df;
+  color: #2d4d35;
+}
+.project-answer b {
+  font-size: 0.8em;
+}
+.project-slide aside {
+  padding: 12px;
+  margin-top: 12px;
+}
+.class-projection > small {
+  display: block;
+  margin-top: 16px;
+  color: #5b6952;
+}
+.class-projection h1,
+.project-slide {
+  overflow-wrap: anywhere;
+}
+.personal-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

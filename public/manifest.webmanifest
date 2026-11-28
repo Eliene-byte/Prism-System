@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Sistema Prisma · Mesa de estudos",
+  "short_name": "Prisma",
+  "lang": "pt-BR",
+  "start_url": "/#/inicio",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f8",
+  "theme_color": "#2e4786",
+  "icons": [
+    { "src": "/prisma-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/prisma-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

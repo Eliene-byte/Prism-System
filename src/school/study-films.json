@@ -1,0 +1,50 @@
+{
+  "medidas": {
+    "title": "O que a fita mede?",
+    "steps": [
+      "Percorra a borda do retângulo: são cinco unidades na base e três na altura.",
+      "Complete a volta: 5 + 3 + 5 + 3 = 16 unidades de comprimento.",
+      "Agora cubra o interior: três fileiras de cinco quadrados dão 15 unidades de área."
+    ]
+  },
+  "folhas": {
+    "title": "Da base à ponta",
+    "steps": [
+      "Observe a lâmina e escolha os mesmos pontos de referência: base e ponta.",
+      "A régua indica 1 cm na base e 6 cm na ponta. A primeira marca não é zero.",
+      "Subtraia as leituras: 6 − 1 = 5 cm. Anote a medida e a unidade."
+    ]
+  },
+  "asas": {
+    "title": "De um lado e do outro",
+    "steps": [
+      "A linha no meio do papel é a dobra. Marque uma pinta na asa esquerda.",
+      "Acompanhe a altura da pinta e a distância até a linha da dobra.",
+      "Do outro lado, marque a mesma distância na mesma altura. As pintas formam um par."
+    ]
+  },
+  "terra": {
+    "title": "Uma cidade em rotação",
+    "steps": [
+      "A luz vem da esquerda. A marca começa no centro da metade iluminada, numa vista sobre o polo Sul.",
+      "Gire o globo um quarto de volta. Depois de cerca de seis horas, a marca chega ao limite entre luz e sombra.",
+      "Com meia volta, cerca de doze horas, a marca está no lado escuro. A fonte não se moveu."
+    ]
+  },
+  "luz": {
+    "title": "Por dentro de um prisma",
+    "steps": [
+      "Um feixe de luz branca chega à primeira face do prisma.",
+      "No vidro, componentes de frequências diferentes podem sofrer desvios diferentes.",
+      "Ao sair, as direções se separam. O vermelho e o violeta ilustram dois extremos; não surgiram cores novas no vidro."
+    ]
+  },
+  "coluna": {
+    "title": "O que as datas permitem dizer?",
+    "steps": [
+      "No desenho de um registro datado de 1904, a fachada ainda não tem varanda.",
+      "Outro registro, de 1921, mostra o mesmo trecho com uma varanda.",
+      "A mudança ocorreu entre os registros. As imagens não bastam para escolher o ano exato da obra."
+    ]
+  }
+}

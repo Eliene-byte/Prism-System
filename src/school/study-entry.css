@@ -1,0 +1,358 @@
+/* On the student's entry sheet the chapter comes first; the two denominators stay separate. */
+.diagnosis-heading {
+  margin: 0 0 19px;
+}
+.diagnosis-heading h1 {
+  margin: 0;
+  font-size: clamp(1.86rem, 2.8vw, 2.75rem);
+  color: var(--graphite);
+}
+.diagnosis-heading .ask-assistant {
+  margin-top: 12px;
+}
+.diagnosis-heading p {
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--field-muted);
+  margin-top: 5px;
+  max-width: 74ch;
+}
+.weekly-desk .campus-back,
+.study-gate .campus-back {
+  color: var(--indigo);
+  margin-bottom: 10px;
+}
+.weekly-desk .campus-back:hover,
+.study-gate .campus-back:hover {
+  color: var(--indigo);
+}
+.example-list,
+.recommendation-top {
+  padding: clamp(18px, 2.3vw, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: clamp(20px, 3.3vw, 54px);
+  align-items: center;
+  background: #e6eef2;
+  border-radius: 4px;
+}
+.example-list {
+  background: var(--acetate);
+}
+.example-list h2,
+.recommendation h2 {
+  color: var(--graphite);
+  font-size: clamp(1.8rem, 3.05vw, 2.85rem);
+}
+.example-list h2 {
+  max-width: 18ch;
+}
+.example-list p {
+  max-width: 49ch;
+  margin-block: 9px 17px;
+}
+.example-list .example-origin,
+.recommendation-chapter {
+  color: var(--indigo);
+  font-size: 0.91rem;
+  font-weight: 635;
+  margin: 0 0 6px;
+}
+.example-diagram {
+  --plot-ink: #334d75;
+  --grid-ink: #798f9f;
+  --plot-face: #7ca4bf;
+  color: var(--field-muted);
+  margin: 0;
+}
+.example-diagram svg {
+  width: 100%;
+  height: auto;
+  max-height: 201px;
+}
+.example-diagram figcaption {
+  text-align: center;
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+.example-diagram cite {
+  font-style: normal;
+  font-weight: 600;
+}
+.study-primary,
+.study-secondary {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  font-size: 0.94rem;
+  font-weight: 640;
+  line-height: 1.35;
+  padding: 8px 16px;
+  text-align: center;
+}
+.study-primary {
+  color: #fff;
+  background: var(--indigo);
+}
+.study-primary:hover:not(:disabled) {
+  background: #233a72;
+}
+.study-secondary {
+  border-color: #8394aa;
+  color: var(--indigo);
+  background: transparent;
+}
+.study-secondary:hover {
+  background: #e4edf3;
+}
+.school-signin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  border-bottom: 1px solid var(--field-line);
+  padding: 23px 0;
+}
+.school-signin h2 {
+  font-size: 1.37rem;
+}
+.school-signin p {
+  font-size: 0.96rem;
+  color: var(--field-muted);
+  max-width: 57ch;
+  margin-top: 3px;
+}
+.school-signin a {
+  flex: none;
+}
+.recommendation {
+  --sheet-inset: clamp(17px, 2.2vw, 34px);
+}
+.recommendation-top {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--sheet-inset);
+}
+.recommendation-art {
+  width: clamp(92px, 12.5vw, 183px);
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.recommendation-chapter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recommendation-top h2 + p {
+  margin-top: 7px;
+  max-width: 60ch;
+  font-size: 1rem;
+}
+.recommendation-source {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--field-muted);
+  margin-top: 8px;
+}
+.recommendation-source a {
+  color: var(--indigo);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.recommendation-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 17px;
+  margin-top: 17px;
+}
+.recommendation-action span {
+  font-size: 0.86rem;
+  color: var(--field-muted);
+  max-width: 38ch;
+}
+.weekly-scorecard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 11px clamp(20px, 4vw, 80px);
+  border-bottom: 1px solid var(--field-line);
+  padding: 18px var(--sheet-inset) 15px;
+}
+.weekly-scorecard > small {
+  grid-column: 1/-1;
+  color: var(--field-muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.weekly-desk .study-measure strong {
+  font-size: 0.87rem;
+  color: #42556b;
+}
+.weekly-desk .study-measure strong b {
+  color: var(--indigo);
+}
+.weekly-desk .study-measure > span {
+  font-weight: 500;
+  color: var(--graphite);
+}
+.weekly-desk .measure-rule {
+  height: 5px;
+  border-radius: 0;
+  background: #dce4e9;
+}
+.weekly-desk .measure-rule i {
+  background: var(--indigo);
+}
+.weekly-desk .study-measure:nth-of-type(2) .measure-rule i {
+  background: var(--violet);
+}
+.weekly-desk .measure-rule.no-data {
+  visibility: hidden;
+}
+.weekly-desk .study-muted {
+  max-width: 68ch;
+  color: var(--field-muted);
+}
+.weekly-desk .study-report-list h2 {
+  font-size: 1.42rem;
+}
+.weekly-desk .chapter-report {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--field-line);
+  border-radius: 0;
+  margin: 0;
+}
+.weekly-desk .chapter-report:last-child {
+  border-bottom: 1px solid var(--field-line);
+}
+.weekly-desk .chapter-report summary {
+  padding-inline: 2px;
+}
+.weekly-desk .chapter-tab {
+  background: transparent;
+  border: 0;
+  color: var(--indigo);
+}
+.weekly-desk .study-label {
+  background: none;
+  border: 0;
+  color: var(--field-muted);
+  padding: 0;
+}
+.weekly-desk .chapter-report-body {
+  background: white;
+  color: var(--graphite);
+}
+.weekly-desk .chapter-report-body > p {
+  max-width: 74ch;
+}
+.weekly-desk .report-chapter-title small,
+.weekly-desk .study-source-list span {
+  color: var(--field-muted);
+}
+.weekly-desk .study-method {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.weekly-desk .study-method p {
+  max-width: 73ch;
+  color: var(--field-muted);
+}
+.weekly-desk .study-method summary,
+.weekly-desk .text-link,
+.weekly-desk .text-link:hover {
+  color: var(--indigo);
+}
+.independent-practice {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  margin-top: 18px;
+  color: var(--indigo);
+}
+.independent-practice svg {
+  margin-top: 2px;
+}
+.independent-practice a {
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.independent-practice p {
+  font-size: 0.9rem;
+  color: var(--field-muted);
+}
+.weekly-desk .study-archive {
+  background: transparent;
+  border-color: var(--field-line);
+}
+.weekly-desk .study-origin select {
+  max-width: 100%;
+}
+.campus-page:has(.weekly-desk) .campus-session {
+  background: #edf1f4;
+  border-color: var(--field-line);
+}
+.campus-page:has(.weekly-desk) .campus-tabs {
+  background: white;
+  border-color: var(--field-line);
+}
+.campus-page:has(.weekly-desk) .campus-tabs a {
+  color: var(--field-muted);
+}
+.campus-page:has(.weekly-desk) .campus-tabs a:is([aria-current], :hover) {
+  color: var(--indigo);
+  background: #eaf0f6;
+  border-color: var(--indigo);
+}
+.campus-page:has(.weekly-desk) .session-icon {
+  background: #f8fafc;
+  color: var(--indigo);
+}
+.demo-selector > span {
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+@media (max-width: 650px) {
+  .example-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .example-diagram {
+    width: min(275px, 100%);
+    justify-self: center;
+  }
+  .example-list h2 {
+    max-width: 24ch;
+  }
+  .school-signin {
+    align-items: start;
+    flex-direction: column;
+  }
+  .recommendation-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recommendation-art {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .weekly-scorecard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding-inline: 0;
+  }
+  .weekly-desk .chapter-report summary {
+    grid-template-columns: 20px minmax(0, 1fr) 15px;
+  }
+  .weekly-desk .study-report-list {
+    margin-top: 20px;
+  }
+}

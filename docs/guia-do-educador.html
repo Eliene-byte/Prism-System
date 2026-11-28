@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sistema Prisma — Guia do educador</title>
+    <style>
+      @font-face {
+        font-family: 'Atkinson Hyperlegible Next';
+        src: url('../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2')
+          format('woff2');
+        font-weight: 200 800;
+        font-style: normal;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Atkinson Hyperlegible Next', system-ui, Arial, sans-serif;
+        color: #2d4333;
+        background: #f7f6ee;
+        line-height: 1.47;
+        font-size: 11pt;
+      }
+      article {
+        position: relative;
+        width: 210mm;
+        min-height: 297mm;
+        padding: 15mm 19mm 20mm;
+        break-after: page;
+        background: #f7f6ee;
+      }
+      article:last-child {
+        break-after: auto;
+      }
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12mm;
+      }
+      header {
+        border-bottom: 1px solid #bec6b3;
+        padding-bottom: 4mm;
+      }
+      header strong {
+        font-weight: 650;
+        line-height: 1;
+        font-size: 16pt;
+        letter-spacing: -0.015em;
+      }
+      header span,
+      .eyebrow,
+      .no,
+      th,
+      footer {
+        font-size: 8pt;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      header span,
+      footer {
+        color: #65715f;
+      }
+      .eyebrow {
+        color: #7d713f;
+        font-weight: 650;
+        display: block;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 8mm;
+        align-items: center;
+        margin: 6mm 0 5mm;
+      }
+      .intro img {
+        width: 100%;
+        height: 44mm;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.015em;
+        font-weight: 650;
+        line-height: 1.15;
+        margin: 0;
+      }
+      h1 {
+        font-size: 34pt;
+        margin: 4mm 0 3mm;
+      }
+      h1 em,
+      h2 em {
+        color: #617251;
+        font-weight: inherit;
+        font-style: normal;
+      }
+      h2 {
+        font-size: 21pt;
+        margin-bottom: 3mm;
+      }
+      h3 {
+        font-size: 16pt;
+      }
+      p {
+        margin: 2mm 0 3mm;
+      }
+      .intro p {
+        font-size: 10.5pt;
+        color: #606b58;
+      }
+      .steps {
+        margin: 4mm 0 5mm;
+        border-top: 1px solid #c8cfbf;
+      }
+      .step {
+        display: grid;
+        grid-template-columns: 12mm 1fr;
+        gap: 2mm;
+        border-bottom: 1px solid #c8cfbf;
+        padding: 3.5mm 0 3mm;
+      }
+      .step p {
+        margin: 1.5mm 0 0;
+        font-size: 10.5pt;
+      }
+      .no {
+        color: #8a7546;
+        margin-top: 1mm;
+      }
+      .box {
+        padding: 5mm 6mm;
+        background: #e7ecdd;
+        border-left: 2px solid #83976d;
+      }
+      .box .eyebrow {
+        margin-bottom: 2mm;
+      }
+      .box p {
+        font-size: 10.5pt;
+        margin-bottom: 0;
+      }
+      .tip {
+        font-size: 10pt;
+        margin-top: 5mm;
+      }
+      footer {
+        position: absolute;
+        left: 19mm;
+        right: 19mm;
+        bottom: 11mm;
+        border-top: 1px solid #c4cbbb;
+        padding-top: 3mm;
+        font-size: 8pt;
+      }
+      .page-title {
+        margin: 9mm 0 5mm;
+      }
+      .page-title h2 {
+        font-size: 28pt;
+        margin-top: 3mm;
+      }
+      .page-title p {
+        max-width: 155mm;
+        font-size: 10.5pt;
+      }
+      .index {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        line-height: 1.45;
+        margin: 4mm 0 8mm;
+      }
+      th {
+        font-weight: 600;
+        background: #e7ebde;
+        color: #516249;
+      }
+      td,
+      th {
+        padding: 2.6mm 3mm;
+        border-bottom: 1px solid #cbd0c2;
+      }
+      td {
+        font-size: 10pt;
+      }
+      td:first-child {
+        font-weight: 570;
+        width: 29%;
+      }
+      td:nth-child(2) {
+        width: 32%;
+      }
+      .notes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7mm;
+      }
+      .notes h3 {
+        font-size: 15pt;
+      }
+      .notes p {
+        font-size: 10pt;
+      }
+      .smallprint {
+        font-size: 10pt;
+        color: #68745f;
+        border-top: 1px solid #c7cebd;
+        padding-top: 4mm;
+        margin-top: 5mm;
+      }
+    </style>
+  </head>
+  <body>
+    <article aria-labelledby="p1">
+      <header><strong>Sistema Prisma</strong><span>Material didático digital</span></header>
+      <div class="intro">
+        <div>
+          <span class="eyebrow">Orientações para a escola</span>
+          <h1 id="p1">Guia do<br /><em>educador.</em></h1>
+          <p>Um ponto de partida para usar os cadernos digitais em sala de aula.</p>
+        </div>
+        <img src="../public/images/folhagem.webp" alt="Gravura botânica de um ramo de goiabeira" />
+      </div>
+      <h2>Da pergunta à descoberta</h2>
+      <p>
+        Escolha uma aula da biblioteca e leia suas três páginas antes do encontro. Defina o que a
+        turma deve conseguir observar, explicar ou fazer ao final. Adapte o vocabulário, o tempo e a
+        mediação ao seu grupo.
+      </p>
+      <div class="steps">
+        <div class="step">
+          <span class="no">01</span>
+          <div>
+            <h3>Observar</h3>
+            <p>
+              Apresente a imagem ou um objeto relacionado. Pergunte “o que você vê?” antes de pedir
+              uma explicação. Registre duas hipóteses da turma, sem classificá-las de imediato como
+              certas ou erradas.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">02</span>
+          <div>
+            <h3>Compreender</h3>
+            <p>
+              Leia o texto em voz alta, em duplas ou individualmente. Relacione uma frase do caderno
+              a um detalhe da imagem. Convide os estudantes a reformular uma das hipóteses iniciais.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">03</span>
+          <div>
+            <h3>Praticar</h3>
+            <p>
+              Realize a investigação sugerida. Na atividade digital, peça uma justificativa antes de
+              verificar a resposta. Se houver erro, use a devolutiva para localizar no texto uma
+              evidência e tentar novamente.
+            </p>
+          </div>
+        </div>
+      </div>
+      <aside class="box">
+        <span class="eyebrow">Um roteiro possível · 30 minutos</span>
+        <h3>O mundo das folhas</h3>
+        <p>
+          <strong>5 min:</strong> compare duas folhas já caídas. <strong>15 min:</strong> leia o
+          caderno e desenhe as nervuras de uma folha. <strong>10 min:</strong> troque os registros
+          em dupla e responda à atividade. Verifique se cada descrição corresponde a algo
+          observável.
+        </p>
+      </aside>
+      <p class="tip">
+        <strong>Leve uma evidência da aprendizagem:</strong> peça que cada estudante complete “Antes
+        eu pensava… Agora, olhando para…, percebo que…”.
+      </p>
+      <footer><span>Sistema Prisma · Guia do educador</span><span>01 / 06</span></footer>
+    </article>
+    <article aria-labelledby="p2">
+      <header><strong>Sistema Prisma</strong><span>Acervo demonstrativo</span></header>
+      <div class="page-title">
+        <span class="eyebrow">Escolha a sua coleção</span>
+        <h2 id="p2">Diferentes pontos <em>de partida.</em></h2>
+        <p>
+          Estas seis amostras apresentam a proposta editorial. A escolha de cada aula deve
+          considerar o currículo da escola, a faixa etária e o repertório da turma.
+        </p>
+      </div>
+      <table class="index">
+        <thead>
+          <tr>
+            <th>Etapa</th>
+            <th>Caderno</th>
+            <th>O que observar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Educação Infantil</td>
+            <td>O desenho das asas</td>
+            <td>Correspondência de marcas e quantidades em dois lados.</td>
+          </tr>
+          <tr>
+            <td>Fundamental I</td>
+            <td>O mundo das folhas</td>
+            <td>Descrição de características visíveis nas folhas.</td>
+          </tr>
+          <tr>
+            <td>Fundamental I</td>
+            <td>Formas e medidas</td>
+            <td>Distinção entre contorno e superfície de um canteiro.</td>
+          </tr>
+          <tr>
+            <td>Fundamental II</td>
+            <td>Uma Terra em movimento</td>
+            <td>Uso de um modelo para explicar o dia e a noite.</td>
+          </tr>
+          <tr>
+            <td>Ensino Médio</td>
+            <td>O caminho da luz</td>
+            <td>Relação entre dispersão, refração e comprimento de onda.</td>
+          </tr>
+          <tr>
+            <td>Ensino Médio</td>
+            <td>O que uma coluna conta?</td>
+            <td>Diferença entre uma pista visual e uma conclusão histórica.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="notes">
+        <section>
+          <h3>Na mesa de estudos</h3>
+          <p>
+            Em “Meus cadernos”, busque por etapa ou disciplina. Marque a capa para salvar a aula. A
+            leitura continua da última página visitada.
+          </p>
+        </section>
+        <section>
+          <h3>Na mediação</h3>
+          <p>
+            Leia junto com as crianças menores. Descreva as figuras em voz alta e ofereça
+            alternativas orais ou táteis ao registro escrito. A atividade digital é parte da aula,
+            não a única evidência de aprendizagem.
+          </p>
+        </section>
+      </div>
+      <aside class="box" style="margin-top: 7mm">
+        <span class="eyebrow">Quando há poucos dispositivos</span>
+        <p>
+          Projete a imagem e a pergunta inicial ou organize a leitura em pequenos grupos. Alterne
+          quem lê, quem registra e quem apresenta a explicação. Deixe que o grupo discuta a resposta
+          antes de selecioná-la.
+        </p>
+      </aside>
+      <p class="smallprint">
+        <strong>Estudo livre.</strong> Os cadernos, marcadores e anotações pessoais ficam no
+        navegador. Em Escola conectada, a agenda, as entregas e as devolutivas ficam no servidor da
+        escola.
+      </p>
+      <footer><span>Sistema Prisma · Guia do educador</span><span>02 / 06</span></footer>
+    </article>
+    <article aria-labelledby="p3">
+      <header><strong>Sistema Prisma</strong><span>Atlas de aprendizagem</span></header>
+      <div class="page-title">
+        <span class="eyebrow">Acompanhe o raciocínio</span>
+        <h2 id="p3">Um percurso, <em>diferentes evidências.</em></h2>
+        <p>
+          A sondagem orienta o estudo de três habilidades da etapa. Não é uma prova padronizada. Na
+          Educação Infantil, leia as propostas em voz alta e acolha as respostas por gestos, fala ou
+          objetos.
+        </p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="no">01</span>
+          <div>
+            <h3>Escute antes de explicar</h3>
+            <p>
+              Abra “Meu percurso” e escolha a etapa. Convide o estudante a pensar e a usar “Ainda
+              não sei” se precisar. O roteiro dá prioridade às ideias a retomar. Abra “Por que esta
+              parada?” para conversar sobre a resposta.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">02</span>
+          <div>
+            <h3>Teste uma previsão</h3>
+            <p>
+              Na horta em malha, procure dois canteiros de 12 m² com contornos diferentes. Na
+              bancada de rotação, pergunte onde a marca estará seis horas após o meio-dia. Só uma
+              montagem conferida e correta entra no diário.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">03</span>
+          <div>
+            <h3>Combine uma volta</h3>
+            <p>
+              Na prática do percurso, a primeira resposta correta sem pista agenda revisão para três
+              dias depois; com pista ou nova tentativa, para o dia seguinte. Revisões posteriores
+              sem pista ampliam o intervalo até 14 dias.
+            </p>
+          </div>
+        </div>
+      </div>
+      <aside class="box">
+        <span class="eyebrow">Para ler o painel do educador</span>
+        <h3>Uma conclusão não é um acerto de primeira.</h3>
+        <p>
+          “Caderno concluído” indica a confirmação da atividade. “Sem pista” e “Com apoio” descrevem
+          como a questão foi resolvida no sistema. Registros antigos sem tentativas permanecem sem
+          evidência de acerto. Uma questão isolada não comprova domínio.
+        </p>
+      </aside>
+      <p class="tip">
+        <strong>Na próxima aula:</strong> filtre a etapa, abra uma habilidade em “Habilidades e
+        mediação” e proponha um problema novo. Peça que o estudante justifique a solução, não apenas
+        repita a alternativa.
+      </p>
+      <p class="smallprint">
+        <strong>Ficha do Atlas.</strong> Este painel individual reflete um navegador, não uma turma.
+        Em dispositivo compartilhado, use perfis de navegador separados. A ficha CSV é baixada
+        apenas a pedido; não contém apelido nem anotações. Limpar os dados do navegador remove os
+        registros.
+      </p>
+      <footer><span>Sistema Prisma · Guia do educador</span><span>03 / 06</span></footer>
+    </article>
+    <article aria-labelledby="p4">
+      <header><strong>Sistema Prisma</strong><span>Escola conectada</span></header>
+      <div class="page-title">
+        <span class="eyebrow">Da turma à devolutiva</span>
+        <h2 id="p4">Uma aula, <em>quatro olhares.</em></h2>
+        <p>
+          Entre em “Escola conectada”. Para conhecer o fluxo com dados fictícios, abra a escola de
+          exemplo e use o seletor de personagens.
+        </p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="no">01</span>
+          <div>
+            <h3>Coordenação: abrir a turma</h3>
+            <p>
+              Em uma escola própria, abra uma turma na Secretaria. Emita um convite de uso único
+              para docente ou estudante. Para a família, selecione o estudante específico. Entregue
+              o código em um canal autorizado.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">02</span>
+          <div>
+            <h3>Docência: planejar e publicar</h3>
+            <p>
+              Escolha a turma, o período e o material. Um plano de aula não gera nota. Para tarefa,
+              prova ou simulado, selecione questões e pesos. Salve um rascunho ou publique. As
+              questões não aparecem ao estudante antes da abertura.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">03</span>
+          <div>
+            <h3>Estudante: responder e entregar</h3>
+            <p>
+              Na Agenda, abra o enunciado e consulte o material. “Salvar minhas respostas” guarda o
+              rascunho no servidor. “Confirmar entrega” encerra a edição. Se não houver entrega, o
+              relatório indica ausência, não zero.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">04</span>
+          <div>
+            <h3>Corrigir e conversar com a família</h3>
+            <p>
+              A questão objetiva já vem pontuada. Na aberta, use o critério para atribuir pontos e
+              escrever uma devolutiva. Só depois da liberação o estudante e a família vinculada veem
+              a nota. Filtre o relatório por turma, estudante e semana do prazo.
+            </p>
+          </div>
+        </div>
+      </div>
+      <aside class="box">
+        <span class="eyebrow">Em conexão limitada</span>
+        <p>
+          Na versão de distribuição, o perfil local permite guardar o material público para estudo
+          sem internet. Dados escolares e entregas exigem conexão. Outra opção é imprimir o
+          enunciado pelo seu botão próprio, sem levar o gabarito para o papel.
+        </p>
+      </aside>
+      <p class="smallprint">
+        <strong>Cuide da ficha escolar.</strong> O CSV da escola pode conter nomes, pontos e
+        comentários. Não é o CSV anônimo do Atlas. Use dados fictícios na prévia e respeite as
+        regras da instituição para guardar ou compartilhar qualquer relatório.
+      </p>
+      <footer><span>Sistema Prisma · Guia do educador</span><span>04 / 06</span></footer>
+    </article>
+    <article aria-labelledby="p5">
+      <header><strong>Sistema Prisma</strong><span>Ritmo e convivência</span></header>
+      <div class="intro">
+        <div>
+          <span class="eyebrow">Caderneta pessoal</span>
+          <h2 id="p5">Da dúvida à <em>conversa.</em></h2>
+          <p>O plano organiza o tempo. A conversa ajuda a descobrir o que fazer com ele.</p>
+        </div>
+        <img
+          src="../public/images/ritmo-de-estudos.webp"
+          alt="Agenda aberta, folha, lápis e régua"
+        />
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="no">01</span>
+          <div>
+            <h3>Combinar um ritmo possível</h3>
+            <p>
+              Em Meu plano, escolha matérias, objetivo, formato e minutos por dia. Compare dois
+              estudantes da mesma turma: uma entrega pendente pede organização, não uma nota baixa.
+              Só a correção liberada entra como evidência de desempenho.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">02</span>
+          <div>
+            <h3>Guardar espaço para a própria pergunta</h3>
+            <p>
+              Abra um bloco e leia “Por que entrou?”. Em Reservar um bloco meu, fixe uma
+              investigação real e o material de apoio. “Preciso retomar” tenta reservar outra
+              oportunidade; “Concluir bloco” não envia respostas escolares.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">03</span>
+          <div>
+            <h3>Escolher com quem conversar</h3>
+            <p>
+              Uma dúvida pessoal vai ao professor por conversa direta. Uma pergunta útil a todos
+              pode ir à sala da turma. O docente pode incluir uma publicação da sala, não a prova
+              respondida por outra pessoa. No caderno, o estudante revisa o rascunho e decide
+              enviar.
+            </p>
+          </div>
+        </div>
+      </div>
+      <aside class="box">
+        <span class="eyebrow">Experimente na escola fictícia</span>
+        <h3>Uma horta, duas pessoas.</h3>
+        <p>
+          Como Lia, pergunte a Caio como mediria o contorno da horta. Troque para “Colega · Caio” e
+          responda. Compare a direta com a conversa da turma. Uma conta real não pode trocar de
+          personagem.
+        </p>
+      </aside>
+      <p class="tip">
+        <strong>Acordo de convivência:</strong> combine com a turma o horário e o canal de
+        atendimento. Não publique informações pessoais. Em uma direta, qualquer participante pode
+        pausar o envio. Uma sinalização leva somente a mensagem indicada à coordenação para decisão
+        humana.
+      </p>
+      <p class="smallprint">
+        <strong>Três registros diferentes:</strong> os minutos do plano são uma reserva, não uma
+        medição de tempo. Marcar um bloco não comprova domínio. As tentativas do Atlas ficam no
+        aparelho e não alteram notas. Planos e mensagens da escola exigem conexão.
+      </p>
+      <footer><span>Sistema Prisma · Guia do educador</span><span>05 / 06</span></footer>
+    </article>
+    <article aria-labelledby="p6">
+      <header><strong>Sistema Prisma</strong><span>Estudo por capítulo</span></header>
+      <div class="intro">
+        <div>
+          <span class="eyebrow">Caderno de acompanhamento</span>
+          <h2 id="p6">Uma turma, <em>dois caminhos.</em></h2>
+          <p>O próximo exercício deve responder a uma evidência, não só preencher um horário.</p>
+        </div>
+        <img src="../public/images/compasso.webp" alt="Compasso e instrumentos de geometria" />
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="no">01</span>
+          <div>
+            <h3>Que capítulo entrou na semana?</h3>
+            <p>
+              Ao planejar uma tarefa, indique lista de sala ou de casa e o capítulo quando
+              necessário. No estudo personalizado entram as listas encerradas de segunda a domingo
+              da semana anterior. Projetos e provas não entram. Entrega não significa acerto, e
+              devolutiva pendente não vira zero.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">02</span>
+          <div>
+            <h3>Por que estes caminhos são diferentes?</h3>
+            <p>
+              Na escola fictícia, Lia teve 5/5 na lista de medidas: o desafio pede encontrar o lado
+              de um painel usando a área. Caio teve 1/5: seu treino começa pela volta completa de
+              uma moldura. Abra as fichas em Estudo personalizado e confira a habilidade, não só a
+              média.
+            </p>
+          </div>
+        </div>
+        <div class="step">
+          <span class="no">03</span>
+          <div>
+            <h3>O que muda depois da resposta?</h3>
+            <p>
+              Sem ajuda e com acerto, a segunda questão propõe transferência. Com pista ou erro, o
+              passo é menor. Na aberta, o estudante escreve antes de ler a referência e comparar
+              ideias. Há também resumo, capítulo ilustrado e filme descrito. A prática fica na
+              conta, não no boletim.
+            </p>
+          </div>
+        </div>
+      </div>
+      <aside class="box">
+        <span class="eyebrow">Um teste para a equipe</span>
+        <h3>Devolutiva tardia não reescreve a trilha.</h3>
+        <p>
+          Gere a edição após liberar uma das listas. Libere a segunda devolutiva: o diagnóstico
+          considera os pontos novos, mas a edição guardada conserva o foco e os exercícios que o
+          estudante recebeu.
+        </p>
+      </aside>
+      <p class="tip">
+        <strong>Sem listas corrigidas?</strong> O estudante ainda pode abrir Treinar por conta
+        própria, escolher capítulo, habilidade e modalidade. Não invente um diagnóstico para
+        preencher uma semana vazia.
+      </p>
+      <p class="smallprint">
+        <strong>Distinção:</strong> a trilha de capítulos, as reservas do organizador de tempo e a
+        sondagem local do Atlas são registros diferentes. O pós-simulado do Médio usa os pontos
+        devolvidos pela escola, sem previsão de nota de vestibular.
+      </p>
+      <footer><span>Sistema Prisma · Guia do educador</span><span>06 / 06</span></footer>
+    </article>
+  </body>
+</html>

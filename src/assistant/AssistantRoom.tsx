@@ -1,0 +1,949 @@
+import { useEffect, useRef, useState } from 'react';
+import Dialog from '../components/Dialog';
+import { Brand, Icon, PrismMark } from '../components/Marks';
+import type { AtlasState } from '../learning/useAtlas';
+import { preferredStage } from '../navigation';
+import { api, roles, staff, type User } from '../school/model';
+import { useSchoolFeed } from '../school/useSchoolFeed';
+import { summarize, type SchoolEvidence } from '../trail/evidence';
+import { useScopedRecord } from '../useScopedRecord';
+import type { ReadingState } from '../useReading';
+import { ChatContext, conversationOnly, type ChatSources } from './ChatContext';
+import {
+  chatMessages,
+  maxQuestion,
+  maxThreads,
+  maxTurns,
+  restoreThreads,
+  type Thread,
+  type Turn,
+} from './chat';
+import { OutputBudgetError } from './provider';
+import { answerInquiry, ReadingIssue } from './answerInquiry';
+import { SourceNotes } from './SourceNotes';
+import type { Readings } from './research';
+import { topics, levels, restorePrefs, suggestion, suggestedLevel, topicReason } from './study';
+import { StudyControls, StudyLinks } from './StudyControls';
+import { Transcript } from './Transcript';
+import {
+  DeleteThreadPrompt,
+  ThreadList,
+  historyButtonId,
+  type DeleteRequest,
+  type HistorySurface,
+} from './ThreadHistory';
+import { ReplySample } from './ReplySample';
+import { useGeneration } from './useGeneration';
+import './chat.css';
+
+import { example, formats, type Artifact, type FormatChoice } from './artifacts';
+import { Piece } from './Piece';
+import { ArtifactTile } from './ArtifactTile';
+import { ModeSwitch, StudioHero, artStarters, chatStarters, type Mode } from './StudioChrome';
+import { WeekStudio } from './WeekStudio';
+import CreationReview from './CreationReview';
+import {
+  creationSheet,
+  generatePiece,
+  creationPath,
+  type Recipe,
+  type Creation,
+  type Strategy,
+} from './creation';
+import './studio.css';
+import './motion.css';
+import './research.css';
+const evidencePath = '/trilha/indicios';
+const removedNotice = 'Conversa excluída desta aba.';
+const last = (t?: Thread) => t?.turns.at(-1);
+const modeOf = (t?: Thread) => (last(t)?.kind === 'artefato' ? 'criar' : 'conversa');
+type PieceRef = { art: Artifact; id: string | null; by?: string };
+type Props = {
+  entry: string;
+  drafts: Map<string, unknown>;
+  user: User | null;
+  reading: ReadingState;
+  atlas: AtlasState;
+};
+export default function AssistantRoom(props: Props) {
+  if (props.entry === 'criar' && props.user?.role !== 'docente')
+    return (
+      <main className="worktable creation-gate">
+        <div>
+          <Brand />
+          <p className="studio-overline">OFICINA DOCENTE</p>
+          <h1>Criar por mim é exclusivo de professores.</h1>
+          <p>
+            O material Prisma Online está aberto para você explorar as fotografias, usar a lupa e
+            fazer a prática. A conversa com o assistente continua disponível.
+          </p>
+          <nav>
+            <a className="ai-primary" href="#/prisma-online">
+              Abrir o material Prisma Online <Icon name="arrow" size={15} />
+            </a>
+            <a className="ai-secondary" href="#/assistente">
+              Conversar com o assistente
+            </a>
+            <a className="text-link" href="#/escola">
+              {props.user ? 'Voltar à escola' : 'Acessar a escola como professor'}
+            </a>
+          </nav>
+        </div>
+      </main>
+    );
+  return <Room {...props} />;
+}
+function Room({ entry, drafts, user, reading, atlas }: Props) {
+  const teacher = user?.role === 'docente';
+  const scope = `sistema-prisma:assistente:v1:${user?.id || 'estudo-livre'}`;
+  const book = useScopedRecord(drafts, scope + ':conversas', 'sessionStorage', restoreThreads),
+    prefs = useScopedRecord(drafts, scope + ':preferencias', 'localStorage', restorePrefs);
+  const [entryTopic, setEntryTopic] = useState(() => topics.find((t) => t.id === entry));
+  const initial = entry ? undefined : book.value[0],
+    first = last(initial);
+  const [mode, setMode] = useState<Mode>(() =>
+    entry === 'plano'
+      ? 'plano'
+      : !teacher
+        ? 'conversa'
+        : entry === 'criar'
+          ? 'criar'
+          : modeOf(initial),
+  );
+  const [threadId, setThreadId] = useState<string | null>(() => initial?.id || null),
+    [linked, link] = useState(
+      !!entryTopic || (!!first && first.kind !== 'livre' && first.kind !== 'artefato'),
+    ),
+    [texts, setTexts] = useState<Record<string, string>>(() => ({
+      'conversa:nova': entryTopic
+        ? `Como posso revisar “${entryTopic.label}” e verificar o que aprendi?`
+        : '',
+    }));
+  const thread = book.value.find((t) => t.id === threadId),
+    textKey = mode + ':' + (thread?.id || 'nova'),
+    text = texts[textKey] || '';
+  const [panel, setPanel] = useState<
+      'historico' | 'estudo' | 'ficha' | 'acervo' | 'amostra' | 'contexto' | DeleteRequest | null
+    >(null),
+    [sources, setSources] = useState<ChatSources>(conversationOnly),
+    [creation, setCreation] = useState<Creation | null>(null),
+    [view, setView] = useState<PieceRef | null>(null),
+    [choice, setChoice] = useState<FormatChoice>('auto'),
+    [base, setBase] = useState<Artifact | undefined>(() =>
+      first?.kind === 'artefato' ? first.artifact : undefined,
+    ),
+    [planBusy, setPlanBusy] = useState(false),
+    [arrival, setArrival] = useState<string | null>(null),
+    [canShorten, offerShort] = useState(false),
+    [looseReadings, setLooseReadings] = useState<Readings | null>(null),
+    [notice, setNotice] = useState('');
+  const composer = useRef<HTMLTextAreaElement>(null),
+    main = useRef<HTMLElement>(null);
+  const generate = useGeneration(),
+    busy = !!generate.busy || planBusy;
+  const permission = useSchoolFeed<Recipe>(
+      creationPath,
+      teacher && mode === 'criar' ? user.id : null,
+      60000,
+    ),
+    recipe = permission.error ? undefined : permission.data;
+  const pieces = book.value.flatMap((t) =>
+    [...t.turns]
+      .reverse()
+      .flatMap((v) => (v.kind === 'artefato' ? [{ id: t.id, art: v.artifact, by: v.model }] : [])),
+  );
+  const pupil = user?.role === 'estudante',
+    feed = useSchoolFeed<SchoolEvidence>(
+      evidencePath,
+      pupil && mode === 'conversa' ? user.id : null,
+      60000,
+    ),
+    school = !feed.error ? feed.data || null : null;
+  const evidence = summarize(reading.shelf.progress, atlas.state, atlas.today, school),
+    stage =
+      school?.stages[0] || preferredStage('all', atlas.state.current, reading.shelf.profile.stage),
+    topic =
+      entryTopic || topics.find((t) => t.id === prefs.value.topic) || suggestion(stage, evidence),
+    level = prefs.value.level || suggestedLevel(topicReason(topic, evidence));
+  const schoolPractice = pupil && !!school?.stages.length;
+  const schoolState = pupil
+    ? feed.error || 'Consultando suas turmas…'
+    : 'O histórico da escola só está disponível no acesso individual de estudante.';
+  const limit = thread ? thread.turns.length >= maxTurns : book.value.length >= maxThreads;
+  useEffect(() => {
+    if (generate.error) composer.current?.focus({ preventScroll: true });
+  }, [generate.error]);
+  function focus() {
+    requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
+  }
+  function choose(id: string | null, next: Mode = mode) {
+    if (busy) return;
+    const t = book.value.find((x) => x.id === id),
+      tail = last(t);
+    setThreadId(id);
+    setArrival(null);
+    const target = t ? modeOf(t) : next;
+    setMode(target === 'criar' && !teacher ? 'conversa' : target);
+    setPanel(null);
+    setSources(conversationOnly);
+    setView(null);
+    setBase(tail?.kind === 'artefato' ? tail.artifact : undefined);
+    setChoice('auto');
+    link(tail ? tail.kind !== 'artefato' && tail.kind !== 'livre' : !!entryTopic);
+    generate.clear();
+    offerShort(false);
+    setLooseReadings(null);
+    setNotice('');
+    focus();
+  }
+  const deletion = typeof panel === 'string' ? null : panel;
+  const feedback =
+    notice === removedNotice && !book.persistent
+      ? 'Conversa removida desta sessão. O navegador bloqueou a gravação; uma cópia anterior pode reaparecer ao recarregar.'
+      : notice;
+  function askDelete(request: DeleteRequest) {
+    if (!busy) setPanel(request);
+  }
+  function focusHistory(surface: HistorySurface, action: 'open' | 'delete', id?: string) {
+    requestAnimationFrame(() => {
+      const button = id && document.getElementById(historyButtonId(surface, action, id));
+      (button || document.getElementById(historyButtonId(surface, 'new')))?.focus();
+    });
+  }
+  function keepConversation() {
+    if (deletion?.from === 'drawer') {
+      setPanel('historico');
+      focusHistory('drawer', 'delete', deletion.id);
+    } else setPanel(null);
+  }
+  function deleteConversation() {
+    if (!deletion || busy) return;
+    const { id, from } = deletion;
+    const index = book.value.findIndex((t) => t.id === id);
+    const remaining = book.update((threads) => threads.filter((t) => t.id !== id));
+    setTexts((old) => {
+      const next = { ...old };
+      delete next[`conversa:${id}`];
+      delete next[`criar:${id}`];
+      return next;
+    });
+    if (id === threadId) choose(null);
+    else {
+      // Leave the open transcript, its draft and its one-send context alone.
+      setPanel(from === 'drawer' ? 'historico' : null);
+      if (from !== 'conversation')
+        focusHistory(from, 'open', remaining[Math.min(index, remaining.length - 1)]?.id);
+    }
+    setNotice(removedNotice);
+  }
+  function switchMode(next: Mode) {
+    if (next !== mode) choose(null, next);
+  }
+  function draft(value: string) {
+    offerShort(false);
+    setLooseReadings(null);
+    setTexts((old) => ({ ...old, [textKey]: value }));
+    setNotice('');
+    generate.clear();
+  }
+  const staleSchool =
+    !!sources.school &&
+    (!pupil || JSON.stringify(sources.school.record) !== JSON.stringify(school));
+  const sourceCount = Number(!!sources.device) + Number(!!sources.school);
+  function payload(ask: string, compact = false) {
+    return chatMessages(
+      ask,
+      linked ? topic : null,
+      level,
+      { ...(sources.device || evidence), escola: evidence.escola },
+      !!sources.device,
+      staleSchool ? '' : sources.school?.key || '',
+      thread?.turns || [],
+      sources.history,
+      compact,
+      { web: prefs.value.web, attached: !!sources.school || !!sources.device },
+    );
+  }
+  function submitDraft(compact = false) {
+    const ask = text.trim();
+    if (busy || panel || creation || limit || !ask || ask.length > maxQuestion) return;
+    const id = thread?.id || crypto.randomUUID();
+    if (mode === 'criar') {
+      if (!teacher || !recipe) return;
+      const format = choice === 'auto' && base ? base.tipo : choice;
+      setCreation(creationSheet(ask, id, format, recipe, base));
+    } else if (mode === 'conversa') sendChat(ask, id, compact);
+  }
+  function store(id: string, turn: Turn) {
+    const saved = book.update((old) => {
+      const t = old.find((t) => t.id === id);
+      if (t ? t.turns.length >= maxTurns : old.length >= maxThreads)
+        throw new Error('O histórico chegou ao limite. Nada foi substituído.');
+      return [{ id, turns: [...(t?.turns || []), turn] }, ...old.filter((t) => t.id !== id)];
+    });
+    // A one-visit presentation cue, never serialized with the conversation.
+    setArrival(`${id}:${saved[0].turns.length - 1}`);
+    setThreadId(id);
+    setTexts((old) => ({ ...old, [textKey]: '' }));
+  }
+  function sendChat(ask: string, id: string, compact: boolean) {
+    // Materialize the request before clearing the one-send choices. Retries
+    // must not reuse attachments or a fragment of an incomplete answer.
+    const { messages, plan } = payload(ask, compact),
+      selectedSchool = sources.school,
+      device = !!sources.device;
+    const changed =
+      'O histórico escolar mudou. Se quiser incluí-lo, selecione a fonte novamente em Contexto.';
+    setSources(conversationOnly);
+    setArrival(null);
+    offerShort(false);
+    setLooseReadings(null);
+    setNotice('');
+    void generate.run(
+      async (signal, progress) => {
+        const verify = async () => {
+          if (selectedSchool) {
+            if (!user || staleSchool) throw new Error(changed);
+            const fresh = await api<SchoolEvidence>(evidencePath, undefined, signal, user.id);
+            if (JSON.stringify(selectedSchool.record) !== JSON.stringify(fresh))
+              throw new Error(changed);
+          } else if (user) await api('/sessao', undefined, signal, user.id);
+        };
+        try {
+          return await answerInquiry({ messages, plan, compact, signal, verify, progress });
+        } catch (e) {
+          if (!signal.aborted && e instanceof ReadingIssue) setLooseReadings(e.readings);
+          if (
+            !signal.aborted &&
+            !compact &&
+            (e instanceof OutputBudgetError ||
+              (e instanceof ReadingIssue && e.cause instanceof OutputBudgetError))
+          ) {
+            setSources({ ...conversationOnly, history: false });
+            offerShort(true);
+          }
+          if (!signal.aborted && user) void feed.refresh();
+          throw e;
+        }
+      },
+      ({ model, content, readings }) => {
+        store(id, {
+          approach: plan.approach,
+          ...(readings ? { readings } : {}),
+          ask,
+          reply: content,
+          model,
+          device,
+          schoolStamp: selectedSchool?.key || '',
+          ...(linked ? { kind: 'estudo', topic: topic.id, level } : { kind: 'livre' }),
+        });
+        setNotice('Resposta recebida.');
+      },
+    );
+  }
+  function create(strategy: Strategy) {
+    const s = creation;
+    if (!s || !teacher || mode !== 'criar') return;
+    setCreation(null);
+    setArrival(null);
+    setNotice('');
+    void generate.run(
+      (signal, progress) => generatePiece(s, strategy, user.id, signal, progress),
+      ({ art, model }) => {
+        store(s.id, {
+          kind: 'artefato',
+          artifact: art,
+          reply: art.chamada,
+          ask: s.ask,
+          model,
+          device: false,
+          schoolStamp: '',
+        });
+        setBase(art);
+        setView({ art, id: s.id, by: model });
+        setNotice('Artefato pronto. A obra está em Minhas criações.');
+      },
+    );
+  }
+  function revise(v: PieceRef) {
+    if (!teacher) return;
+    choose(v.id, 'criar');
+    setBase(v.art);
+    setChoice('auto');
+    setMode('criar');
+    setNotice('Descreva a alteração. A versão anterior será mantida.');
+    focus();
+  }
+  const history = (mobile: boolean) => (
+    <div className="chat-history">
+      {!mobile && (
+        <a className="chat-brand" href="#/inicio" aria-label="Sistema Prisma, voltar à mesa">
+          <Brand />
+        </a>
+      )}
+      <button
+        className="chat-new"
+        id={historyButtonId(mobile ? 'drawer' : 'rail', 'new')}
+        disabled={busy}
+        onClick={() => choose(null, mode === 'plano' ? 'conversa' : mode)}
+      >
+        <Icon name="plus" size={17} />
+        Nova conversa
+      </button>
+      {(teacher || pieces.length > 0) && (
+        <button className="studio-library" disabled={busy} onClick={() => setPanel('acervo')}>
+          <Icon name="layers" size={17} /> Minhas criações <b>{pieces.length}</b>
+        </button>
+      )}
+      {!teacher && (
+        <a className="studio-library" href="#/prisma-online">
+          <Icon name="book" size={17} />
+          Material Prisma Online
+        </a>
+      )}
+      <div className="chat-rail-label">
+        Histórico desta aba <span>{book.value.length.toString().padStart(2, '0')}</span>
+      </div>
+      {book.value.length ? (
+        <ThreadList
+          threads={book.value}
+          activeId={threadId}
+          surface={mobile ? 'drawer' : 'rail'}
+          busy={busy}
+          open={choose}
+          remove={askDelete}
+        />
+      ) : (
+        <p className="chat-no-threads">Suas conversas aparecem aqui depois da primeira resposta.</p>
+      )}
+      {notice === removedNotice && (mobile || mode === 'plano' || generate.error) && (
+        <p className="chat-history-notice" role="status">
+          {feedback}
+        </p>
+      )}
+      <div className="chat-rail-bottom">
+        {user && staff(user) && (
+          <a href="#/escola/banco">
+            <Icon name="pencil" size={17} /> Adaptar uma questão
+          </a>
+        )}
+        <a href="#/inicio">
+          <Icon name="back" size={16} /> Voltar à mesa de estudos
+        </a>
+        <div>
+          <Icon name="person" size={17} />
+          <span>
+            {user ? user.name : 'Estudo livre'}
+            <small>{user ? roles[user.role] : 'Perfil deste navegador'}</small>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+  const card = () => (
+    <Dialog className="ai-review" title="Ficha do material" onDismiss={() => setPanel(null)}>
+      <p className="ai-label">
+        <Icon name="book" size={15} /> MATERIAL PRISMA · SEM IA
+      </p>
+      <h2>{topic.label}</h2>
+      <p>
+        {topic.lesson.title} · {levels[level].label}
+      </p>
+      {level === 'base' ? (
+        <>
+          <p>{topic.skill.teaching}</p>
+          <p>
+            <b>Experimente.</b> {topic.skill.example}
+          </p>
+        </>
+      ) : level === 'consolidar' ? (
+        <>
+          <p>
+            <b>Primeira pista.</b> {topic.skill.hint}
+          </p>
+          <p>{topic.skill.example}</p>
+        </>
+      ) : (
+        <>
+          <p>
+            <b>Outro contexto.</b> {topic.skill.example}
+          </p>
+          <p>
+            O que mudaria no seu raciocínio se uma condição desse exemplo fosse diferente?
+            Justifique e confira no capítulo.
+          </p>
+        </>
+      )}
+      {topic.skill.stage === 'infantil' && (
+        <p>Convide uma pessoa adulta para ler e experimentar com você.</p>
+      )}
+      <StudyLinks topic={topic} level={level} pupil={schoolPractice} />
+    </Dialog>
+  );
+  return (
+    <div className="chat-shell worktable">
+      <a
+        className="skip-link"
+        href="#study-chat"
+        onClick={(e) => {
+          e.preventDefault();
+          main.current?.focus();
+        }}
+      >
+        Pular para a conversa
+      </a>
+      <aside className="chat-rail">{history(false)}</aside>
+      <main
+        ref={main}
+        tabIndex={-1}
+        id="study-chat"
+        className={
+          'chat-main ' +
+          (mode === 'plano' ? 'is-week' : thread || generate.busy ? 'in-thread' : 'is-new')
+        }
+      >
+        <header className="chat-bar">
+          <div>
+            <button
+              className="chat-mobile-history"
+              aria-label="Abrir histórico de conversas"
+              onClick={() => setPanel('historico')}
+            >
+              <Icon name="menu" size={19} />
+            </button>
+            <span className="chat-rubric">
+              <PrismMark /> Assistente Prisma
+            </span>
+            <span className="studio-badge">ESTÚDIO</span>
+          </div>
+          {mode === 'conversa' ? (
+            <button className="chat-control" onClick={() => setPanel('estudo')} disabled={busy}>
+              <Icon name="compass" size={16} /> Personalizar estudo
+            </button>
+          ) : mode === 'criar' ? (
+            <button className="chat-control" onClick={() => setPanel('acervo')} disabled={busy}>
+              <Icon name="layers" size={16} /> Ver criações
+            </button>
+          ) : pupil ? (
+            <a className="chat-control" href="#/escola/ritmo">
+              Ver meu plano <Icon name="diagonal" size={14} />
+            </a>
+          ) : (
+            <span className="studio-access">Acesso individual</span>
+          )}
+        </header>
+        <div className="studio-modebar">
+          <div className="chat-measure">
+            <ModeSwitch teacher={teacher} mode={mode} change={switchMode} busy={busy} />
+            <span className="studio-room-index">
+              ESTÚDIO <i>/</i> 0{mode === 'conversa' ? 1 : mode === 'criar' ? 2 : 3}
+            </span>
+          </div>
+        </div>
+        {mode === 'plano' ? (
+          <div className="chat-body">
+            <div className="chat-measure studio-week">
+              <StudioHero mode="plano" />
+              <WeekStudio user={user} onBusy={setPlanBusy} />
+            </div>
+          </div>
+        ) : (
+          <div className="chat-body">
+            {thread || generate.busy ? (
+              <Transcript
+                thread={thread}
+                arrival={arrival}
+                pending={text}
+                busy={generate.busy}
+                pupil={schoolPractice}
+                remove={(id) => askDelete({ id, from: 'conversation' })}
+                openPiece={(i) => {
+                  const t = thread?.turns[i];
+                  if (t?.kind === 'artefato' && thread)
+                    setView({ art: t.artifact, id: thread.id, by: t.model });
+                }}
+              />
+            ) : mode === 'conversa' && generate.error ? (
+              <header className="chat-measure recovery-heading">
+                <p className="studio-overline">CONVERSA EM ABERTO</p>
+                <h1>Seu rascunho foi mantido.</h1>
+              </header>
+            ) : (
+              <div className="chat-welcome chat-measure">
+                <StudioHero
+                  key={mode}
+                  mode={mode}
+                  preview={mode === 'conversa' ? () => setPanel('amostra') : undefined}
+                  linked={linked}
+                  example={mode === 'criar' ? () => setView({ art: example, id: null }) : undefined}
+                />
+              </div>
+            )}
+            <div className="chat-compose-area chat-measure">
+              <form
+                className="chat-composer"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submitDraft();
+                }}
+              >
+                {mode === 'criar' && base && (
+                  <div className="studio-base">
+                    <Icon name="layers" size={14} />
+                    <span>
+                      Obra de base: <b>{base.titulo}</b>
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Remover obra de base"
+                      disabled={busy}
+                      onClick={() => setBase(undefined)}
+                    >
+                      <Icon name="close" size={14} />
+                    </button>
+                  </div>
+                )}
+                <label className="sr-only" htmlFor="chat-draft">
+                  Sua mensagem ao assistente
+                </label>
+                <textarea
+                  id="chat-draft"
+                  ref={composer}
+                  rows={thread ? 2 : 3}
+                  placeholder={
+                    mode === 'criar'
+                      ? base
+                        ? 'O que muda na nova versão?'
+                        : 'Descreva o que você quer criar…'
+                      : thread
+                        ? 'Continue a conversa…'
+                        : 'Escreva sua pergunta ou ideia…'
+                  }
+                  enterKeyHint={mode === 'conversa' ? 'send' : undefined}
+                  aria-describedby={mode === 'conversa' ? 'chat-send-hint' : undefined}
+                  maxLength={maxQuestion}
+                  value={text}
+                  disabled={busy}
+                  onChange={(e) => draft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === 'Enter' &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing &&
+                      e.keyCode !== 229
+                    ) {
+                      e.preventDefault();
+                      if (!e.repeat) submitDraft();
+                    }
+                  }}
+                />
+                <div className="chat-compose-tools">
+                  {mode === 'criar' ? (
+                    <label className="studio-format">
+                      <Icon name="spark" size={14} />
+                      <select
+                        aria-label="Formato da criação"
+                        value={choice}
+                        disabled={busy}
+                        onChange={(e) => setChoice(e.target.value as FormatChoice)}
+                      >
+                        <option value="auto">Automático</option>
+                        {Object.entries(formats).map(([id, f]) => (
+                          <option key={id} value={id}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <div className="chat-input-options">
+                      <button
+                        type="button"
+                        className="chat-focus"
+                        onClick={() => setPanel('estudo')}
+                        disabled={busy}
+                        title={
+                          linked
+                            ? `${topic.label} · ${levels[level].label}`
+                            : 'Vincular um capítulo, se desejar'
+                        }
+                      >
+                        <Icon name={linked ? 'target' : 'globe'} size={15} />
+                        <span>{linked ? topic.label : 'Tema livre'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="chat-context-chip"
+                        aria-haspopup="dialog"
+                        aria-label={
+                          sourceCount
+                            ? `Contexto ${sourceCount} ${sourceCount === 1 ? 'fonte selecionada' : 'fontes selecionadas'} para esta mensagem`
+                            : 'Contexto da mensagem'
+                        }
+                        title="Escolher o que acompanha esta mensagem"
+                        onClick={() => setPanel('contexto')}
+                        disabled={busy}
+                      >
+                        <Icon name="layers" size={14} /> Contexto{' '}
+                        {sourceCount > 0 && <b aria-hidden="true">{sourceCount}</b>}
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type={generate.busy ? 'button' : 'submit'}
+                    className={'chat-orb' + (generate.busy ? ' is-waiting' : '')}
+                    disabled={
+                      !generate.busy &&
+                      (!text.trim() || busy || limit || (mode === 'criar' && !recipe))
+                    }
+                    onClick={
+                      generate.busy
+                        ? (e) => {
+                            e.preventDefault();
+                            generate.cancel();
+                          }
+                        : undefined
+                    }
+                    aria-label={
+                      generate.busy
+                        ? 'Cancelar espera'
+                        : mode === 'criar'
+                          ? 'Criar artefato: conferir pedido antes de enviar'
+                          : 'Enviar mensagem'
+                    }
+                    title={
+                      generate.busy
+                        ? 'Cancelar espera'
+                        : mode === 'criar'
+                          ? 'Conferir pedido de criação'
+                          : 'Enviar mensagem (Enter)'
+                    }
+                  >
+                    <Icon name="up" size={22} className="orb-arrow" />
+                    <span className="orb-stop" aria-hidden="true" />
+                  </button>
+                </div>
+              </form>
+              {mode === 'conversa' && (
+                <p className="chat-footnote chat-send-hint">
+                  <button
+                    type="button"
+                    className="web-setting"
+                    aria-pressed={prefs.value.web}
+                    disabled={busy}
+                    title="Ativar ou desativar a consulta pelo tema da pergunta na Wikipédia e na Agência IBGE Notícias"
+                    onClick={() => prefs.update((old) => ({ ...old, web: !old.web }))}
+                  >
+                    <Icon name="globe" size={14} /> Pesquisa na web{' '}
+                    <b>{prefs.value.web ? 'Auto' : 'Não'}</b>
+                  </button>
+                  <span id="chat-send-hint">
+                    Enter envia à AI Horde.
+                    {thread && sources.history ? ' Pode incluir até 3 trocas recentes.' : ''} Evite
+                    dados pessoais.
+                    <span className="sr-only">
+                      {prefs.value.web
+                        ? ' A pesquisa automática pode consultar a Wikipédia e o IBGE pelo tema da mensagem.'
+                        : ' Pesquisa na web desligada.'}
+                    </span>
+                  </span>{' '}
+                  <button type="button" onClick={() => setPanel('ficha')}>
+                    Estudar sem IA
+                  </button>
+                </p>
+              )}
+              {!thread && !busy && !(mode === 'conversa' && generate.error) && (
+                <div className="studio-ideas">
+                  <p className="studio-overline">
+                    {mode === 'criar' ? 'PONTOS DE PARTIDA' : 'PARA COMEÇAR'}
+                  </p>
+                  <div className="chat-starters">
+                    {(mode === 'criar' ? artStarters : chatStarters).map(
+                      ([icon, title, prompt], i) => (
+                        <button
+                          key={title}
+                          onClick={() => {
+                            if (mode === 'conversa' && i === 2) link(true);
+                            if (mode === 'criar') {
+                              setChoice('auto');
+                              setBase(undefined);
+                            }
+                            draft(
+                              mode === 'conversa' && linked && i < 2
+                                ? `${i ? 'Quero praticar com uma pista sobre' : 'Pode me explicar com um exemplo'} “${topic.label}”?`
+                                : prompt,
+                            );
+                            composer.current?.focus();
+                          }}
+                        >
+                          <Icon name={icon} size={16} />
+                          {title}
+                          <Icon name="diagonal" size={13} />
+                        </button>
+                      ),
+                    )}
+                  </div>
+                </div>
+              )}
+              {mode === 'criar' && !recipe && (
+                <p role="status">
+                  {permission.error || 'Conferindo o acesso docente…'}{' '}
+                  {permission.error && (
+                    <button className="text-link" onClick={() => void permission.refresh()}>
+                      Conferir acesso novamente
+                    </button>
+                  )}
+                </p>
+              )}
+              <div
+                className={'chat-status' + (generate.busy ? ' sr-only' : '')}
+                role="status"
+                data-tone={generate.error ? 'aviso' : notice ? 'ok' : undefined}
+              >
+                {generate.busy || generate.error || feedback}
+              </div>
+              {generate.error && mode === 'conversa' && looseReadings && (
+                <SourceNotes pack={looseReadings} />
+              )}
+              {canShorten && generate.error && mode === 'conversa' && (
+                <button type="button" className="ai-secondary" onClick={() => submitDraft(true)}>
+                  Tentar resposta curta
+                </button>
+              )}
+              {limit && (
+                <p className="chat-limit">
+                  {thread
+                    ? 'Esta conversa chegou a 20 trocas. Comece uma nova.'
+                    : 'Você já tem 12 conversas nesta aba. Exclua uma para começar outra.'}
+                </p>
+              )}
+              {(!book.persistent || !prefs.persistent) && (
+                <p>
+                  O navegador bloqueou o armazenamento. As mudanças duram só até sair deste perfil
+                  ou recarregar.
+                </p>
+              )}
+              {mode === 'criar' && (
+                <p className="chat-footnote">
+                  <Icon name="shield" size={13} />
+                  Você confere o que vai à IA antes de enviar.{' '}
+                  <a href="#/prisma-online">Abrir material pronto: O que cabe em um pixel?</a>
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+        <footer className="chat-footer">
+          <span>
+            Sistema Prisma <i>/</i> Estúdio de criação e estudo
+          </span>
+          <span>Respostas da IA podem conter erros.</span>
+        </footer>
+      </main>
+      {(panel === 'historico' || deletion) && (
+        <Dialog
+          className={deletion ? 'ai-review chat-delete-dialog' : 'chat-drawer'}
+          title={deletion ? 'Excluir conversa' : 'Histórico de conversas'}
+          describedBy={deletion ? 'chat-delete-summary' : undefined}
+          onDismiss={deletion ? keepConversation : () => setPanel(null)}
+        >
+          {deletion ? (
+            <DeleteThreadPrompt
+              thread={book.value.find((t) => t.id === deletion.id)}
+              busy={busy}
+              cancel={keepConversation}
+              confirm={deleteConversation}
+            />
+          ) : (
+            history(true)
+          )}
+        </Dialog>
+      )}
+      {panel === 'estudo' && (
+        <StudyControls
+          topic={topic}
+          level={level}
+          prefs={{ ...prefs.value, topic: entryTopic?.id || prefs.value.topic }}
+          linked={linked}
+          link={link}
+          save={(p) => {
+            link(true);
+            setEntryTopic(undefined);
+            prefs.update(() => p);
+          }}
+          e={evidence}
+          pupil={schoolPractice}
+          schoolState={schoolState}
+          retry={feed.error ? () => void feed.refresh() : undefined}
+          onDismiss={() => setPanel(null)}
+        />
+      )}
+      {panel === 'ficha' && card()}
+      {panel === 'amostra' && <ReplySample close={() => setPanel(null)} />}
+      {panel === 'acervo' && (
+        <Dialog
+          className="ai-review studio-shelf"
+          title="Minhas criações"
+          onDismiss={() => setPanel(null)}
+        >
+          <p className="studio-overline">BIBLIOTECA DESTA ABA</p>
+          <h2>Minhas criações</h2>
+          {pieces.length ? (
+            <>
+              <p>Obras e versões deste perfil. Abra uma peça para usar ou baixar.</p>
+              <div className="shelf-list">
+                {pieces.map((v, i) => (
+                  <ArtifactTile
+                    key={v.id + ':' + i}
+                    art={v.art}
+                    open={() => {
+                      choose(v.id);
+                      setView(v);
+                    }}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <p>
+                Ainda não há obras neste perfil. Descreva sua ideia e a primeira criação aparecerá
+                aqui.
+              </p>
+              {teacher && (
+                <button className="ai-primary" onClick={() => choose(null, 'criar')}>
+                  Começar uma criação <Icon name="arrow" size={15} />
+                </button>
+              )}
+            </>
+          )}
+        </Dialog>
+      )}
+      {view && (
+        <Piece
+          art={view.art}
+          by={view.by}
+          revise={teacher ? () => revise(view) : undefined}
+          close={() => setView(null)}
+        />
+      )}
+      {creation && teacher && (
+        <CreationReview sheet={creation} close={() => setCreation(null)} send={create} />
+      )}
+      {panel === 'contexto' && mode === 'conversa' && (
+        <ChatContext
+          sources={sources}
+          change={setSources}
+          school={school}
+          evidence={evidence}
+          pupil={pupil}
+          hasPrior={!!thread}
+          stale={staleSchool}
+          preview={payload(text.trim())}
+          shortPreview={canShorten ? payload(text.trim(), true).messages : undefined}
+          close={() => setPanel(null)}
+        />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,197 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Icon, PrismMark } from '../components/Marks';
+import type { Thread } from './chat';
+import { topics } from './study';
+import { ArtifactTile } from './ArtifactTile';
+import { StudyLinks } from './StudyControls';
+import { ReplyText, motionQuery } from './ReplyText';
+import { approaches } from './inquiry';
+import { SourceNotes } from './SourceNotes';
+
+export function Transcript({
+  thread,
+  pending,
+  busy,
+  arrival,
+  pupil,
+  openPiece,
+  remove,
+}: {
+  thread?: Thread;
+  pending: string;
+  busy: string;
+  arrival: string | null;
+  pupil: boolean;
+  openPiece: (i: number) => void;
+  remove: (id: string) => void;
+}) {
+  const transcript = useRef<HTMLElement>(null),
+    current = useRef<HTMLElement>(null),
+    waiting = useRef<HTMLDivElement>(null),
+    follow = useRef(true);
+  const prev = useRef<{ id?: string; pending: boolean } | null>(null);
+  const [unseen, setUnseen] = useState(false);
+  const count = thread?.turns.length ?? 0,
+    id = thread?.id,
+    isPending = !!busy;
+  function showReply(smooth: boolean, focus: boolean) {
+    const reply = current.current;
+    if (!reply) return;
+    if (focus) reply.focus({ preventScroll: true });
+    reply.scrollIntoView({
+      block: 'start',
+      behavior: smooth && window.matchMedia(motionQuery).matches ? 'smooth' : 'instant',
+    });
+  }
+  useEffect(() => {
+    // Normally only the transcript scrolls; in short landscape viewports its
+    // parent scrolls instead. Don't pull a reader away from an earlier turn.
+    const section = transcript.current!,
+      body = section.parentElement!;
+    const scroll = (e: Event) => {
+      const el = e.target;
+      if (!(el instanceof HTMLElement) || (el !== section && el !== body)) return;
+      follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 64;
+      if (follow.current) setUnseen(false);
+    };
+    body.addEventListener('scroll', scroll, true);
+    return () => body.removeEventListener('scroll', scroll, true);
+  }, []);
+  useLayoutEffect(() => {
+    const old = prev.current;
+    prev.current = { id, pending: isPending };
+    if (isPending) {
+      if (!old?.pending) {
+        setUnseen(false);
+        follow.current = true;
+        waiting.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+    } else if (old?.pending && arrival === `${id}:${count - 1}`) {
+      if (follow.current) {
+        const focus = document.activeElement;
+        showReply(
+          true,
+          !document.querySelector('dialog[open]') &&
+            (focus === document.body ||
+              focus === transcript.current ||
+              !focus ||
+              !focus.isConnected),
+        );
+      } else setUnseen(true);
+    } else if (!old || id !== old.id) {
+      setUnseen(false);
+      follow.current = true;
+      showReply(false, false);
+    }
+  }, [id, count, isPending, arrival]);
+  return (
+    <>
+      <header className="chat-session-line chat-measure">
+        <h1>Conversa atual</h1>
+        {thread && (
+          <button
+            className="chat-erase"
+            disabled={isPending}
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => remove(thread.id)}
+          >
+            <Icon name="trash" size={15} /> Excluir esta conversa
+          </button>
+        )}
+      </header>
+      <section
+        className="chat-transcript"
+        aria-label="Mensagens da conversa"
+        tabIndex={0}
+        ref={transcript}
+      >
+        <div className="chat-measure">
+          {/* Keep the outgoing bubble in place as its pending row becomes a reply. */}
+          {Array.from({ length: count + Number(isPending) }, (_, i) => {
+            const t = thread?.turns[i],
+              token = `${id}:${i}`,
+              fresh = arrival === token && !isPending;
+            return (
+              <section className="chat-exchange" aria-label={'Troca ' + (i + 1)} key={i}>
+                <div className={'chat-user' + (t ? '' : ' is-outgoing')}>
+                  <span>Você</span>
+                  <p>{t ? t.ask : pending}</p>
+                </div>
+                {t ? (
+                  <article
+                    className={'chat-reply' + (fresh ? ' is-arriving' : '')}
+                    tabIndex={-1}
+                    ref={i === count - 1 ? current : undefined}
+                  >
+                    <h2 className="reply-signature">
+                      <span className="reply-mark">
+                        <PrismMark />
+                      </span>{' '}
+                      Assistente Prisma
+                    </h2>
+                    {t.kind === 'artefato' ? (
+                      <ArtifactTile art={t.artifact} open={() => openPiece(i)} />
+                    ) : (
+                      <ReplyText
+                        key={token}
+                        text={t.reply}
+                        arrive={fresh}
+                        sources={t.readings?.sources}
+                      />
+                    )}
+                    <small className="reply-source">
+                      {t.kind !== 'artefato' && t.readings
+                        ? 'Síntese com fontes · '
+                        : t.kind !== 'artefato' && t.approach
+                          ? `${approaches[t.approach][0]} · `
+                          : ''}
+                      AI Horde · {t.model}
+                    </small>
+                    {t.kind !== 'artefato' && t.readings && <SourceNotes pack={t.readings} />}
+                    {i === count - 1 &&
+                      !isPending &&
+                      t.kind !== 'artefato' &&
+                      t.kind !== 'livre' && (
+                        <StudyLinks
+                          topic={topics.find((s) => s.id === t.topic)!}
+                          level={t.level}
+                          pupil={pupil}
+                        />
+                      )}
+                  </article>
+                ) : (
+                  <div className="chat-thinking" ref={waiting} aria-hidden="true">
+                    <span className="token-pulse">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <div>
+                      <b>Assistente Prisma</b>
+                      <span>{busy}</span>
+                    </div>
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+        {unseen && (
+          <button
+            type="button"
+            className="chat-jump"
+            onClick={() => {
+              follow.current = true;
+              setUnseen(false);
+              showReply(true, true);
+            }}
+          >
+            <Icon name="down" size={16} />
+            Ir à nova resposta
+          </button>
+        )}
+      </section>
+    </>
+  );
+}
