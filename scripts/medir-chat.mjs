@@ -51,11 +51,12 @@ try {
   const input = page.getByLabel('Sua mensagem ao assistente');
   await input.waitFor();
   await page.evaluate(() => document.fonts.ready);
-  const rodadas = [];
+  const disponivelEmMs = [],
+    legivelEmMs = [];
   for (let i = 0; i < 5; i++) {
     await input.fill('Como a luz atravessa o vidro?');
-    // Measure from Enter, not from the end of the Playwright action. The older
-    // build inserted the full semantic text before its last word became visible.
+    // Start at Enter, not at the end of the keyboard action. Separate delivery of
+    // the whole usable answer from the last word reaching 95% opacity.
     await page.evaluate(() => {
       document
         .querySelector('#chat-draft')
@@ -66,26 +67,32 @@ try {
       ({ i, text }) => {
         const row = document.querySelectorAll('.chat-reply')[i];
         if (row?.querySelector('.reply-prose')?.textContent !== text) return false;
+        const start = performance.getEntriesByName('medir-envio').at(-1).startTime;
+        const key = `medir-pronta-${i}`;
+        const ready = performance.getEntriesByName(key)[0] ?? performance.mark(key);
         const last = Array.from(row.querySelectorAll('.ink-token')).at(-1);
-        return (
-          (!last || +getComputedStyle(last).opacity >= 0.95) &&
-          Math.round(
-            performance.now() - performance.getEntriesByName('medir-envio').at(-1).startTime,
-          )
-        );
+        if (last && +getComputedStyle(last).opacity < 0.95) return false;
+        return {
+          ready: Math.round(ready.startTime - start),
+          ink: Math.round(performance.now() - start),
+        };
       },
       { i, text },
       { polling: 'raf', timeout: 12000 },
     );
-    rodadas.push(await result.jsonValue());
+    const { ready, ink } = await result.jsonValue();
+    disponivelEmMs.push(ready);
+    legivelEmMs.push(ink);
     await result.dispose();
   }
   console.log(
     JSON.stringify(
       {
         cenario: 'Transporte simulado: catálogo 350 ms; geração JSON 450 ms.',
-        legivelEmMs: rodadas,
-        medianaEmMs: [...rodadas].sort((a, b) => a - b)[2],
+        disponivelEmMs,
+        medianaDisponivelEmMs: [...disponivelEmMs].sort((a, b) => a - b)[2],
+        legivelEmMs,
+        medianaEmMs: [...legivelEmMs].sort((a, b) => a - b)[2],
         catalogos,
         geracoes,
       },

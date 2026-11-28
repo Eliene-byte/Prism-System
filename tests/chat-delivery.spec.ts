@@ -168,20 +168,28 @@ test('a fila e a geração têm retorno real antes da conclusão; só o texto fi
       (value) => window.dispatchEvent(new CustomEvent('mock:chunk', { detail: value })),
       text,
     );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#/assistente');
+  await page.addStyleTag({ content: '.ink-token {animation-play-state:paused !important;}' });
   await ask(page, 'Voce pode explicar a luz?');
   await expect(page.locator('.chat-thinking')).toContainText('8 s');
+  const sweep = await page.locator('.wait-sweep').evaluateHandle((el) => el.getAnimations()[0]);
   await chunk(
     event({ reasoning_content: 'material interno' }) + event({ content: 'Voce tambem ve' }),
   );
   await expect(page.locator('.chat-thinking')).toContainText('escrevendo');
+  expect(
+    await sweep.evaluate((a) => document.querySelector('.wait-sweep')?.getAnimations().includes(a)),
+  ).toBe(true);
+  await expect(page.locator('.ink-token')).toHaveCount(0);
   await expect(page.locator('.chat-reply')).toHaveCount(0);
   expect(await page.evaluate((k) => sessionStorage.getItem(k), historyKey)).toBeNull();
   await chunk(event({ content: 'rifica o exemlpo.' }) + end);
   const fixed = 'Você também verifica o exemplo.';
   await expect(page.locator('.reply-prose')).toHaveText(fixed);
   await expect(page.locator('.chat-user p')).toHaveText('Voce pode explicar a luz?');
-  expect(await page.locator('.ink-token').count()).toBe(0);
+  await expect(page.locator('.wait-sweep')).toHaveCount(0);
+  await expect(page.locator('.reply-prose')).toHaveAttribute('data-ink-flow', 'true');
   const saved = await page.evaluate((k) => JSON.parse(sessionStorage.getItem(k)!), historyKey);
   expect(saved[0].turns[0].reply).toBe(fixed);
   await expect(page.locator('body')).not.toContainText('material interno');

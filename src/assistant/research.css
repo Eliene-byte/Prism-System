@@ -111,11 +111,6 @@
   font-weight: 650;
   white-space: nowrap;
 }
-.inline-source:focus-visible .ink-token {
-  animation: none;
-  opacity: 1;
-  transform: none;
-}
 .recovery-heading {
   padding: clamp(16px, 3vh, 28px) 0 0;
 }

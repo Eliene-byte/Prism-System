@@ -125,6 +125,7 @@ test('plano de pesquisa: tema só da pergunta, formato sensível ao retorno e re
 test('uma abstenção dispara busca real no transporte e uma única síntese; referências sobrevivem à recarga; a ajuda muda sem pesquisar de novo', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const queries: string[] = [];
   await page.route(wiki + '?**', async (r) => {
     queries.push(new URL(r.request().url()).searchParams.get('gsrsearch')!);
@@ -163,6 +164,8 @@ test('uma abstenção dispara busca real no transporte e uma única síntese; re
   expect(m.sent.every((b) => b.horde.include_reasoning === false)).toBe(true);
   await expect(notes(page).getByRole('link')).toHaveAttribute('href', url);
   await expect(page.locator('.reply-prose a').first()).toHaveAttribute('href', url);
+  await expect(page.locator('.reply-prose .ink-token').first()).toBeVisible();
+  await expect(page.locator('.inline-source .ink-token,.ink-token .inline-source')).toHaveCount(0);
   await expect(notes(page).getByRole('link')).toHaveAttribute('rel', /noreferrer/);
   await notes(page).getByText('Ver trechos consultados').click();
   await expect(notes(page).getByRole('blockquote')).toContainText(excerpt);

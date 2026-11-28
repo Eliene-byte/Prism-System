@@ -7,6 +7,7 @@ import { ArtifactTile } from './ArtifactTile';
 import { StudyLinks } from './StudyControls';
 import { ReplyText, motionQuery } from './ReplyText';
 import { approaches } from './inquiry';
+import { WaitingSignal } from './WaitingSignal';
 import { SourceNotes } from './SourceNotes';
 import type { Readings } from './research';
 
@@ -153,7 +154,12 @@ export function Transcript({
                     {t.kind === 'artefato' ? (
                       <ArtifactTile art={t.artifact} open={() => openPiece(i)} />
                     ) : (
-                      <ReplyText key={token} text={t.reply} sources={t.readings?.sources} />
+                      <ReplyText
+                        key={token}
+                        text={t.reply}
+                        reveal={fresh}
+                        sources={t.readings?.sources}
+                      />
                     )}
                     <div className="reply-tools">
                       <small className="reply-source">
@@ -181,17 +187,7 @@ export function Transcript({
                       )}
                   </article>
                 ) : (
-                  <div className="chat-thinking" ref={waiting} aria-hidden="true">
-                    <span className="token-pulse">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <div>
-                      <b>Assistente Prisma</b>
-                      <span>{busy}</span>
-                    </div>
-                  </div>
+                  <WaitingSignal anchor={waiting} message={busy} />
                 )}
               </section>
             );

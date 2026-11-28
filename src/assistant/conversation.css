@@ -362,10 +362,6 @@
 [data-room='conversa'] .chat-orb.is-waiting {
   color: white;
 }
-[data-room='conversa'] .chat-orb.is-waiting::before {
-  border-top-color: #b6cfbd;
-  border-right-color: #799784;
-}
 [data-room='conversa'] .studio-ideas {
   margin-top: 15px;
 }
@@ -495,19 +491,10 @@
 [data-room='conversa'] .reply-source::before {
   background: #b0c6b5;
 }
-[data-room='conversa'] .chat-thinking {
-  border: 0;
-  background: transparent;
-  padding-left: 0;
-}
-[data-room='conversa'] .chat-thinking,
-[data-room='conversa'] .chat-thinking div > span {
-  color: var(--quiet);
-}
-[data-room='conversa'] .token-pulse i {
-  width: 6px;
-  height: 6px;
-  background: #658772;
+[data-room='conversa'] .ink-skip {
+  color: var(--accent);
+  border-color: var(--rule);
+  background: var(--rail);
 }
 [data-room='conversa'] .in-thread .chat-compose-area {
   padding: 8px 0 0;

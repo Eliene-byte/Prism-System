@@ -30,7 +30,9 @@ Abra **Prisma Online** no menu ou `#/prisma-online`. O primeiro material aberto 
 
 ## Estúdio do Assistente Prisma
 
-No **Chat Prisma** (`#/assistente`), o histórico fica na lateral recolhível ou no menu do celular. A seta ou **Enter** envia sua pergunta; **Shift+Enter** insere uma nova linha. Enquanto espera, você pode cancelar sem perder o rascunho. Quando o provedor informa uma estimativa de fila, ela aparece na conversa. A resposta verificada fica disponível inteira para ler e copiar, sem animação de digitação. **Ver exemplo de resposta** e **Estudar sem IA** funcionam sem enviar a pergunta. Para apagar uma conversa desta aba, use a lixeira no histórico e confirme **Excluir conversa**.
+No **Chat Prisma** (`#/assistente`), a seta ou **Enter** envia a pergunta; **Shift+Enter** insere uma nova linha. Enquanto a AI Horde responde, um feixe de luz atravessa um prisma. A legenda mostra a etapa do pedido e só indica o tempo de fila se o serviço o informar. Você pode cancelar sem perder o rascunho.
+
+Na resposta nova, as palavras ganham contraste em sequência. O texto verificado já está inteiro para ler, selecionar ou copiar; **Mostrar tudo** encerra o efeito. Com movimento reduzido, o prisma e o texto ficam estáticos. Para experimentar sem fazer um pedido, abra **Ver exemplo de resposta**. O histórico fica na lateral ou no menu do celular e não repete a animação. Para apagar uma conversa desta aba, use a lixeira no histórico e confirme **Excluir conversa**.
 
 Em **Modo de IA**, escolha **Auto** para equilibrar capacidade e espera, **Rápido** para priorizar menor fila e respostas breves ou **Pro** para explicações mais desenvolvidas. Essa preferência vale também para as outras ferramentas de IA do seu perfil neste navegador. Pro não é uma assinatura e o nome técnico do modelo não aparece na interface.
 
