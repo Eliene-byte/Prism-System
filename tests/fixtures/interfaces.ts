@@ -132,6 +132,15 @@ export const examples = {
       ],
     },
   },
+  aplicativo: {
+    tool: 'aplicativo',
+    props: {
+      titulo: 'Dois descontos na etiqueta',
+      resumo: 'Simule o preço final, aplicando cada desconto ao que restou.',
+      app: 'desconto',
+      valores: [200, 20, 10],
+    },
+  },
   miniapp: {
     tool: 'miniapp',
     props: {

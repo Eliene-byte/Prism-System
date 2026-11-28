@@ -1,0 +1,88 @@
+.pa-ideas {
+  color: #2b4231;
+}
+.pa-ideas h2 {
+  font:
+    550 clamp(1.6rem, 3vw, 2.15rem) / 1.12 'DM Sans',
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin: 0.28em 0;
+}
+.pa-ideas > p:not(.studio-overline) {
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.pa-ideas > label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.pa-ideas input {
+  width: 100%;
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #9eb09e;
+  border-radius: 7px;
+  min-height: 39px;
+  color: #233c2b;
+  padding: 7px 10px;
+  font: inherit;
+}
+.pa-ideas > small {
+  display: block;
+  color: #4c6353;
+  margin: 5px 0 10px;
+}
+.pa-ideas details {
+  border-bottom: 1px solid #ced9ca;
+}
+.pa-ideas summary {
+  padding: 9px 2px;
+  cursor: pointer;
+  color: #34523d;
+  font-weight: 650;
+}
+.pa-ideas summary span {
+  font:
+    600 0.75rem/1 ui-monospace,
+    monospace;
+  padding: 3px 7px;
+  margin-inline-start: 6px;
+  background: #e9efe4;
+  border-radius: 9px;
+}
+.pa-ideas ul {
+  list-style: none;
+  padding: 0;
+  margin: 1px 0 10px;
+  display: grid;
+  gap: 5px;
+}
+.pa-ideas li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  color: #2a4332;
+  border: 1px solid #c7d3c3;
+  border-radius: 7px;
+  background: #fafcf7;
+}
+.pa-ideas li button:hover {
+  background: #edf4e9;
+}
+.pa-ideas li span {
+  display: grid;
+  gap: 3px;
+}
+.pa-ideas li small {
+  color: #485a4d;
+  line-height: 1.4;
+}
+.pa-ideas li svg {
+  flex: none;
+}

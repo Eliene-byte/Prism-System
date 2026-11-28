@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { appIds, catalog } from './apps/catalog';
+import { initialValues, textLimit } from './apps/fields';
+import { domainIssue } from './apps/input';
 import type { ToolName } from './kinds';
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -93,6 +96,14 @@ export const schemas = {
       .max(6),
   }),
   painel: panel,
+  aplicativo: z.strictObject({
+    ...heading,
+    app: z.enum(appIds),
+    valores: z
+      .array(z.union([z.number().finite(), z.string().max(textLimit), z.null()]))
+      .max(5)
+      .optional(),
+  }),
   miniapp: app,
 } satisfies Record<ToolName, z.ZodObject>;
 export type View = { [K in ToolName]: { tool: K; props: z.infer<(typeof schemas)[K]> } }[ToolName];
@@ -121,6 +132,11 @@ export function readView(tool: unknown, raw: unknown): View {
   const parsed = schemas[tool as ToolName].safeParse(raw);
   if (!parsed.success || JSON.stringify(parsed.data).length > maxArgs) throw badView();
   const view = { tool, props: parsed.data } as View;
+  if (view.tool === 'aplicativo') {
+    const { app: id, valores } = view.props;
+    const v = initialValues(catalog[id], valores);
+    if (!v || domainIssue(id, v)) throw badView();
+  }
   if (view.tool === 'painel' && !validTree(view.props.components)) throw badView();
   if (
     view.tool === 'comparacao' &&

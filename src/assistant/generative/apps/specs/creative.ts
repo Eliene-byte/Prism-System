@@ -1,0 +1,83 @@
+import { app, field, range, n, whole, pick } from '../fields';
+export const creative = {
+  mistura_rgb: app(
+    'Ateliê RGB',
+    'Misture canais de luz e leia a cor em hexadecimal.',
+    range('r', 'Vermelho', 76, 0, 255),
+    range('g', 'Verde', 132, 0, 255),
+    range('b', 'Azul', 104, 0, 255),
+  ),
+  contraste: app(
+    'Prova de contraste',
+    'Teste texto e fundo e confira os limiares WCAG AA para texto normal e grande.',
+    field('color', 'texto', 'Cor do texto', '#244b38'),
+    field('color', 'fundo', 'Cor do fundo', '#f5f3e8'),
+  ),
+  paleta: app(
+    'Roda de harmonias',
+    'Gere cores em HSL a partir de um matiz e uma relação no círculo cromático.',
+    range('matiz', 'Matiz base (°)', 150, 0, 359),
+    pick('harmonia', 'Harmonia', 'Tríade', 'Análoga', 'Complementar'),
+  ),
+  recorte: app(
+    'Janela de recorte',
+    'Veja o maior recorte central com a proporção escolhida, sem abrir uma foto.',
+    whole('largPx', 'Largura original (px)', 1200, 1, 30000),
+    whole('altPx', 'Altura original (px)', 900, 1, 30000),
+    pick('formato', 'Proporção', '16:9', '1:1', '4:3', '9:16'),
+  ),
+  tipografia: app(
+    'Escala de tipos',
+    'Compare quatro níveis tipográficos a partir de um corpo base e uma razão.',
+    range('basePx', 'Corpo base (px)', 16, 10, 24),
+    n('razao', 'Razão da escala', 1.25, 1, 1.6),
+    field('text', 'amostra', 'Amostra de texto', 'Luz e forma'),
+  ),
+  pixel_art: app(
+    'Papel quadriculado',
+    'Pinte uma peça de 8 × 8. Escolha uma tinta ou a borracha; as setas percorrem os quadrados.',
+  ),
+  ritmo_grade: app(
+    'Sequenciador visual',
+    'Ative batidas em uma sequência de oito colcheias. O cursor marca o ritmo sem emitir som.',
+    range('bpm', 'Andamento (bpm)', 90, 40, 180),
+  ),
+  escala_musical: app(
+    'Escalas no teclado',
+    'Transponha a escala e veja as sete notas destacadas. As teclas identificam cada nota, sem áudio.',
+    pick(
+      'tonica',
+      'Tônica',
+      'Dó',
+      'Dó♯',
+      'Ré',
+      'Ré♯',
+      'Mi',
+      'Fá',
+      'Fá♯',
+      'Sol',
+      'Sol♯',
+      'Lá',
+      'Lá♯',
+      'Si',
+    ),
+    pick('modo', 'Modo', 'Maior', 'Menor natural'),
+  ),
+  storyboard: app(
+    'Storyboard de bolso',
+    'Monte uma sequência de cenas e folheie os cartões. Cada linha é uma cena.',
+    field(
+      'lines',
+      'cenas',
+      'Cenas, em ordem',
+      'Plano aberto da praça\nDetalhe de uma folha\nO vento muda de direção',
+    ),
+  ),
+  roseta: app(
+    'Roseta radial',
+    'Gire e repita uma pétala em torno de um centro de simetria.',
+    range('petalas', 'Número de pétalas', 8, 3, 24),
+    range('abertura', 'Largura da pétala', 12, 3, 24),
+    range('giro', 'Rotação (°)', 0, 0, 180),
+  ),
+};

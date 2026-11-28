@@ -1,4 +1,4 @@
-import { isToolName, jsonGuide } from './generative/kinds';
+import { isToolName, jsonGuide, baseJsonGuide } from './generative/kinds';
 import type { interfaceTools } from './generative/tools';
 import type { ToolProgress } from './generative/stream';
 import type { View } from './generative/schema';
@@ -82,15 +82,23 @@ export async function complete(
     // No SDK, schema serialization or JSON guide on the wire for a prose-only worker.
     if (interfaces && cards.some((c) => c.tools))
       catalogue = await (await import('./generative/tools')).interfaceTools();
-    return fitRoute(
-      cards,
-      messages,
-      options,
-      !!chat,
-      catalogue?.chars ?? 0,
-      chat?.priorities,
-      interfaces ? jsonGuide.length : 0,
-    );
+    const plan = (cost: number, guide: string) =>
+      fitRoute(
+        cards,
+        messages,
+        options,
+        !!chat,
+        cost,
+        chat?.priorities,
+        interfaces ? guide.length : 0,
+      );
+    const full = plan(catalogue?.chars ?? 0, jsonGuide);
+    if (!full) return null;
+    if (interfaces && !full.route.tools && !full.route.json) {
+      const base = plan(catalogue?.baseChars ?? 0, baseJsonGuide);
+      if (base && (base.route.tools || base.route.json)) return { ...base, expanded: false };
+    }
+    return { ...full, expanded: true };
   };
   let envelope = cached && (await fit(cached));
   if (!envelope) {
@@ -122,14 +130,23 @@ export async function complete(
     body: JSON.stringify({
       ...(ids.length === 1 ? { model: ids[0] } : { models: ids }),
       messages: structuredJson
-        ? [{ ...input[0], content: jsonGuide + input[0].content }, ...input.slice(1)]
+        ? [
+            {
+              ...input[0],
+              content: (envelope.expanded ? jsonGuide : baseJsonGuide) + input[0].content,
+            },
+            ...input.slice(1),
+          ]
         : input,
       max_tokens: route.tokens,
       temperature: options.json && options.budget === 'standard' ? 0.55 : 0.2,
       horde: { availability_mode: 'fail_fast', trusted_workers: true, include_reasoning: false },
       ...(chat ? { stream: true } : {}),
       ...(route.tools && catalogue
-        ? { tools: catalogue.definitions, parallel_tool_calls: false }
+        ? {
+            tools: envelope.expanded ? catalogue.definitions : catalogue.base,
+            parallel_tool_calls: false,
+          }
         : {}),
       ...(route.json ? { response_format: { type: 'json_object' } } : {}),
       ...(route.effort ? { reasoning_effort: route.effort } : {}),
@@ -172,6 +189,7 @@ export async function complete(
       !adapter?.validCallId(call?.id) ||
       call.type !== 'function' ||
       !isToolName(call.function?.name) ||
+      (!envelope.expanded && call.function.name === 'aplicativo') ||
       typeof call.function.arguments !== 'string' ||
       call.function.arguments.length > 6000 ||
       (content != null && (typeof content !== 'string' || content.length > 6000))
@@ -229,6 +247,7 @@ export async function complete(
       typeof raw !== 'object' ||
       !('tool' in raw) ||
       !('props' in raw) ||
+      (!envelope.expanded && raw.tool === 'aplicativo') ||
       Object.keys(raw).length !== 2
     )
       throw Error(

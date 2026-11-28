@@ -1,6 +1,11 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { examples } from './fixtures/interfaces';
-import { toolNames, jsonGuide, type ToolName } from '../src/assistant/generative/kinds';
+import {
+  toolNames,
+  jsonGuide,
+  baseJsonGuide,
+  type ToolName,
+} from '../src/assistant/generative/kinds';
 import { readResult } from '../src/assistant/generative/Scene';
 import { checkDocument } from '../src/assistant/generative/miniDocument';
 import { readView } from '../src/assistant/generative/schema';
@@ -740,7 +745,12 @@ test('simulação sob medida: função gerada move o desenho com o controle, sem
 test('janela curta: o guia JSON também custa contexto; a escolha automática não descarta a pergunta nem a ficha', async () => {
   const { fitRoute } = await import('../src/assistant/modelRoute'),
     { chars } = await interfaceTools();
-  const cards = readCards([{ ...card(['tools', 'response_format']), context_length: 2700 }]);
+  const cards = readCards([
+    {
+      ...card(['tools', 'response_format']),
+      context_length: Math.ceil(jsonGuide.length / 2) + 1670,
+    },
+  ]);
   const base = { role: 'system' as const, content: 'Ficha autorizada: {}' },
     ask = { role: 'user' as const, content: 'Quanto fica para cada pessoa?' },
     optional = [
@@ -768,6 +778,18 @@ test('janela curta: o guia JSON também custa contexto; a escolha automática n�
   )!;
   expect(fitted.input).toEqual([base, ask]);
   expect(fitted.route).toMatchObject({ tools: false, json: true, tokens: 1024 });
+  const original = readCards([{ ...card(['tools', 'response_format']), context_length: 2700 }]);
+  expect(
+    fitRoute(
+      original,
+      [base, ...optional, ask],
+      { aiMode: 'auto' },
+      true,
+      (await interfaceTools()).baseChars,
+      [1],
+      baseJsonGuide.length,
+    )?.route,
+  ).toMatchObject({ json: true, tokens: 1024 });
   const tiny = readCards([{ ...card(['tools', 'response_format']), context_length: 700 }]);
   expect(
     fitRoute(tiny, [base, ask], { aiMode: 'auto' }, true, chars, [], jsonGuide.length)?.route,

@@ -21,7 +21,13 @@ async function describe() {
       };
     }),
   );
-  return { definitions, chars: JSON.stringify(definitions).length };
+  const base = definitions.filter((d) => d.function.name !== 'aplicativo');
+  return {
+    definitions,
+    chars: JSON.stringify(definitions).length,
+    base,
+    baseChars: JSON.stringify(base).length,
+  };
 }
 let catalogue: ReturnType<typeof describe> | undefined;
 export const interfaceTools = () => (catalogue ??= describe());

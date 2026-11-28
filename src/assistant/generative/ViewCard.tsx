@@ -2,6 +2,7 @@ import { Component, lazy, memo, Suspense, type ReactNode } from 'react';
 import { Icon } from '../../components/Marks';
 import { kinds } from './kinds';
 import type { View } from './schema';
+const LocalApp = lazy(() => import('./apps/LocalApp'));
 const Controlled = lazy(() => import('./Controlled'));
 const Surface = lazy(() => import('./Surface'));
 const AppFrame = lazy(() => import('./AppFrame'));
@@ -46,6 +47,8 @@ export const ViewCard = memo(
             <Suspense fallback={<p role="status">Abrindo a interface…</p>}>
               {view.tool === 'painel' ? (
                 <Surface {...view.props} />
+              ) : view.tool === 'aplicativo' ? (
+                <LocalApp {...view.props} />
               ) : view.tool === 'miniapp' ? (
                 <AppFrame app={view.props} autoStart={autoStart} />
               ) : view.tool === 'grafico' || view.tool === 'calculadora' ? (

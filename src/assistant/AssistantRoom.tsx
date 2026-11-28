@@ -63,6 +63,7 @@ import './motion.css';
 import './research.css';
 import './conversation.css';
 import './generative/interface.css';
+const MiniappIdeas = lazy(() => import('./generative/apps/Ideas'));
 function ReaderUnavailable({ copy, close }: { copy?: ReadingCopy; close: () => void }) {
   return (
     <Dialog title="Leitor de respostas" onDismiss={close}>
@@ -182,6 +183,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       | 'estudo'
       | 'ficha'
       | 'acervo'
+      | 'ideias'
       | 'amostra'
       | 'saida'
       | 'leitor-exemplo'
@@ -1008,6 +1010,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               )}
               {mode === 'conversa' && (
                 <div className="chat-local-actions">
+                  {!thread && !busy && !text.trim() && output === 'direct' && (
+                    <button type="button" onClick={() => setPanel('ideias')}>
+                      <Icon name="desk" size={14} />
+                      Ideias com miniapps
+                    </button>
+                  )}
                   {!thread && !busy && (
                     <button type="button" onClick={() => setPanel('amostra')}>
                       <Icon name="play" size={13} />
@@ -1196,6 +1204,19 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         >
           <MemorySample close={() => setPanel('contexto')} />
         </Suspense>
+      )}
+      {panel === 'ideias' && (
+        <Dialog title="Ideias com miniapps" onDismiss={() => setPanel(null)}>
+          <Suspense fallback={<p role="status">Abrindo sugestões…</p>}>
+            <MiniappIdeas
+              choose={(s) => {
+                draft(s);
+                setPanel(null);
+                focus();
+              }}
+            />
+          </Suspense>
+        </Dialog>
       )}
       {panel === 'amostra' && (
         <ReplySample
