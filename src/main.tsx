@@ -5,6 +5,7 @@ import './styles.css';
 import './study.css';
 import './atlas.css';
 import './worktable.css';
+import './portal/portal.css';
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

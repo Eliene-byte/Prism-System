@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../components/Marks';
+import { MaterialSequence } from './MaterialSequence';
 import { className, kinds, schoolHref, type Campus, type Work } from './model';
 
 // A classroom surface, not a mirror of a student's completed or graded sheet.
@@ -88,6 +89,7 @@ export function Projection({ s, w }: { s: Campus; w: Work }) {
           <p>{w.plan}</p>
         </div>
       )}
+      <MaterialSequence steps={w.sequence} />
       <small>Via coletiva: nenhuma entrega, nome de estudante ou nota na lousa.</small>
     </section>
   );

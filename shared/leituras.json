@@ -1,0 +1,98 @@
+{
+  "desenho-das-asas": {
+    "passages": [
+      {
+        "key": "espelho",
+        "text": "Imagine uma linha passando pelo meio do corpo da borboleta. As asas de um lado têm formas e marcas parecidas com as do outro. Esse jeito de organizar as formas lembra um espelho."
+      },
+      {
+        "key": "diferencas",
+        "text": "Na natureza, os dois lados não precisam ser perfeitamente iguais. Vale procurar as semelhanças e também descobrir pequenas diferenças."
+      }
+    ],
+    "recap": [
+      "Um par de marcas pode ficar à mesma distância da dobra, uma de cada lado.",
+      "As asas lembram um espelho; não precisam ser exatamente iguais."
+    ]
+  },
+  "mundo-das-folhas": {
+    "passages": [
+      {
+        "key": "nervuras",
+        "text": "As linhas que vemos nas folhas são as nervuras. Dentro delas passam vasos que transportam água, sais minerais e açúcares pela planta. Não são apenas um desenho na superfície."
+      },
+      {
+        "key": "registro",
+        "text": "O registro de um observador combina palavras e desenhos. Dizer que uma folha tem a borda lisa e uma nervura central descreve algo que outra pessoa também pode verificar."
+      }
+    ],
+    "recap": [
+      "Nervuras contêm vasos que transportam substâncias pela planta.",
+      "Borda, forma e medida são características que outra pessoa consegue conferir."
+    ]
+  },
+  "formas-e-medidas": {
+    "passages": [
+      {
+        "key": "contorno",
+        "text": "O perímetro é a medida do contorno de uma figura. Para encontrá-lo em um polígono, somamos os comprimentos dos lados. Já a área mede a superfície que fica dentro desse contorno."
+      },
+      {
+        "key": "lados",
+        "text": "Em um retângulo, lados opostos têm o mesmo comprimento. Se um lado mede três metros e o lado vizinho mede dois, os outros dois medem três e dois metros, respectivamente."
+      }
+    ],
+    "recap": [
+      "Perímetro mede a volta completa: some os comprimentos de todos os lados.",
+      "Área mede a superfície. Retângulos de mesma área podem precisar de cercas diferentes."
+    ]
+  },
+  "terra-em-movimento": {
+    "passages": [
+      {
+        "key": "rotacao",
+        "text": "A Terra gira em torno de seu próprio eixo. Esse movimento é chamado de rotação. Ao girar, diferentes regiões passam pela face iluminada pelo Sol e depois pela região que fica na sombra."
+      },
+      {
+        "key": "tempo",
+        "text": "Um dia solar dura, em média, 24 horas. A rotação não deve ser confundida com a translação: esta é a volta que a Terra realiza ao redor do Sol, em aproximadamente um ano."
+      }
+    ],
+    "recap": [
+      "Na rotação, uma cidade passa pela região iluminada e pela sombra.",
+      "Um dia solar médio dura 24 horas; translação é outro movimento, em torno do Sol."
+    ]
+  },
+  "caminho-da-luz": {
+    "passages": [
+      {
+        "key": "refracao",
+        "text": "A luz branca reúne radiações de diferentes comprimentos de onda. Quando a luz passa entre meios como ar e vidro, sua velocidade muda. Na incidência oblíqua, sua direção também pode mudar: é a refração."
+      },
+      {
+        "key": "dispersao",
+        "text": "No vidro comum, o índice de refração varia com o comprimento de onda. Por isso, as componentes da luz branca sofrem desvios diferentes ao atravessar um prisma. Essa separação é chamada de dispersão."
+      }
+    ],
+    "recap": [
+      "Ao atravessar a fronteira entre dois meios, a luz pode mudar de direção.",
+      "O vidro não cria cores: comprimentos de onda diferentes podem sair em direções diferentes."
+    ]
+  },
+  "memoria-da-coluna": {
+    "passages": [
+      {
+        "key": "capitel",
+        "text": "Na arquitetura grega antiga, as ordens dórica, jônica e coríntia organizavam proporções e ornamentos. O capitel, parte que coroa a coluna, ajuda a distinguir essas linguagens. Na ordem jônica, destacam-se as volutas."
+      },
+      {
+        "key": "contexto",
+        "text": "Essas formas reaparecem em construções de outros períodos. Uma coluna com volutas não prova, sozinha, que um edifício foi construído na Grécia antiga: é preciso investigar a data, o lugar e o contexto."
+      }
+    ],
+    "recap": [
+      "As volutas no capitel são uma pista de linguagem arquitetônica.",
+      "A aparência de um prédio, sozinha, não determina sua data nem sua função."
+    ]
+  }
+}

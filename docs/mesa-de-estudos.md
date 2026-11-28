@@ -1,5 +1,7 @@
 # Uma investigação antes do menu
 
+> Registro da mesa e das bancadas originais. A entrada atual, o mural por perfil e as novas capturas estão no [Portal escolar](portal-escolar.md).
+
 **Para experimentar:** na Mesa de estudos, avance **Girar a Terra** até **6 h**. Macapá passa da face iluminada para a sombra. As setas ao lado de **Aula 1 de 3** trocam de investigação; **Estudar agora** abre a leitura correspondente.
 
 ![Mesa de estudos em tela larga: a pergunta sobre Macapá fica ao lado do disco polar. O controle de giro, as duas formas de estudar e a estante vêm abaixo.](mesa/mesa.webp)

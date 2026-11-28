@@ -30,6 +30,7 @@ export function seedDemo(store, day) {
           title,
           plan,
           resource,
+          ...(resource === 'horta' ? { sequence: ['filme-medidas', 'medidas', 'horta'] } : {}),
           opens,
           due,
           items: items.map(([id, points]) => ({ id, points })),

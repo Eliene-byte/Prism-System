@@ -1,0 +1,43 @@
+[
+  {
+    "aula": "mundo-das-folhas",
+    "area": "natureza",
+    "recursos": { "caderno": "folhas", "filme": "filme-folhas", "pratica": "pratica-folhas" }
+  },
+  {
+    "aula": "formas-e-medidas",
+    "area": "matematica",
+    "recursos": {
+      "caderno": "medidas",
+      "filme": "filme-medidas",
+      "pratica": "pratica-medidas",
+      "laboratorio": "horta"
+    }
+  },
+  {
+    "aula": "terra-em-movimento",
+    "area": "humanas",
+    "recursos": {
+      "caderno": "terra",
+      "filme": "filme-terra",
+      "pratica": "pratica-terra",
+      "laboratorio": "rotacao"
+    }
+  },
+  {
+    "aula": "memoria-da-coluna",
+    "area": "humanas",
+    "recursos": { "caderno": "coluna", "filme": "filme-coluna", "pratica": "pratica-coluna" }
+  },
+  {
+    "aula": "caminho-da-luz",
+    "area": "natureza",
+    "recursos": { "caderno": "luz", "filme": "filme-luz", "pratica": "pratica-luz" }
+  },
+  {
+    "aula": "desenho-das-asas",
+    "area": "linguagens",
+    "recursos": { "caderno": "asas", "filme": "filme-asas", "pratica": "pratica-asas" }
+  },
+  { "aula": null, "area": "natureza", "recursos": { "oficina": "pixel" } }
+]

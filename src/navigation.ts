@@ -3,6 +3,8 @@ import { lessons, stages, type StageId } from './content';
 
 export type View =
   | 'inicio'
+  | 'acervo'
+  | 'filme'
   | 'cadernos'
   | 'atividades'
   | 'anotacoes'
@@ -22,10 +24,14 @@ export type Route = {
   lessonId: string;
   part: number;
   detail: string;
+  catalogQuery?: string;
+  catalogType?: string;
   practice?: { focus: string; mode: 'essencial' | 'desafio' };
 };
 export const pageNames: Record<View, string> = {
   inicio: 'Início',
+  acervo: 'Acervo multimídia',
+  filme: 'Sala de vídeo',
   cadernos: 'Meus cadernos',
   atividades: 'Atividades',
   anotacoes: 'Minhas anotações',
@@ -55,6 +61,8 @@ export const labHref = (id: string, mission = '') =>
   `#/laboratorios/${id}${mission ? `/${mission}` : ''}`;
 export const navigate = (href: string) => {
   window.location.hash = href;
+  // Form controls can change two facets in the same frame, before the native hashchange.
+  window.dispatchEvent(new Event('prisma:navigation'));
 };
 function parse(hash: string): Route {
   const [path, query] = hash.replace(/^#\/?/, '').split('?');
@@ -66,6 +74,8 @@ function parse(hash: string): Route {
     area === 'aula' && lessons.some((lesson) => lesson.id === id)
       ? 'aula'
       : [
+            'acervo',
+            'filme',
             'cadernos',
             'atividades',
             'anotacoes',
@@ -88,7 +98,9 @@ function parse(hash: string): Route {
         ? path.split('/').slice(1, 3).join('/')
         : ((view === 'percurso' && id === 'estudar') || view === 'laboratorios') && id && part
           ? `${id}/${part}`
-          : view === 'percurso' ||
+          : view === 'acervo' ||
+              view === 'filme' ||
+              view === 'percurso' ||
               view === 'laboratorios' ||
               view === 'trilha' ||
               view === 'assistente'
@@ -102,13 +114,23 @@ function parse(hash: string): Route {
           },
         }
       : {}),
+    ...(view === 'acervo'
+      ? {
+          catalogQuery: (params.get('busca') || '').slice(0, 160),
+          catalogType: params.get('tipo') || 'todos',
+        }
+      : {}),
     lessonId: view === 'aula' ? id : '',
     part: Math.max(0, parts.indexOf(part)),
   };
 }
 function subscribe(notify: () => void) {
   window.addEventListener('hashchange', notify);
-  return () => window.removeEventListener('hashchange', notify);
+  window.addEventListener('prisma:navigation', notify);
+  return () => {
+    window.removeEventListener('hashchange', notify);
+    window.removeEventListener('prisma:navigation', notify);
+  };
 }
 export function useRoute() {
   const hash = useSyncExternalStore(

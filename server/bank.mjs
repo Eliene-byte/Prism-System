@@ -36,6 +36,30 @@ const open = (id, stage, subject, skill, prompt, guide) => ({
   source: 'Prisma',
 });
 const collection = [
+  open(
+    'rp1',
+    'finais',
+    'Ciências',
+    'Registrar uma observação',
+    'Na bancada de rotação, acompanhe a marca durante um quarto de volta. O que você viu mudar? Descreva sem explicar a causa ainda.',
+    'Aceitar uma descrição observável da posição do ponto em relação à região iluminada. Distinguir medida ou posição de inferência.',
+  ),
+  open(
+    'rp2',
+    'finais',
+    'Ciências',
+    'Relacionar modelo e hipótese',
+    'Que explicação você daria para a mudança que observou? Indique uma evidência do modelo que apoia sua ideia.',
+    'Relacionar o deslocamento da marca à rotação com a fonte fixa. Valorizar a ligação explícita entre a explicação e o que foi observado.',
+  ),
+  open(
+    'rp3',
+    'finais',
+    'Ciências',
+    'Revisar uma hipótese',
+    'Teste outra fração de volta. O que manteria ou mudaria em sua explicação? Registre uma pergunta que o modelo ainda não respondeu.',
+    'Descrever o novo teste, comparar com a previsão e explicitar uma dúvida pertinente. Não exigir mudança de opinião se a previsão foi sustentada.',
+  ),
   obj(
     'i1',
     'infantil',

@@ -178,7 +178,7 @@ test('cada demonstração é independente e não permite emitir convites reais',
     y = await b.ok();
   assert.notEqual(x.school.code, y.school.code);
   assert.notEqual(x.classes[0].id, y.classes[0].id);
-  assert.equal(x.bank.length, 31);
+  assert.equal(x.bank.length, 34);
   await a.ok('/papel', { role: 'coordenacao' });
   const r = await a.call('/convite', { role: 'docente', target: x.classes[0].id });
   assert.equal(r.status, 403);

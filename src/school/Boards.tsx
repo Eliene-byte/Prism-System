@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Icon } from '../components/Marks';
 import { AskAssistantLink } from '../components/AskAssistantLink';
 import { StudyWeek } from './StudyWeek';
+import { SupportLens } from './SupportLens';
 import { Blank, Box, Field, Heading, Metrics, ResourceLink, WorkRow } from './Shared';
-import { Courtyard } from './Gate';
+import { MuralFocus, asSchoolDay, eventDay } from './MuralFocus';
 import {
   addDay,
   className,
@@ -37,15 +38,10 @@ export function Mural({ s }: { s: Campus }) {
         : s.me.role === 'familia'
           ? 'Caderneta da família'
           : 'Minha sala de aula';
-  const act = team
-    ? 'Planejar atividade'
-    : s.me.role === 'familia'
-      ? 'Ver relatório da família'
-      : 'Abrir meu plano';
   return (
     <>
       <Heading
-        kicker="DIÁRIO DE BORDO · COMUNIDADE ESCOLAR"
+        kicker="PORTAL DE ENSINO · PAINEL DA ESCOLA"
         title={heading}
         action={
           s.me.role === 'docente' ? (
@@ -65,44 +61,19 @@ export function Mural({ s }: { s: Campus }) {
       >
         {s.me.name}, aqui está o movimento da sua escola.
       </Heading>
-      <section className="campus-mural-plate">
-        <div>
-          <span className="cover-catalog">
-            <Icon name="calendar" size={15} /> BOLETIM DA SEMANA
-          </span>
-          <h2>
-            {team
-              ? 'O que vamos ensinar esta semana?'
-              : s.me.role === 'familia'
-                ? 'O que chegou da escola?'
-                : 'O que vamos investigar hoje?'}
-          </h2>
-          <p>
-            {team
-              ? 'Prepare as aulas, acompanhe as entregas e reserve tempo para conversar sobre as respostas.'
-              : s.me.role === 'familia'
-                ? 'Consulte os prazos e leia os comentários que a equipe já devolveu.'
-                : 'Monte uma semana que caiba no seu tempo. Depois de estudar, leve a dúvida ao professor ou troque ideias com a turma.'}
-          </p>
-          <a
-            className="btn btn-green"
-            href={schoolHref(team ? 'planejar' : s.me.role === 'familia' ? 'relatorios' : 'ritmo')}
-          >
-            {act}
-            <Icon name="arrow" size={16} />
-          </a>
-          {['estudante', 'docente'].includes(s.me.role) && (
-            <a className="text-link mural-talk" href={schoolHref('conversas')}>
-              <Icon name="talk" size={15} /> Conversar com a turma
-            </a>
-          )}
-        </div>
-        <Courtyard />
-      </section>
+      <MuralFocus s={s} />
       <Metrics
         items={[
           { title: 'Turmas vinculadas', n: s.classes.length, icon: 'cap' },
-          { title: 'Atividades abertas', n: opened.length, icon: 'practice' },
+          {
+            title: s.me.role === 'estudante' ? 'Abertas por entregar' : 'Atividades abertas',
+            n:
+              s.me.role === 'estudante'
+                ? opened.filter((w) => !s.attempts.some((a) => a.workId === w.id && a.submitted))
+                    .length
+                : opened.length,
+            icon: 'practice',
+          },
           {
             title: team ? 'Entregas a devolver' : 'Devolutivas recebidas',
             n: team ? pending.length : grades.length,
@@ -175,15 +146,19 @@ export function Mural({ s }: { s: Campus }) {
     </>
   );
 }
-export function Agenda({ s }: { s: Campus }) {
-  const [week, setWeek] = useState(monday(s.today)),
-    [period, setPeriod] = useState('semana'),
+export function Agenda({ s, date = '' }: { s: Campus; date?: string }) {
+  const initial = asSchoolDay(date);
+  const [day, setDay] = useState(initial || s.today),
+    [week, setWeek] = useState(monday(initial || s.today)),
+    [period, setPeriod] = useState(initial ? 'dia' : 'semana'),
     [cid, setCid] = useState(''),
     [kind, setKind] = useState('');
   const until = addDay(week, 6);
   const rows = s.works.filter(
     (w) =>
-      (period === 'tudo' || (w.opens <= until && w.due >= week)) &&
+      (period === 'dia'
+        ? eventDay(w) === day && w.phase !== 'rascunho'
+        : period === 'tudo' || (w.opens <= until && w.due >= week)) &&
       (!cid || cid === w.classId) &&
       (!kind || kind === w.kind),
   );
@@ -237,10 +212,26 @@ export function Agenda({ s }: { s: Campus }) {
       <div className="campus-filters">
         <Field label="Período da agenda">
           <select value={period} onChange={(e) => setPeriod(e.target.value)}>
+            <option value="dia">Aulas e prazos de um dia</option>
             <option value="semana">Nesta semana</option>
             <option value="tudo">Todas as datas</option>
           </select>
         </Field>
+        {period === 'dia' && (
+          <Field label="Dia da agenda">
+            <input
+              type="date"
+              value={day}
+              onChange={(e) => {
+                const d = asSchoolDay(e.target.value);
+                if (d) {
+                  setDay(d);
+                  setWeek(monday(d));
+                }
+              }}
+            />
+          </Field>
+        )}
         <Field label="Turma da agenda">
           <select value={cid} onChange={(e) => setCid(e.target.value)}>
             <option value="">Todas as turmas</option>
@@ -474,6 +465,15 @@ export function Reports({ s }: { s: Campus }) {
           )}
         </Box>
       </div>
+      {team && (
+        <SupportLens
+          rows={pairs}
+          focus={(id) => {
+            setPid(id);
+            requestAnimationFrame(() => document.getElementById('activity-records')?.focus());
+          }}
+        />
+      )}
       {s.me.role === 'coordenacao' && (
         <div className="campus-section-gap">
           <Box title="Comparar o planejamento das turmas" label="VISÃO DA COORDENAÇÃO">
@@ -509,7 +509,7 @@ export function Reports({ s }: { s: Campus }) {
           </Box>
         </div>
       )}
-      <div className="campus-section-gap">
+      <div className="campus-section-gap" id="activity-records" tabIndex={-1}>
         <Box
           title="Registro das atividades"
           label={team ? 'TURMAS E ESTUDANTES' : 'ACESSO INDIVIDUAL'}

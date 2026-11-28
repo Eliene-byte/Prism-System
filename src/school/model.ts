@@ -28,6 +28,7 @@ export type Work = {
   title: string;
   plan: string;
   resource: string;
+  sequence?: string[];
   chapter: string;
   place: string;
   opens: string;
@@ -46,6 +47,7 @@ export type Attempt = {
   answers: Answer[];
   earned: (number | null)[];
   note: string;
+  itemNotes?: string[];
 };
 export type Campus = {
   me: User;

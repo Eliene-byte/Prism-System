@@ -77,8 +77,8 @@ export default function PublicPack() {
         <Icon name="download" size={15} /> ESTUDO SEM INTERNET
       </span>
       <p>
-        Guarde os cadernos, o Atlas e as bancadas neste aparelho. Contas, entregas, notas e
-        relatórios escolares exigem conexão e não entram no pacote.
+        Guarde os cadernos, os filmes com legendas, o Atlas e as bancadas neste aparelho. Contas,
+        entregas, notas e relatórios escolares exigem conexão e não entram no pacote.
       </p>
       {supported ? (
         <button

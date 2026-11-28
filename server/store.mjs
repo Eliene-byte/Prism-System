@@ -1,4 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
+import { validateSequence } from './resource-sequence.mjs';
+import { portalSchema } from './portal-schema.mjs';
 import { studySchema } from './study-schema.mjs';
 import { chapters } from './study-content.mjs';
 import { communitySchema } from './community-schema.mjs';
@@ -99,7 +101,7 @@ export class Store {
   CREATE TABLE IF NOT EXISTS questions(id TEXT PRIMARY KEY,sid TEXT NOT NULL REFERENCES schools ON DELETE CASCADE,data TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS works(id TEXT PRIMARY KEY,sid TEXT NOT NULL REFERENCES schools ON DELETE CASCADE,cid TEXT NOT NULL REFERENCES classes ON DELETE CASCADE,author TEXT NOT NULL REFERENCES users ON DELETE CASCADE,title TEXT NOT NULL,kind TEXT NOT NULL,plan TEXT NOT NULL,resource TEXT NOT NULL,opens TEXT NOT NULL,due TEXT NOT NULL,published INTEGER NOT NULL,closed INTEGER NOT NULL DEFAULT 0,items TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS attempts(wid TEXT NOT NULL REFERENCES works ON DELETE CASCADE,uid TEXT NOT NULL REFERENCES users ON DELETE CASCADE,answers TEXT NOT NULL,earned TEXT NOT NULL,submitted TEXT,released TEXT,note TEXT NOT NULL DEFAULT '',updated TEXT NOT NULL,PRIMARY KEY(wid,uid));
-  CREATE INDEX IF NOT EXISTS school_work ON works(sid,cid,due); CREATE INDEX IF NOT EXISTS member_user ON members(uid); CREATE INDEX IF NOT EXISTS school_users ON users(sid); ${communitySchema} ${studySchema}`);
+  CREATE INDEX IF NOT EXISTS school_work ON works(sid,cid,due); CREATE INDEX IF NOT EXISTS member_user ON members(uid); CREATE INDEX IF NOT EXISTS school_users ON users(sid); ${communitySchema} ${studySchema} ${portalSchema}`);
   }
   get(sql, ...args) {
     return this.db.prepare(sql).get(...args);
@@ -269,6 +271,7 @@ export class Store {
       'Capítulo de estudo inválido.',
     );
     insist(['sala', 'casa', 'projeto'].includes(place), 'Finalidade da tarefa inválida.');
+    const sequence = b.sequence === undefined ? undefined : validateSequence(b.sequence);
     const ask = b.items;
     insist(
       Array.isArray(ask) &&
@@ -312,6 +315,16 @@ export class Store {
       chapter,
       place,
     );
+    // Omitting the field (older clients) keeps the draft's route; [] explicitly clears it.
+    if (sequence !== undefined) {
+      if (sequence.length)
+        this.run(
+          'INSERT INTO work_sequences(wid,steps) VALUES(?,?) ON CONFLICT(wid) DO UPDATE SET steps=excluded.steps',
+          wid,
+          JSON.stringify(sequence),
+        );
+      else this.run('DELETE FROM work_sequences WHERE wid=?', wid);
+    }
     return wid;
   }
   saveAnswers(u, b, day, now) {
@@ -373,6 +386,20 @@ export class Store {
       return x;
     });
     const note = text(b.note, 3000, 0, 'Devolutiva');
+    if (b.itemNotes !== undefined) {
+      insist(
+        Array.isArray(b.itemNotes) && b.itemNotes.length === w.items.length,
+        'Confira os comentários das questões.',
+      );
+      const notes = b.itemNotes.map((n) => text(n, 500, 0, 'Comentário da questão'));
+      if (notes.some(Boolean))
+        this.run(
+          'INSERT INTO item_comments(wid,uid,notes) VALUES(?,?,?)',
+          w.id,
+          b.studentId,
+          JSON.stringify(notes),
+        );
+    }
     this.run(
       'UPDATE attempts SET earned=?,note=?,released=?,updated=? WHERE wid=? AND uid=?',
       JSON.stringify(earned),
@@ -407,12 +434,12 @@ export class Store {
         classIds: members.filter((m) => m.uid === p.id && ids.has(m.cid)).map((m) => m.cid),
       }));
     const visible = this.all(
-      "SELECT w.*,t.chapter,COALESCE(t.place,'casa') place FROM works w LEFT JOIN study_work_tags t ON t.wid=w.id WHERE w.sid=? ORDER BY w.due,w.title",
+      "SELECT w.*,t.chapter,COALESCE(t.place,'casa') place,seq.steps FROM works w LEFT JOIN study_work_tags t ON t.wid=w.id LEFT JOIN work_sequences seq ON seq.wid=w.id WHERE w.sid=? ORDER BY w.due,w.title",
       u.sid,
     ).filter((w) => ids.has(w.cid) && (staff || w.published));
     const allowed = new Set(visible.map((w) => w.id));
     const raw = this.all(
-      'SELECT a.* FROM attempts a JOIN works w ON w.id=a.wid WHERE w.sid=?',
+      'SELECT a.*,c.notes AS itemNotes FROM attempts a JOIN works w ON w.id=a.wid LEFT JOIN item_comments c ON c.wid=a.wid AND c.uid=a.uid WHERE w.sid=?',
       u.sid,
     ).filter(
       (a) =>
@@ -453,6 +480,7 @@ export class Store {
         kind: w.kind,
         plan: w.plan,
         resource: w.resource,
+        sequence: w.steps && (staff || w.opens <= day) ? JSON.parse(w.steps) : [],
         chapter: w.chapter || '',
         place: w.place,
         opens: w.opens,
@@ -472,6 +500,9 @@ export class Store {
       answers: u.role === 'familia' ? [] : JSON.parse(a.answers),
       earned: staff || a.released ? JSON.parse(a.earned) : [],
       note: staff || a.released ? a.note : '',
+      ...(a.itemNotes && a.released && (staff || u.role === 'estudante')
+        ? { itemNotes: JSON.parse(a.itemNotes) }
+        : {}),
     }));
     return {
       me: this.safeUser(u),

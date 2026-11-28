@@ -1,3 +1,5 @@
+import { ClassReading, chapterText } from '../school/ClassReading';
+import type { User } from '../school/model';
 import { useEffect, useState } from 'react';
 import { getBook, getStage, matchesLesson, orderedLessons, stages, type Lesson } from '../content';
 import {
@@ -283,12 +285,14 @@ export function Activities({ reading, stage }: { reading: ReadingState; stage: S
 }
 
 export function Reader({
+  user,
   lesson,
   atlas,
   part,
   reading,
   onNote,
 }: {
+  user: User | null;
   lesson: Lesson;
   atlas: AtlasState;
   part: number;
@@ -456,9 +460,11 @@ export function Reader({
               <div className="sheet-body reading-copy">
                 <span className="paper-label">LEITURA GUIADA</span>
                 <h2>{lesson.detailTitle}</h2>
-                {lesson.paragraphs.map((p) => (
-                  <p key={p}>{p}</p>
-                ))}
+                {user && user.role !== 'familia' ? (
+                  <ClassReading key={lesson.id + user.id} user={user} lesson={lesson} />
+                ) : (
+                  lesson.paragraphs.map((p) => <p key={p}>{p}</p>)
+                )}
                 <aside className="investigation">
                   <span className="paper-label">
                     <Icon name="lamp" size={16} /> PARA INVESTIGAR
@@ -468,6 +474,17 @@ export function Reader({
                     Registrar minha investigação <Icon name="pencil" size={14} />
                   </button>
                 </aside>
+                <details className="chapter-recap">
+                  <summary>Síntese do capítulo</summary>
+                  <ul>
+                    {chapterText(lesson.id).recap.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                  <button type="button" className="text-link" onClick={onNote}>
+                    Anotar uma dúvida sobre o resumo <Icon name="pencil" size={14} />
+                  </button>
+                </details>
                 {lab && (
                   <a className="reader-lab-link" href={labHref(lab[0])}>
                     <span className="lab-badge">

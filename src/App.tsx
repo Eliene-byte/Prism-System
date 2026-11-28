@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { getLesson, lessons, stages } from './content';
 import { areaHref, pageNames, useRoute, type Route, type View } from './navigation';
 import { useReading, type ReadingState, type StudyNote } from './useReading';
@@ -13,6 +13,10 @@ import { Activities, Library, Reader } from './components/ReadingRoom';
 import { NoteEditor, Notes, Profile, SearchPanel } from './components/StudyTools';
 
 import { api, materials, schoolHref, type User } from './school/model';
+const ResourceLibrary = lazy(() =>
+  import('./portal/ResourceLibrary').then((m) => ({ default: m.ResourceLibrary })),
+);
+const FilmRoom = lazy(() => import('./portal/Film').then((m) => ({ default: m.FilmRoom })));
 const PrismaOnline = lazy(() => import('./material/PrismaOnline'));
 const AssistantRoom = lazy(() => import('./assistant/AssistantRoom'));
 const TrailRoom = lazy(() => import('./trail/TrailRoom'));
@@ -25,13 +29,14 @@ const destinations: {
 }[] = [
   { view: 'inicio', label: 'Mesa de estudos', icon: 'desk' },
   { view: 'escola', label: 'Escola conectada', icon: 'school' },
-  { view: 'prisma-online', label: 'Prisma Online', icon: 'book' },
-  { view: 'assistente', label: 'Assistente Prisma', icon: 'spark' },
-  { view: 'trilha', label: 'Trilha e tarefas', icon: 'map' },
-  { view: 'percurso', label: 'Meu percurso', icon: 'compass' },
+  { view: 'acervo', label: 'Acervo multimídia', icon: 'layers' },
   { view: 'cadernos', label: 'Meus cadernos', icon: 'books' },
-  { view: 'atividades', label: 'Atividades', icon: 'practice' },
+  { view: 'prisma-online', label: 'Prisma Online', icon: 'book' },
   { view: 'laboratorios', label: 'Laboratórios', icon: 'flask' },
+  { view: 'atividades', label: 'Atividades', icon: 'practice' },
+  { view: 'percurso', label: 'Meu percurso', icon: 'compass' },
+  { view: 'trilha', label: 'Trilha e tarefas', icon: 'map' },
+  { view: 'assistente', label: 'Assistente Prisma', icon: 'spark' },
   { view: 'anotacoes', label: 'Minhas anotações', icon: 'notes' },
   { view: 'salvos', label: 'Cadernos salvos', icon: 'bookmark' },
 ];
@@ -65,29 +70,43 @@ function Navigation({
         <Brand />
       </a>
       <div className="nav-groups">
-        <nav className="main-nav" aria-label="Menu do estudante">
+        <nav
+          className="main-nav"
+          aria-label={user && user.role !== 'estudante' ? 'Menu do portal' : 'Menu do estudante'}
+        >
           {destinations.map((d) => {
             const current =
               (route.view === d.view && (d.view !== 'cadernos' || route.stage === 'all')) ||
-              (route.view === 'aula' && d.view === 'cadernos');
+              (route.view === 'aula' && d.view === 'cadernos') ||
+              (route.view === 'filme' && d.view === 'acervo');
             const count =
               d.view === 'salvos'
                 ? reading.shelf.saved.length
                 : d.view === 'anotacoes'
                   ? reading.shelf.notes.length
                   : 0;
+            const section =
+              d.view === 'inicio'
+                ? 'Seu portal'
+                : d.view === 'acervo'
+                  ? 'Biblioteca e prática'
+                  : d.view === 'percurso'
+                    ? 'Meu estudo'
+                    : null;
             return (
-              <a
-                key={d.view}
-                href={areaHref(d.view)}
-                className={`nav-item ${current ? 'active' : ''}`}
-                aria-current={current ? 'page' : undefined}
-                onClick={onFollow}
-              >
-                <Icon name={d.icon} size={18} />
-                <span>{d.label}</span>
-                {count > 0 && <small>{count}</small>}
-              </a>
+              <Fragment key={d.view}>
+                {section && <span className="portal-nav-label">{section}</span>}
+                <a
+                  href={areaHref(d.view)}
+                  className={`nav-item ${current ? 'active' : ''}`}
+                  aria-current={current ? 'page' : undefined}
+                  onClick={onFollow}
+                >
+                  <Icon name={d.icon} size={18} />
+                  <span>{d.label}</span>
+                  {count > 0 && <small>{count}</small>}
+                </a>
+              </Fragment>
             );
           })}
         </nav>
@@ -222,12 +241,16 @@ function Workspace({
   // Session-only fallback follows this identity across lessons, not across logins.
   const [notebookDrafts] = useState(() => new Map<string, unknown>());
   const main = useRef<HTMLElement>(null);
-  const initial = useRef(true);
+  const initial = useRef(true),
+    priorView = useRef(route.view);
   const lesson = route.view === 'aula' ? getLesson(route.lessonId) : null;
   useEffect(() => {
     document.title = `${lesson?.title || (route.view === 'inicio' ? 'Mesa de estudos' : pageNames[route.view])} · Sistema Prisma`;
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    if (!initial.current) main.current?.focus({ preventScroll: true });
+    if (route.view !== 'acervo' || priorView.current !== 'acervo' || initial.current) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!initial.current) main.current?.focus({ preventScroll: true });
+    }
+    priorView.current = route.view;
     initial.current = false;
   }, [route, lesson]);
   useEffect(() => {
@@ -280,7 +303,7 @@ function Workspace({
     );
   return (
     <div
-      className={`app-shell${route.view === 'inicio' || route.view === 'prisma-online' || route.view === 'trilha' || (route.view === 'escola' && /^(estudo|edicao|treino|praticar|arquivo)(\/|$)/.test(route.detail)) ? ' worktable' : ''}`}
+      className={`app-shell ensino-shell${['inicio', 'filme', 'acervo'].includes(route.view) || route.view === 'prisma-online' || route.view === 'trilha' || (route.view === 'escola' && /^(estudo|edicao|treino|praticar|arquivo)(\/|$)/.test(route.detail)) ? ' worktable' : ''}`}
     >
       <a
         className="skip-link"
@@ -300,7 +323,11 @@ function Workspace({
           <div className="topbar-left">
             <button
               className="icon-button menu-toggle"
-              aria-label="Abrir menu do estudante"
+              aria-label={
+                user && user.role !== 'estudante'
+                  ? 'Abrir menu do portal'
+                  : 'Abrir menu do estudante'
+              }
               onClick={() => setPanel({ kind: 'menu' })}
             >
               <Icon name="menu" />
@@ -311,7 +338,7 @@ function Workspace({
             <div className="breadcrumb">
               <Icon name="cap" size={17} />
               <a href={areaHref('inicio')}>
-                {route.view === 'escola' ? 'Comunidade escolar' : 'Espaço do estudante'}
+                {route.view === 'escola' ? 'Comunidade escolar' : 'Portal de ensino'}
               </a>
               <Icon name="right" size={11} />
               <span>{pageNames[route.view]}</span>
@@ -327,6 +354,13 @@ function Workspace({
               <span>Buscar no material</span>
               <kbd>/</kbd>
             </button>
+            <a className="portal-top-access" href={schoolHref(user ? '' : 'entrar')}>
+              <Icon name="school" size={15} />
+              <span className="school-access-wide">
+                {user ? 'Acessar mural' : 'Entrar na escola'}
+              </span>
+              <span className="school-access-short">{user ? 'Mural escolar' : 'Entrar'}</span>
+            </a>
             <i className="utility-divider" />
             <button
               className="avatar"
@@ -386,6 +420,22 @@ function Workspace({
               savedOnly={route.view === 'salvos'}
             />
           )}
+          {route.view === 'acervo' && (
+            <Suspense fallback={<p role="status">Abrindo o acervo…</p>}>
+              <ResourceLibrary
+                initialQuery={route.catalogQuery}
+                typeFilter={route.catalogType}
+                detail={route.detail}
+                stage={route.stage}
+                reading={reading}
+              />
+            </Suspense>
+          )}
+          {route.view === 'filme' && (
+            <Suspense fallback={<p role="status">Abrindo a sala de vídeo…</p>}>
+              <FilmRoom chapter={route.detail} />
+            </Suspense>
+          )}
           {route.view === 'prisma-online' && (
             <Suspense fallback={<p role="status">Abrindo o caderno de imagem…</p>}>
               <PrismaOnline />
@@ -424,6 +474,7 @@ function Workspace({
           )}
           {lesson && (
             <Reader
+              user={user}
               key={lesson.id}
               lesson={lesson}
               atlas={atlas}

@@ -7,7 +7,8 @@ import { planFor, answered } from '../learning/engine';
 import { Icon } from './Marks';
 import { AskAssistantLink } from './AskAssistantLink';
 import { ExperimentPlate } from './ExperimentPlate';
-import { schoolHref, type User } from '../school/model';
+import type { User } from '../school/model';
+import { AreaShelf, DeskOpening } from '../portal/DeskOpening';
 
 export function BookCard({ lesson, reading }: { lesson: Lesson; reading: ReadingState }) {
   const design = getBook(lesson.id),
@@ -129,11 +130,17 @@ export function Desk({
     <div className="desk landing">
       <header className="page-heading desk-heading">
         <div>
+          <span className="portal-kicker">
+            <i /> PORTAL DE APRENDIZAGEM
+          </span>
           <h1 id="page-title">Mesa de estudos.</h1>
           {reading.shelf.profile.name && <p>Olá, {reading.shelf.profile.name}!</p>}
         </div>
         <div className="desk-heading-actions">
-          <span className="desk-date">{day}</span>
+          <span className="desk-date">
+            <Icon name="calendar" size={15} />
+            {day}
+          </span>
           <AskAssistantLink />
           {user?.role === 'docente' && (
             <a className="btn btn-outline" href="#/assistente/criar">
@@ -142,39 +149,19 @@ export function Desk({
           )}
         </div>
       </header>
-      <ExperimentPlate reading={reading} />
-      <nav className="desk-paths" aria-label="Escolher como estudar">
-        <div className="desk-path">
-          <Icon name="school" size={24} />
-          <div>
-            <h2>Com a turma</h2>
-            {!user || user.role === 'estudante' ? (
-              <>
-                <a className="desk-path-title" href={schoolHref('estudo')}>
-                  Estudo personalizado
-                </a>
-                <p>Use as listas devolvidas pela escola para escolher o próximo treino.</p>
-                <div className="desk-related">
-                  <a href={areaHref('escola')}>Minha escola</a>
-                  <a href={schoolHref('ritmo')}>Meu plano de estudos</a>
-                  <a href={schoolHref('conversas')}>Conversas da escola</a>
-                </div>
-              </>
-            ) : (
-              <>
-                <a className="desk-path-title" href={areaHref('escola')}>
-                  Minha escola
-                </a>
-                <p>Consulte as atividades e devolutivas da sua turma.</p>
-                {user.role === 'docente' && (
-                  <div className="desk-related">
-                    <a href={schoolHref('conversas')}>Conversas da escola</a>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+      <DeskOpening reading={reading} user={user} />
+      <AreaShelf />
+      <div className="portal-section-head">
+        <div>
+          <span className="portal-kicker">NA BANCADA</span>
+          <h2>Investigação interativa</h2>
         </div>
+        <a className="portal-inline" href="#/laboratorios">
+          Ver laboratórios <Icon name="arrow" size={15} />
+        </a>
+      </div>
+      <ExperimentPlate reading={reading} />
+      <nav className="desk-paths portal-atlas" aria-label="Escolher como estudar">
         <AtlasEntry reading={reading} atlas={atlas} />
       </nav>
       <section className="home-shelf" aria-labelledby="shelf-title">

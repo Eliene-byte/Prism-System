@@ -94,6 +94,9 @@ test('docente cria questão e prova com pesos; estudante entrega, docente devolv
   await page.locator('.review-dossier summary').filter({ hasText: 'Lia' }).click();
   await page.getByLabel('Pontos da questão 2 (até 3)').fill('2.5');
   await page
+    .getByLabel('Comentário da questão 2 (opcional)')
+    .fill('Indique a unidade no segundo lado.');
+  await page
     .getByLabel('Comentário ao estudante e à família')
     .fill('Mostre as quatro medidas no desenho.');
   await page.getByRole('button', { name: 'Liberar devolutiva' }).click();
@@ -104,6 +107,7 @@ test('docente cria questão e prova com pesos; estudante entrega, docente devolv
   await expect(page.locator('.record-line').filter({ hasText: 'O jardim da turma' })).toContainText(
     'Mostre as quatro medidas',
   );
+  await expect(page.locator('main')).not.toContainText('Indique a unidade no segundo lado.');
   await expect(page.getByRole('link', { name: 'Planejar', exact: true })).toHaveCount(0);
   const d = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Baixar relatório CSV' }).click();
@@ -114,6 +118,10 @@ test('docente cria questão e prova com pesos; estudante entrega, docente devolv
   await expect(
     page.locator('.week-study-stop').filter({ hasText: 'Explicar um registro' }),
   ).toContainText('menor proporção de pontos');
+  await findWork(page, 'O jardim da turma');
+  await expect(page.locator('.response-copy .item-note')).toContainText(
+    'Indique a unidade no segundo lado.',
+  );
 });
 
 test('cadastro e convite conectam uma turma a uma conta em outro navegador', async ({

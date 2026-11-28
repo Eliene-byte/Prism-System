@@ -14,6 +14,7 @@ import {
 import Gate from './Gate';
 import { Agenda, Mural, Reports } from './Boards';
 import { Bank, Planner } from './Planning';
+import { LessonStudio, templateFor } from './LessonStudio';
 import { AdaptQuestion } from './AdaptQuestion';
 import { Assignment } from './Assignment';
 import { Projection } from './Projection';
@@ -146,6 +147,12 @@ export default function SchoolRoom({
   ];
   const question = s?.bank.find((q) => q.id === param);
   const work = s?.works.find((w) => w.id === param);
+  const seed =
+    team && section === 'modelo'
+      ? templateFor(param)
+      : team && section === 'reutilizar' && work
+        ? { ...work, title: `Cópia: ${work.title}`.slice(0, 120) }
+        : undefined;
   if (s && team && work && section === 'projetar')
     return (
       <div className="campus-page">
@@ -212,6 +219,7 @@ export default function SchoolRoom({
                 aria-current={
                   section === id ||
                   (id === 'banco' && section === 'adaptar') ||
+                  (id === 'planejar' && ['modelo', 'modelos', 'reutilizar'].includes(section)) ||
                   (id === 'ritmo' &&
                     ['estudo', 'edicao', 'treino', 'praticar', 'arquivo'].includes(section))
                     ? 'page'
@@ -282,7 +290,7 @@ export default function SchoolRoom({
       ) : section === 'convivencia' && s.me.role === 'coordenacao' ? (
         <CommunityCare s={s} />
       ) : section === 'agenda' ? (
-        <Agenda s={s} />
+        <Agenda key={param} s={s} date={param} />
       ) : section === 'relatorios' ? (
         <Reports s={s} />
       ) : section === 'atividade' ? (
@@ -293,6 +301,16 @@ export default function SchoolRoom({
             <a className="text-link" href={schoolHref('agenda')}>
               Ver minha agenda
             </a>
+          </Blank>
+        )
+      ) : section === 'modelos' && team ? (
+        <LessonStudio />
+      ) : (section === 'modelo' || section === 'reutilizar') && team ? (
+        seed ? (
+          <Planner key={detail} s={s} act={act} busy={busy} seed={seed} />
+        ) : (
+          <Blank title="Base de planejamento indisponível para este acesso.">
+            <a href={schoolHref('planejar')}>Abrir planejamento</a>
           </Blank>
         )
       ) : section === 'planejar' && team ? (

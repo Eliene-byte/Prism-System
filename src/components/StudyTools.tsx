@@ -106,9 +106,20 @@ export function SearchPanel({
           </a>
         ))}
       </div>
+      <a
+        className="portal-inline search-catalog"
+        href={
+          '#/acervo' +
+          (query.trim() ? '?busca=' + encodeURIComponent(query.trim().slice(0, 160)) : '')
+        }
+        onClick={onFollow}
+      >
+        <Icon name="layers" size={15} /> Buscar também em filmes e práticas{' '}
+        <Icon name="arrow" size={14} />
+      </a>
       {!online && !results.length && !benches.length && (
         <div className="empty-search">
-          <p>Nenhum material com esse termo. Experimente “folhas” ou “matemática”.</p>
+          <p>Nenhum caderno ou laboratório com esse termo. Experimente “folhas” ou “matemática”.</p>
           <button
             className="text-link"
             onClick={() => {

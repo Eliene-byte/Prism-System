@@ -2,11 +2,19 @@
 
 Ambiente didático escolar em português, da Educação Infantil ao Ensino Médio. A **mesa de estudos** reúne cadernos, atividades, Atlas e laboratórios. A **Escola conectada** acrescenta contas, turmas, planos pessoais, conversas, planejamento docente, avaliação e acompanhamento com dados persistidos no servidor. Os dois ambientes usam o mesmo material, mas não confundem leitura livre com nota da turma.
 
+## Portal de ensino
+
+- **Estudar:** a mesa abre um caderno em foco e o **Acervo multimídia**, com 21 entradas filtráveis por área, etapa e formato. Os seis filmes podem ser vistos fora do diagnóstico e também no pacote offline.
+- **Ensinar:** em **Minha escola → Explorar escola de exemplo → Planejar → Explorar modelos**, prepare um roteiro de até seis materiais, publique e reutilize para outra turma. A leitura guiada aceita destaques comentados do docente; a correção aceita feedback por questão.
+- **Acompanhar:** o mural muda conforme o papel, com prioridade e calendário de sete dias. Os relatórios distinguem participação de pontuação liberada; a análise por questão mostra inclusive a distribuição das alternativas objetivas.
+
+Veja as [telas, o tutorial e a matriz verificável do portal](docs/portal-escolar.md). A comparação cobre **9 de 10 objetivos de um guia público docente**, não 90% de toda a plataforma comercial.
+
 ## Experimentar a mesa
 
 Em **Girar a Terra**, avance seis horas a partir do meio-dia solar em Macapá. O ponto da cidade acompanha o mapa; a luz não gira. A próxima aula deixa comparar canteiros de 18 m² e a seguinte amplia a nervura ou a borda de uma folha. **Estudar agora** abre o caderno correspondente. Mexer nesses modelos não conclui uma aula nem gera nota.
 
-**Com a turma** leva à escola e às devolutivas individuais; **Por conta própria** abre o Atlas do navegador. Veja o [plano de design, decisões e capturas da interface](docs/mesa-de-estudos.md).
+**Com a turma** leva à escola e às devolutivas individuais; **Por conta própria** abre o Atlas do navegador. Veja o [projeto original das bancadas e da mesa individual](docs/mesa-de-estudos.md).
 
 ## Prisma Online · O que cabe em um pixel?
 
@@ -68,10 +76,10 @@ Em **Escola conectada → Criar escola com conta de coordenação**, crie o aces
 - **Atlas:** doze habilidades em quatro etapas, com **48 questões**: sondagem, aplicação e dois problemas de revisão por habilidade. “Ainda não sei” orienta uma leitura focada, não gera nota. A primeira prática correta sem pista agenda revisão para três dias depois; com pista ou nova tentativa, para o dia seguinte. Revisões posteriores podem chegar a intervalos de 7 e 14 dias.
 - **Laboratórios:** horta em malha e rotação da Terra, com seis desafios de montagem. Só uma montagem conferida e correta entra no diário experimental.
 - **Ficha individual do Atlas:** diferencia conclusão de caderno, tentativa de primeira sem pista, resolução com apoio e evidência experimental. Acesso por `#/educador` ou no perfil local. Não se trata de certificação de domínio.
-- **Material sem internet:** na distribuição, abra o **perfil** e escolha **Guardar material sem internet**. O pacote optativo serve cadernos, fontes, ilustrações, Atlas, laboratórios e guia a partir do cache local. Exige HTTPS (ou localhost), navegador compatível e uma primeira preparação on-line. É possível remover o pacote sem apagar anotações. Ao reabrir sem autenticação confirmada, o estudo livre usa o espaço visitante, não assume a identidade da última conta.
+- **Material sem internet:** na distribuição, abra o **perfil** e escolha **Guardar material sem internet**. O pacote optativo serve cadernos, fontes, ilustrações, filmes com legendas, Atlas, laboratórios e guia a partir do cache local. Exige HTTPS (ou localhost), navegador compatível e uma primeira preparação on-line. É possível remover o pacote sem apagar anotações. Ao reabrir sem autenticação confirmada, o estudo livre usa o espaço visitante, não assume a identidade da última conta.
 - **Guia do educador:** seis páginas de mediação, cadernos, Atlas, operação escolar, ritmo, convivência e estudo por capítulo em `public/materiais/guia-do-educador.pdf`.
 
-O banco **escolar** começa com **31 questões adicionais** (20 objetivas e 11 abertas); as autorias da escola não ficam disponíveis para outras escolas. Os simulados usam pontos, não TRI. A [matriz de cobertura e limites](docs/cobertura-escolar.md) distingue recursos implementados de equivalências não demonstradas. Para avaliação pedagógica, use o [protocolo de piloto](docs/piloto-aprendizagem.md).
+O banco **escolar** começa com **34 questões adicionais** (20 objetivas e 14 abertas); as autorias da escola não ficam disponíveis para outras escolas. Os simulados usam pontos, não TRI. A [matriz de cobertura e limites](docs/cobertura-escolar.md) distingue recursos implementados de equivalências não demonstradas. Para avaliação pedagógica, use o [protocolo de piloto](docs/piloto-aprendizagem.md).
 
 ## Executar
 
@@ -95,7 +103,7 @@ npm start                 # servidor HTTP da distribuição + API SQLite; pare o
 
 ### Onde ficam os dados
 
-- **Servidor:** escolas, pessoas, turmas, vínculos, provas, cópias imutáveis dos itens publicados, rascunhos de respostas, entregas e devolutivas; preferências, semanas, reservas pessoais, edições de estudo, respostas e autoavaliações privadas; mensagens, marcadores de leitura, pausas e decisões sobre sinalizações. As consultas são filtradas pelo papel e pelos vínculos da sessão. O estudante não recebe o gabarito docente no payload. Senhas usam scrypt com sal; sessões e convites têm identificadores aleatórios e só seus resumos criptográficos ficam no banco. As sessões expiram em sete dias. Demonstrações são limpas após 14 dias, na manutenção periódica durante o uso.
+- **Servidor:** escolas, pessoas, turmas, vínculos, provas, cópias imutáveis dos itens publicados, rascunhos de respostas, entregas e devolutivas; preferências, semanas, reservas pessoais, edições de estudo, respostas e autoavaliações privadas; sequências de materiais, destaques da turma, comentários por questão; mensagens, marcadores de leitura, pausas e decisões sobre sinalizações. As consultas são filtradas pelo papel e pelos vínculos da sessão. O estudante não recebe o gabarito docente no payload. Senhas usam scrypt com sal; sessões e convites têm identificadores aleatórios e só seus resumos criptográficos ficam no banco. As sessões expiram em sete dias. Demonstrações são limpas após 14 dias, na manutenção periódica durante o uso.
 - **Navegador:** estudo livre, notas pessoais, favoritos, tentativas do Atlas e preferências da mesa. As chaves visitantes `sistema-prisma:leituras:v1` e `sistema-prisma:atlas:v1` foram preservadas. Ao entrar na escola, cada conta usa um namespace individual no aparelho; os dados do visitante não são atribuídos a um aluno. Se não houver armazenamento gravável, o estudo individual continua na sessão.
 - **Serviços externos opcionais:** a AI Horde recebe apenas o envio autorizado da trilha, do chat ou da adaptação docente. No chatbot isso pode incluir **texto livre**, trocas anteriores e os agregados de desempenho selecionados. A pesquisa pública opcional do chat envia termos da pergunta à Wikipédia e, conforme o tema, ao IBGE, nunca as conversas anteriores ou fichas da escola. A busca fica pausada quando há registros anexados. O histórico do chatbot fica na aba por perfil; uma questão docente revisada só entra no banco por ação explícita. Não se sincronizam conversas da turma, gabaritos nem listas de alunos com a IA. O Puter.js guarda somente as tarefas da lista em nuvem, separada da lista local.
 - **Offline:** o service worker usa uma lista fechada gerada pelo build, exclusivamente de arquivos públicos. Não intercepta a API, não guarda conversas, planos pessoais nem relatórios e não envia mensagens ou entregas sem conexão. **O CSV escolar, diferente do CSV individual do Atlas, pode conter nomes de exibição e comentários.**
@@ -109,6 +117,7 @@ A prévia é para **dados fictícios**; ela não substitui um ambiente homologad
 | `src/App.tsx`, `navigation.ts`, `components/StudyDesk.tsx`                        | Navegação, sessão identificada, mesa e acesso à escola                                          |
 | `src/content.ts`, `components/ReadingRoom.tsx`, `StudyTools.tsx`, `useReading.ts` | Cadernos, busca, agenda de leitura e anotações                                                  |
 | `src/learning/`, `components/{Pathway,FieldLab,Educator}.tsx`                     | Sondagem, recomendação, revisões, bancadas e ficha individual                                   |
+| `src/portal/`, `shared/` | Catálogo público de recursos, leitura com âncoras estáveis, filmes e entrada do portal |
 | `src/school/`                                                                     | Secretaria, autoria, planejamento, agenda, respostas, correção, roteiro e relatórios por perfil |
 | `server/store.mjs`, `bank.mjs`, `demo.mjs`                                        | Modelo SQLite, regras de negócio, acervo escolar e escola de exemplo                            |
 | `server/rhythm.mjs`, `conversations.mjs`, `community-schema.mjs`                  | Montagem e revisão das semanas, diretório por vínculo, mensagens e moderação                    |

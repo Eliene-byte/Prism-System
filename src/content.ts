@@ -1,3 +1,4 @@
+import readings from '../shared/leituras.json' with { type: 'json' };
 export type StageId = 'infantil' | 'iniciais' | 'finais' | 'medio';
 export type Stage = {
   id: StageId;
@@ -85,10 +86,7 @@ export const lessons: Lesson[] = [
     observation:
       'Com a ajuda de um adulto, encontre uma manchinha de um lado. Há outra parecida do outro lado?',
     detailTitle: 'Brincando de espelho',
-    paragraphs: [
-      'Imagine uma linha passando pelo meio do corpo da borboleta. As asas de um lado têm formas e marcas parecidas com as do outro. Esse jeito de organizar as formas lembra um espelho.',
-      'Na natureza, os dois lados não precisam ser perfeitamente iguais. Vale procurar as semelhanças e também descobrir pequenas diferenças.',
-    ],
+    paragraphs: readings['desenho-das-asas'].passages.map((p) => p.text),
     investigation:
       'Dobre uma folha de papel ao meio e abra de novo. Desenhe uma asa de cada lado da dobra. Escolha uma cor e faça um par de pintinhas.',
     question:
@@ -112,10 +110,7 @@ export const lessons: Lesson[] = [
     observation:
       'Acompanhe com o olhar uma linha que sai do centro da folha e vai até a borda. Ela segue sozinha ou se divide?',
     detailTitle: 'Linhas que transportam',
-    paragraphs: [
-      'As linhas que vemos nas folhas são as nervuras. Dentro delas passam vasos que transportam água, sais minerais e açúcares pela planta. Não são apenas um desenho na superfície.',
-      'O registro de um observador combina palavras e desenhos. Dizer que uma folha tem a borda lisa e uma nervura central descreve algo que outra pessoa também pode verificar.',
-    ],
+    paragraphs: readings['mundo-das-folhas'].passages.map((p) => p.text),
     investigation:
       'Procure uma folha que já caiu. Desenhe seu contorno e acrescente as nervuras que consegue enxergar. Anote uma característica sem usar o nome da planta.',
     question: 'Qual anotação descreve uma característica que outra pessoa pode observar?',
@@ -142,10 +137,7 @@ export const lessons: Lesson[] = [
     observation:
       'Imagine percorrer o contorno do retângulo, sem pular nenhum de seus quatro lados.',
     detailTitle: 'A volta completa',
-    paragraphs: [
-      'O perímetro é a medida do contorno de uma figura. Para encontrá-lo em um polígono, somamos os comprimentos dos lados. Já a área mede a superfície que fica dentro desse contorno.',
-      'Em um retângulo, lados opostos têm o mesmo comprimento. Se um lado mede três metros e o lado vizinho mede dois, os outros dois medem três e dois metros, respectivamente.',
-    ],
+    paragraphs: readings['formas-e-medidas'].passages.map((p) => p.text),
     investigation:
       'Desenhe um retângulo de quatro por dois quadradinhos. Conte os segmentos de seu contorno. Depois, conte os quadradinhos que ficam dentro. Você está medindo a mesma coisa?',
     question:
@@ -169,10 +161,7 @@ export const lessons: Lesson[] = [
     observation:
       'Imagine uma fonte de luz parada ao lado do globo. O que acontece com um ponto da superfície quando o globo gira?',
     detailTitle: 'O giro que marca os dias',
-    paragraphs: [
-      'A Terra gira em torno de seu próprio eixo. Esse movimento é chamado de rotação. Ao girar, diferentes regiões passam pela face iluminada pelo Sol e depois pela região que fica na sombra.',
-      'Um dia solar dura, em média, 24 horas. A rotação não deve ser confundida com a translação: esta é a volta que a Terra realiza ao redor do Sol, em aproximadamente um ano.',
-    ],
+    paragraphs: readings['terra-em-movimento'].passages.map((p) => p.text),
     investigation:
       'Use uma bola e uma luminária fixa para representar a Terra e o Sol. Marque um ponto na bola e faça-a girar devagar. Observe quando o ponto entra e sai da região iluminada.',
     question: 'Qual movimento explica a alternância cotidiana entre dia e noite?',
@@ -199,10 +188,7 @@ export const lessons: Lesson[] = [
     observation:
       'Observe o feixe antes e depois do prisma. Todas as cores emergem na mesma direção?',
     detailTitle: 'Uma luz, muitos comprimentos de onda',
-    paragraphs: [
-      'A luz branca reúne radiações de diferentes comprimentos de onda. Quando a luz passa entre meios como ar e vidro, sua velocidade muda. Na incidência oblíqua, sua direção também pode mudar: é a refração.',
-      'No vidro comum, o índice de refração varia com o comprimento de onda. Por isso, as componentes da luz branca sofrem desvios diferentes ao atravessar um prisma. Essa separação é chamada de dispersão.',
-    ],
+    paragraphs: readings['caminho-da-luz'].passages.map((p) => p.text),
     investigation:
       'Compare um feixe branco com um feixe de uma única cor. Faça uma previsão: qual deles produziria uma faixa colorida contínua ao sair do prisma? Justifique a resposta com suas palavras.',
     question: 'Por que o prisma separa a luz branca em diferentes cores?',
@@ -228,10 +214,7 @@ export const lessons: Lesson[] = [
       'Uma coluna sustenta uma construção, mas também carrega escolhas de uma época. Sua forma pode ser lida como uma pista sobre a sociedade que a produziu.',
     observation: 'Observe a parte superior da coluna. Que forma se repete dos dois lados?',
     detailTitle: 'A arquitetura como documento',
-    paragraphs: [
-      'Na arquitetura grega antiga, as ordens dórica, jônica e coríntia organizavam proporções e ornamentos. O capitel, parte que coroa a coluna, ajuda a distinguir essas linguagens. Na ordem jônica, destacam-se as volutas.',
-      'Essas formas reaparecem em construções de outros períodos. Uma coluna com volutas não prova, sozinha, que um edifício foi construído na Grécia antiga: é preciso investigar a data, o lugar e o contexto.',
-    ],
+    paragraphs: readings['memoria-da-coluna'].passages.map((p) => p.text),
     investigation:
       'Procure uma construção da sua cidade em uma fotografia. Registre um detalhe visível e uma pergunta histórica que a imagem, sozinha, não consegue responder.',
     question:

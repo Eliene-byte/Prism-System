@@ -1,3 +1,4 @@
+import { readMarks, writeMark } from './reading-marks.mjs';
 import { creationRecipe } from './creation.mjs';
 import {
   Store,
@@ -170,6 +171,17 @@ export function createSchoolApi(opts = {}) {
       )
         store.tx(() => seedStudyExamples(store, user.sid, day));
       if (req.method === 'GET') {
+        if (path === '/destaques') {
+          insist(user, 'Entre novamente na escola.', 401);
+          send(
+            readMarks(
+              store,
+              user,
+              new URLSearchParams((req.url || '').split('?')[1]).get('caderno'),
+            ),
+          );
+          return true;
+        }
         if (path === '/sessao') {
           send({ me: user ? store.safeUser(user) : null });
           return true;
@@ -469,6 +481,9 @@ export function createSchoolApi(opts = {}) {
             break;
           case '/questao':
             result = { id: store.newQuestion(user, b) };
+            break;
+          case '/destaques':
+            result = store.tx(() => writeMark(store, user, b));
             break;
           case '/planejar':
             result = { id: store.tx(() => store.saveWork(user, b, day)) };

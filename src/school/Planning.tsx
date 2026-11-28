@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { foldText, getStage, stages, type StageId } from '../content';
 import { Icon } from '../components/Marks';
+import { SequenceEditor } from './MaterialSequence';
+import type { PlanSeed } from './LessonStudio';
 import { Back, Badge, Blank, Box, Field, Heading, WorkRow } from './Shared';
 import {
   addDay,
@@ -23,25 +25,34 @@ function match(q: BankItem, term: string) {
 export function Planner({
   s,
   work,
+  seed,
   act,
   busy,
 }: {
   s: Campus;
   work?: Work;
+  seed?: PlanSeed;
   act: Act;
   busy: boolean;
 }) {
-  const [cid, setCid] = useState(work?.classId || s.classes[0]?.id || ''),
-    [kind, setKind] = useState<Kind>(work?.kind || 'tarefa'),
-    [title, setTitle] = useState(work?.title || ''),
-    [plan, setPlan] = useState(work?.plan || ''),
+  const initial = work || seed;
+  const [cid, setCid] = useState(
+      initial?.classId ||
+        s.classes.find((c) => c.stage === seed?.stage)?.id ||
+        s.classes[0]?.id ||
+        '',
+    ),
+    [kind, setKind] = useState<Kind>(initial?.kind || 'tarefa'),
+    [title, setTitle] = useState(initial?.title || ''),
+    [plan, setPlan] = useState(initial?.plan || ''),
     [opens, setOpens] = useState(work?.opens || s.today),
     [due, setDue] = useState(work?.due || addDay(s.today, 3)),
-    [chapter, setChapter] = useState(work?.chapter || ''),
-    [place, setPlace] = useState(work?.place || 'casa'),
-    [resource, setResource] = useState(work?.resource || ''),
+    [chapter, setChapter] = useState(initial?.chapter || ''),
+    [place, setPlace] = useState(initial?.place || 'casa'),
+    [resource, setResource] = useState(initial?.resource || ''),
+    [sequence, setSequence] = useState<string[]>(initial?.sequence || []),
     [items, setItems] = useState<Choice[]>(
-      work?.items.map((q) => ({ id: q.id, points: q.points })) || [],
+      initial?.items.map((q) => ({ id: q.id, points: q.points })) || [],
     ),
     [search, setSearch] = useState(''),
     [across, setAcross] = useState(false),
@@ -70,6 +81,7 @@ export function Planner({
         title,
         plan,
         resource,
+        sequence,
         chapter: kind === 'tarefa' || kind === 'simulado' ? chapter : '',
         place: kind === 'tarefa' ? place : 'casa',
         opens,
@@ -101,9 +113,18 @@ export function Planner({
     <>
       <Heading
         kicker="OFICINA DOCENTE · PLANEJAMENTO"
-        title={work ? 'Editar rascunho' : 'Planejar atividade'}
+        title={work ? 'Editar rascunho' : seed ? 'Preparar nova publicação' : 'Planejar atividade'}
+        action={
+          !work && !seed ? (
+            <a href={schoolHref('modelos')} className="btn btn-outline">
+              <Icon name="layers" size={16} /> Explorar modelos
+            </a>
+          ) : undefined
+        }
       >
-        Publique um plano de aula ou componha uma tarefa, prova ou simulado com questões e pesos.
+        {seed
+          ? 'A ficha é uma nova publicação. Confira a turma e as datas; nenhuma entrega ou nota é copiada.'
+          : 'Publique um plano de aula ou componha uma tarefa, prova ou simulado com questões e pesos.'}
       </Heading>
       <form
         className="planner-layout"
@@ -209,6 +230,7 @@ export function Planner({
               </Field>
             </div>
           </Box>
+          <SequenceEditor steps={sequence} change={setSequence} busy={busy} />
           {kind !== 'aula' && (
             <Box title="Compor o instrumento" label="FICHA 02 · BANCO DE QUESTÕES">
               <div className="bank-filter">

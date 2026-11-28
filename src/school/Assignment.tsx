@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../components/Marks';
+import { MaterialSequence } from './MaterialSequence';
+import { ItemInsights } from './ItemInsights';
 import { Back, Badge, Blank, Box, Field, Heading, ResourceLink } from './Shared';
 import {
   className,
@@ -127,6 +129,11 @@ function StudentSheet({ s, w, act, busy }: { s: Campus; w: Work; act: Act; busy:
               <b>Sua resposta:</b>{' '}
               {q.kind === 'objetiva' ? q.choices[Number(a.answers[i])] : String(a.answers[i] || '')}
             </p>
+            {a.released && a.itemNotes?.[i] && (
+              <p className="item-note">
+                <b>Comentário do professor:</b> {a.itemNotes[i]}
+              </p>
+            )}
             {a.released && q.explanation && (
               <p>
                 <b>Explicação após a devolutiva:</b> {q.explanation}
@@ -220,7 +227,8 @@ function Review({
   busy: boolean;
 }) {
   const [marks, setMarks] = useState(a.earned.map((n) => (n === null ? '' : String(n)))),
-    [note, setNote] = useState(a.note);
+    [note, setNote] = useState(a.note),
+    [itemNotes, setItemNotes] = useState<string[]>(a.itemNotes || w.items.map(() => ''));
   return (
     <details className="review-dossier">
       <summary>
@@ -242,6 +250,7 @@ function Review({
             studentId: a.studentId,
             earned: marks.map((n) => (n === '' ? null : Number(n))),
             note,
+            itemNotes,
           });
         }}
       >
@@ -273,6 +282,24 @@ function Review({
                   required
                   value={marks[i]}
                   onChange={(e) => setMarks((p) => p.map((x, j) => (i === j ? e.target.value : x)))}
+                />
+              </Field>
+            )}
+            {a.released ? (
+              a.itemNotes?.[i] && (
+                <p className="item-note">
+                  <b>Comentário sobre a resposta:</b> {a.itemNotes[i]}
+                </p>
+              )
+            ) : (
+              <Field label={`Comentário da questão ${i + 1} (opcional)`}>
+                <textarea
+                  maxLength={500}
+                  rows={2}
+                  value={itemNotes[i]}
+                  onChange={(e) =>
+                    setItemNotes((notes) => notes.map((n, j) => (i === j ? e.target.value : n)))
+                  }
                 />
               </Field>
             )}
@@ -349,6 +376,9 @@ export function Assignment({ s, w, act, busy }: { s: Campus; w: Work; act: Act; 
         )}
         {team && (
           <div className="assignment-tools">
+            <a className="text-link" href={schoolHref('reutilizar/' + w.id)}>
+              <Icon name="layers" size={15} /> Reutilizar planejamento
+            </a>
             {canPrint && (
               <a className="text-link" href={schoolHref('projetar/' + w.id)}>
                 <Icon name="monitor" size={15} /> Projetar para a turma
@@ -395,6 +425,7 @@ export function Assignment({ s, w, act, busy }: { s: Campus; w: Work; act: Act; 
           </div>
         )}
       </section>
+      <MaterialSequence steps={w.sequence} />
       {w.kind !== 'aula' &&
         (team ? (
           <>
@@ -424,6 +455,7 @@ export function Assignment({ s, w, act, busy }: { s: Campus; w: Work; act: Act; 
             </Box>
             {w.phase !== 'rascunho' && (
               <div className="campus-section-gap">
+                <ItemInsights w={w} attempts={sub} />
                 <Box title="Entregas da turma" label={`${sub.length} DE ${pupils.length} ENTREGAS`}>
                   {sub.map((a) => (
                     <Review key={a.studentId} a={a} s={s} w={w} act={act} busy={busy} />
