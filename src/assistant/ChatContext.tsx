@@ -31,6 +31,7 @@ export function ChatContext({
   stale,
   preview,
   shortPreview,
+  contentPreview,
   example,
   close,
 }: {
@@ -43,6 +44,7 @@ export function ChatContext({
   stale: boolean;
   preview: ReturnType<typeof chatMessages>;
   shortPreview?: AIMessage[];
+  contentPreview?: AIMessage[];
   example: () => void;
   close: () => void;
 }) {
@@ -227,6 +229,12 @@ export function ChatContext({
           </p>
         )}
       </section>
+      {preview.contentOnly && (
+        <p>
+          <b>Texto ou arquivo.</b> O modelo recebe o pedido sem ferramentas. O conteúdo pode ser
+          lido, copiado e baixado; código recebido não roda no Prisma.
+        </p>
+      )}
       {preview.interfaces && (
         <p>
           <b>Interface na conversa.</b> Quando o modelo comporta ferramentas ou JSON, pode criar um
@@ -243,6 +251,14 @@ export function ChatContext({
               {JSON.stringify(preview.messages, null, 2)}
             </pre>
           </details>
+          {contentPreview && (
+            <details className="ai-inspect">
+              <summary>Ver a base de Gerar como texto ou arquivo</summary>
+              <pre tabIndex={0} role="region" aria-label="Mensagens da tentativa sem interface">
+                {JSON.stringify(contentPreview, null, 2)}
+              </pre>
+            </details>
+          )}
           {shortPreview && (
             <details className="ai-inspect">
               <summary>Ver a base da tentativa curta</summary>

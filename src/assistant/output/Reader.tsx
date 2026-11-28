@@ -4,6 +4,7 @@ import Dialog from '../../components/Dialog';
 import { Icon } from '../../components/Marks';
 import { SourceNotes } from '../SourceNotes';
 import { Document, parseDocument } from './Document';
+import { ContentDelivery } from './ContentDelivery';
 import { LocalVoice } from './LocalVoice';
 import { downloadMarkdown, type ReadingCopy } from './library';
 import './reader.css';
@@ -18,7 +19,7 @@ export default function Reader({
   sample?: boolean;
 }) {
   const [index, select] = useState(copy.index),
-    [literal, raw] = useState(false),
+    [literal, raw] = useState(copy.pages[copy.index].asContent === true),
     [notice, status] = useState('');
   const title = useRef<HTMLHeadingElement>(null),
     prefix = useId() + '-heading-';
@@ -131,6 +132,7 @@ export default function Reader({
         )}
       </article>
       {t.readings && <SourceNotes pack={t.readings} />}
+      {t.asContent && <ContentDelivery text={t.reply} ask={t.ask} downloadsOnly />}
       <footer className="output-export">
         <p>
           <b>Levar esta leitura</b>

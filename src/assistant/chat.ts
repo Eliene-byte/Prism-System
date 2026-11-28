@@ -7,9 +7,16 @@ import { maxInputChars } from './modelRoute';
 import { methodInstruction, planInquiry } from './inquiry';
 import { levels, type Level, type Topic } from './study';
 import { compatible, type Thread, type Scope } from './memory/archive';
-import { resumeMessages, pageInstruction, resume, type OutputChoice } from './output/folio';
+import {
+  resumeMessages,
+  pageInstruction,
+  resume,
+  outputMode,
+  type OutputChoice,
+} from './output/folio';
 import { historyPacket } from './memory/history';
 import type { Turn } from './turn';
+import { contentInstruction } from './output/content';
 export { maxThreads, restoreThreads, type Thread } from './memory/archive';
 export { maxQuestion, type Turn } from './turn';
 
@@ -42,7 +49,9 @@ export function chatMessages(
     memory = Array.isArray(prior) ? undefined : prior.memory;
   const scope: Scope = { kind: topic ? 'estudo' : 'livre', device, schoolStamp };
   const tail = turns.at(-1);
-  const page = output !== 'direct';
+  const mode = outputMode(output, ask),
+    page = mode === 'page',
+    contentOnly = mode === 'content';
   const { parent, issue } = resume(
     output,
     tail,
@@ -59,11 +68,11 @@ export function chatMessages(
   const plan = planInquiry(
     ask,
     topic ? level : null,
-    !page && !retryTool && policy.web,
+    mode === 'direct' && !retryTool && policy.web,
     policy.attached || device || !!schoolStamp,
     previous?.kind === 'artefato' ? undefined : previous?.approach,
   );
-  const interfaces = !page && !plan.searchFirst && !compact;
+  const interfaces = mode === 'direct' && !plan.searchFirst && !compact;
   const context = {
     ...(topic
       ? {
@@ -87,14 +96,16 @@ export function chatMessages(
           : 'Você é o Assistente Prisma. Converse em português do Brasil sobre o tema que a pessoa trouxer, incluindo ideias originais, arte, cultura e situações cotidianas. Não há capítulo, etapa ou tema obrigatório.') +
         (page
           ? pageInstruction((parent?.folio.part ?? 0) + 1, compact, aiMode)
-          : compact && aiMode === 'rapido'
-            ? ' Responda em até 30 palavras. Complete uma ideia sem preâmbulo.'
-            : compact || aiMode === 'rapido'
-              ? ' Resposta curta: em até 45 palavras, entregue uma ideia completa e um exemplo. Sem preâmbulo.'
-              : aiMode === 'pro'
-                ? ' Desenvolva a explicação com um exemplo, hipóteses ou comparação quando forem úteis. Até 180 palavras, respeitando o apoio e a idade.'
-                : ' Responda diretamente, em até 100 palavras e frases completas. Para um assunto amplo, desenvolva uma ideia inteira por vez.') +
-        methodInstruction(plan) +
+          : contentOnly
+            ? contentInstruction + (compact ? ' Faça uma versão menor, mas completa.' : '')
+            : compact && aiMode === 'rapido'
+              ? ' Responda em até 30 palavras. Complete uma ideia sem preâmbulo.'
+              : compact || aiMode === 'rapido'
+                ? ' Resposta curta: em até 45 palavras, entregue uma ideia completa e um exemplo. Sem preâmbulo.'
+                : aiMode === 'pro'
+                  ? ' Desenvolva a explicação com um exemplo, hipóteses ou comparação quando forem úteis. Até 180 palavras, respeitando o apoio e a idade.'
+                  : ' Responda diretamente, em até 100 palavras e frases completas. Para um assunto amplo, desenvolva uma ideia inteira por vez.') +
+        (contentOnly ? ' Não exponha anotações internas.' : methodInstruction(plan)) +
         (interfaces && retryTool
           ? ` Gere uma nova versão pequena e completa usando ${retryTool}. Priorize a regra principal. Devolva JSON válido, sem Markdown nem comentários; escape aspas e quebras de linha nas strings. Se não couber, explique em texto.`
           : interfaces
@@ -122,6 +133,7 @@ export function chatMessages(
   if (packet.selected.length) messages[0].content = guide + messages[0].content;
   return {
     ...packet,
+    contentOnly,
     page,
     parent,
     issue,

@@ -17,6 +17,7 @@ export type Policy = {
   effort?: 'none' | 'low';
   json?: boolean;
   page?: boolean;
+  contentOnly?: boolean;
 };
 // Keep only public routing metadata in memory in the mounted conversation room.
 // No prompts, credentials, school records or answers belong in this cache.
@@ -83,7 +84,7 @@ export function selectRoute(
     // Pro asks for the extra output room for a larger authored program.
     if (structured) return fast ? 512 : pro ? 2560 : 1024;
     if (fast && p.budget === 'compact') return 200;
-    if (p.page && p.budget !== 'compact') return fast ? 768 : pro ? 3072 : 2048;
+    if ((p.page || p.contentOnly) && p.budget !== 'compact') return fast ? 768 : pro ? 3072 : 2048;
     if (fast || p.budget === 'compact') return 256; // One complete idea, up to 45 words.
     if (pro) return 1024;
     return p.effort === 'low' ? 768 : 512; // Room for analysis or source citations when needed.
@@ -180,7 +181,7 @@ export function fitRoute(
   };
   const full = attempt(messages);
   if (
-    (full && !p.page && !toolChars && !jsonChars) ||
+    (full && !p.page && !p.contentOnly && !toolChars && !jsonChars) ||
     !chat ||
     !priorities?.length ||
     messages.length !== 2 + priorities.length * 2 ||
@@ -203,7 +204,7 @@ export function fitRoute(
   // consume nearly the entire budget for a page / structured answer.
   // Folio checkpoints have no priorities and never enter this pruning path.
   const visual = !!(toolChars || jsonChars) && (best.route.tools || best.route.json);
-  const reserve = p.page || visual ? Math.ceil(best.route.tokens * 0.75) : 0;
+  const reserve = p.page || p.contentOnly || visual ? Math.ceil(best.route.tokens * 0.75) : 0;
   const fits = ({ route }: NonNullable<typeof best>) =>
     route.tokens >= reserve && (!visual || route.tools || route.json);
   if (full && fits(full)) return full;

@@ -1,4 +1,5 @@
 import { pageChars } from './output/limits';
+import { contentFiles } from './output/content';
 import type { View } from './generative/schema';
 import type { ToolName } from './generative/kinds';
 import type { ToolProgress } from './generative/stream';
@@ -53,7 +54,13 @@ export function citesReadings(text: string, count: number) {
     text.replace(/\[\d+\]/g, '').trim().length >= 10
   );
 }
-type Answer = { aiMode: AIMode; content: string; view?: View; readings?: Readings };
+type Answer = {
+  aiMode: AIMode;
+  content: string;
+  asContent?: true;
+  view?: View;
+  readings?: Readings;
+};
 export async function answerInquiry({
   messages,
   priorities,
@@ -65,6 +72,7 @@ export async function answerInquiry({
   plan,
   compact,
   page = false,
+  contentOnly = false,
   signal,
   verify,
   progress,
@@ -79,6 +87,7 @@ export async function answerInquiry({
   plan: Inquiry;
   compact: boolean;
   page?: boolean;
+  contentOnly?: boolean;
   signal: AbortSignal;
   verify: () => Promise<void>;
   progress: (label: string) => void;
@@ -94,10 +103,11 @@ export async function answerInquiry({
     }
     signal.throwIfAborted();
   }
-  const generate = async (input: AIMessage[], grounded: boolean) => {
+  const generate = async (input: AIMessage[], grounded: boolean): Promise<Answer> => {
     const answer = await complete(input, signal, {
       chat: { catalogue, priorities, progress },
       page,
+      contentOnly,
       interfaces: interfaces && !page && !compact && !grounded,
       retryTool: grounded ? undefined : retryTool,
       onShape,
@@ -118,6 +128,15 @@ export async function answerInquiry({
       throw new Error(
         'O modelo não separou a resposta das anotações internas. Seu texto foi preservado.',
       );
+    // Literal deliverables are not prose to proofread. Even a worker that chose
+    // code without a hint can return a useful, inert file instead of a tool.
+    if (
+      !grounded &&
+      !page &&
+      !answer.view &&
+      (contentOnly || contentFiles(answer.content).files.length)
+    )
+      return { ...answer, asContent: true as const };
     return {
       ...answer,
       content: reviewPortuguese(
@@ -129,6 +148,15 @@ export async function answerInquiry({
   };
   // Serial writing is one accepted unit per explicit send. No lookup, tools,
   // background continuation or recovery from an incomplete stream in this mode.
+  if (contentOnly) {
+    const answer = await generate(messages, false);
+    await check();
+    if (answer.content.trim() === lookupSignal)
+      throw Error(
+        'O modelo pediu uma pesquisa em vez de entregar o conteúdo. Seu pedido continua no campo de mensagem.',
+      );
+    return answer;
+  }
   if (page) {
     if (plan.searchFirst)
       throw Error(
@@ -158,7 +186,7 @@ export async function answerInquiry({
   if (!searchedFirst) {
     const first = await generate(messages, false);
     await check();
-    if (first.view || !needsEvidence(first.content)) return first;
+    if (first.view || first.asContent || !needsEvidence(first.content)) return first;
     if (!plan.query) {
       if (!first.content.toUpperCase().includes(lookupSignal)) return first;
       throw Error(

@@ -7,7 +7,11 @@ import {
   type Offer,
   type ToolName,
 } from './generative/kinds';
-import { InterfacePayloadError, parseInterfaceJson } from './generative/wireJson';
+import {
+  InterfaceFormatError,
+  InterfacePayloadError,
+  parseInterfaceJson,
+} from './generative/wireJson';
 import { authorArgs, argumentLimit } from './generative/miniLimits';
 import type { ToolProgress } from './generative/stream';
 import type { View } from './generative/schema';
@@ -21,6 +25,17 @@ export type AIMessage = { role: 'user' | 'assistant' | 'system'; content: string
 // length allowance refusal can qualify for an already consented compact request.
 export class OutputBudgetError extends Error {}
 export class ProviderUnavailable extends Error {}
+// Some workers return message.content instead of the negotiated JSON wrapper,
+// or alongside an unusable call. Never unwrap/salvage an argument fragment.
+function independentText(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length > ordinaryChars || !value.trim()) return false;
+  const s = value.trim();
+  return (
+    !/^(?:[\[{"}]|(?:`{3,}|~{3,})\s*(?:json\b|[\[{]))/i.test(s) &&
+    !/["'](?:tool|props|arguments|tool_calls|function_call|texto)["']\s*:/i.test(s) &&
+    !/[{,]\s*["'][\w-]+["']\s*:/.test(s)
+  );
+}
 export async function complete(
   messages: AIMessage[],
   signal: AbortSignal,
@@ -79,7 +94,8 @@ export async function complete(
     }
   }
   const chat = options.chat,
-    interfaces = !!(chat && options.interfaces && !options.page && options.budget !== 'compact'),
+    longText = !!chat && (options.page || options.contentOnly),
+    interfaces = !!(chat && options.interfaces && !longText && options.budget !== 'compact'),
     only = interfaces ? options.retryTool : undefined;
   const descriptors = async () => (await import('./generative/tools')).interfaceTools();
   const mandatory = chat?.priorities?.length ? [messages[0], messages.at(-1)!] : messages;
@@ -164,8 +180,7 @@ export async function complete(
   const { route, input, scope, guide, definitions } = envelope;
   const ids = route.ids;
   const structuredJson = interfaces && route.json;
-  const textLimit =
-    chat && options.page ? pageChars : structuredJson ? authorArgs + 80 : ordinaryChars;
+  const textLimit = longText ? pageChars : structuredJson ? authorArgs + 80 : ordinaryChars;
   const res = await request('/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Title': 'Sistema Prisma' },
@@ -215,7 +230,7 @@ export async function complete(
     !Array.isArray(response?.choices) ||
     !ids.includes(response?.model) ||
     !choice ||
-    ((options.page || interfaces) && response.choices.length !== 1)
+    ((longText || interfaces) && response.choices.length !== 1)
   )
     throw new Error('A resposta não corresponde ao modelo solicitado. Nada foi substituído.');
   const nativeFinish =
@@ -232,7 +247,10 @@ export async function complete(
   // finish reason. An explicit cut never authorizes even parseable tool data.
   const cut =
     choice.finish_reason === 'length' ||
-    ((route.tools || structuredJson) && ['length', 'max_tokens'].includes(nativeFinish));
+    ((route.tools || structuredJson || longText) &&
+      ['length', 'max_tokens'].includes(nativeFinish));
+  const plainAlternative = () =>
+    independentText(content) ? { aiMode: options.aiMode, content: content.trim() } : undefined;
   if (route.tools && definitions && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
     const call = msg.tool_calls[0];
     if (
@@ -254,10 +272,21 @@ export async function complete(
     try {
       args = parseInterfaceJson(call.function.arguments);
     } catch {
+      const text = plainAlternative();
+      if (text) return text;
       throw new InterfacePayloadError(call.function.name);
     }
-    const view = await (await import('./generative/tools')).decodeView(call.function.name, args);
-    return { aiMode: options.aiMode, content: view.props.resumo, view };
+    const { decodeView } = await import('./generative/tools');
+    try {
+      const view = await decodeView(call.function.name, args);
+      return { aiMode: options.aiMode, content: view.props.resumo, view };
+    } catch (error) {
+      if (error instanceof InterfaceFormatError) {
+        const text = plainAlternative();
+        if (text) return text;
+      }
+      throw error;
+    }
   }
   if (
     !msg ||
@@ -287,9 +316,12 @@ export async function complete(
     try {
       raw = parseInterfaceJson(content);
     } catch (error) {
+      const text = plainAlternative();
+      if (text) return text;
       if (only) throw new InterfacePayloadError(only);
       throw error;
     }
+    if (independentText(raw)) return { aiMode: options.aiMode, content: raw.trim() };
     if (
       raw &&
       typeof raw === 'object' &&
@@ -308,13 +340,13 @@ export async function complete(
       !offered(raw.tool, scope) ||
       Object.keys(raw).length !== 2
     )
-      throw Error(
+      throw new InterfaceFormatError(
         'A interface recebida não corresponde ao formato solicitado. Nada foi executado.',
       );
     const view = await (await import('./generative/tools')).decodeView(raw.tool, raw.props);
     return { aiMode: options.aiMode, content: view.props.resumo, view };
   }
-  return { aiMode: options.aiMode, content: content.trim() };
+  return { aiMode: options.aiMode, content: options.contentOnly ? content : content.trim() };
 }
 export function parseModelJson(content: string): unknown {
   try {

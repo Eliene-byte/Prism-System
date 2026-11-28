@@ -1,6 +1,7 @@
 import { lazy, memo, Suspense, type ComponentType } from 'react';
 import { ReplyText } from '../ReplyText';
 import type { Source } from '../research';
+import { ContentDelivery } from './ContentDelivery';
 import type { ChatTurn } from '../turn';
 
 const InlineDocument = lazy<ComponentType<{ text: string; sources?: Source[] }>>(() =>
@@ -24,22 +25,27 @@ export const OutputBody = memo(function OutputBody({
   fresh: boolean;
   past: boolean;
 }) {
-  if (!t.folio && !rich.test(t.reply))
-    return <ReplyText text={t.reply} reveal={fresh} sources={t.readings?.sources} />;
+  const body =
+    !t.folio && !rich.test(t.reply) ? (
+      <ReplyText text={t.reply} reveal={fresh && !t.asContent} sources={t.readings?.sources} />
+    ) : (
+      <Suspense fallback={<p className="reply-prose">{t.reply}</p>}>
+        <InlineDocument text={t.reply} sources={t.readings?.sources} />
+      </Suspense>
+    );
+  if (t.asContent)
+    return (
+      <ContentDelivery text={t.reply} ask={t.ask}>
+        {body}
+      </ContentDelivery>
+    );
+  if (!t.folio) return body;
   return (
     <>
-      {t.folio && (
-        <p className="output-leaf-tag">
-          Caderno em partes <span> / </span> Parte {String(t.folio.part).padStart(2, '0')}
-        </p>
-      )}
-      {t.folio && past ? (
-        <p className="output-closed-title">{t.folio.titles.at(-1)}</p>
-      ) : (
-        <Suspense fallback={<p className="reply-prose">{t.reply}</p>}>
-          <InlineDocument text={t.reply} sources={t.readings?.sources} />
-        </Suspense>
-      )}
+      <p className="output-leaf-tag">
+        Caderno em partes <span> / </span> Parte {String(t.folio.part).padStart(2, '0')}
+      </p>
+      {past ? <p className="output-closed-title">{t.folio.titles.at(-1)}</p> : body}
     </>
   );
 });

@@ -28,7 +28,12 @@ export function projectStructure(onShape?: (p: ToolProgress) => void, scope: Off
   return async (json: string, nativeName?: ToolName) => {
     // A long HTML/JS string can span thousands of tokens without adding a
     // single visible slot. Sample the structure, not every character of code.
-    if (!onShape || json.length < nextAuthorSample) return;
+    if (
+      !onShape ||
+      json.length < nextAuthorSample ||
+      (!nativeName && !json.trimStart().startsWith('{'))
+    )
+      return;
     // Only structural counts cross into the pending UX, never text, numbers,
     // field content, partial HTML or JS. Only local catalog silhouettes can appear.
     const { value: partial } = await parsePartialJson(json);

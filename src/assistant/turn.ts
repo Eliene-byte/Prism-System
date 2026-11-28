@@ -11,6 +11,7 @@ import { readFolio, type Folio } from './output/folio';
 export const maxQuestion = goalChars;
 type Common = { ask: string; reply: string; aiMode: AIMode; device: boolean; schoolStamp: string };
 type ChatInfo = {
+  asContent?: true;
   folio?: Folio;
   view?: View;
   approach?: Approach;
@@ -27,11 +28,16 @@ export const validStamp = (s: unknown): s is string =>
   typeof s === 'string' && /^(?:[a-f0-9]{64})?$/.test(s);
 export function readTurn(x: unknown): Turn | null {
   if (!record(x)) return null;
+  if (
+    x.asContent !== undefined &&
+    (x.asContent !== true || x.folio || x.view || x.readings || x.textFor || x.kind === 'artefato')
+  )
+    return null;
   const folio =
     x.kind !== 'artefato' && !x.view && !x.readings && !x.textFor ? readFolio(x.folio) : undefined;
   if (
     !words(x.ask, maxQuestion) ||
-    !words(x.reply, folio ? pageChars : ordinaryChars) ||
+    !words(x.reply, folio || x.asContent ? pageChars : ordinaryChars) ||
     typeof x.device !== 'boolean' ||
     !validStamp(x.schoolStamp)
   )
@@ -47,6 +53,7 @@ export function readTurn(x: unknown): Turn | null {
   };
   const readings = readReadings(x.readings);
   const info: ChatInfo = {
+    ...(x.asContent ? { asContent: true } : {}),
     ...(folio ? { folio } : {}),
     ...(typeof x.approach === 'string' && Object.hasOwn(approaches, x.approach)
       ? { approach: x.approach as Approach }

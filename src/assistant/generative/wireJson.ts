@@ -1,8 +1,11 @@
 import type { ToolName } from './kinds';
 
+// Safe for a fresh, manual content-only request, never another automatic POST.
+export class InterfaceFormatError extends Error {}
+
 // Only constructed for a finished choice from an authorized model and a known,
 // offered tool. Carry its name, never the rejected arguments or the prompt.
-export class InterfacePayloadError extends Error {
+export class InterfacePayloadError extends InterfaceFormatError {
   constructor(
     readonly tool: ToolName,
     limit = false,
@@ -52,6 +55,8 @@ export function parseInterfaceJson(wire: string): unknown {
       }
     }
     // Do not expose parser exceptions: some engines include the actual data.
-    throw new Error('Não foi possível ler a resposta da IA. O conteúdo anterior não mudou.');
+    throw new InterfaceFormatError(
+      'Não foi possível ler a resposta da IA. O conteúdo anterior não mudou.',
+    );
   }
 }

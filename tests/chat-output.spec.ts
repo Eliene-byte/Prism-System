@@ -452,7 +452,8 @@ test('exemplo a 320 px: tabela, código, MathML, seções, tarefas e impressão 
   await expect(d.getByText('Levar esta leitura')).toBeHidden();
   await expect(d.getByRole('article')).toBeVisible();
   await page.emulateMedia({ media: 'screen' });
-  expect(await d.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  // Chromium restores the dialog's scrolling layout after leaving print media.
+  await expect.poll(() => d.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   await d.getByRole('button', { name: 'Fechar leitor' }).click();
   await expect(page).toHaveURL(/#\/assistente$/);
   await box(page).fill('Rascunho meu.');

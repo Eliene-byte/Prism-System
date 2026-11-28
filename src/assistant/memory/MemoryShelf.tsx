@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Icon } from '../../components/Marks';
 import { ViewCard } from '../generative/ViewCard';
+import { OutputBody } from '../output/OutputBody';
 import { ReplyText } from '../ReplyText';
 import type { ChatTurn } from '../turn';
 import { SourceNotes } from '../SourceNotes';
@@ -56,7 +57,11 @@ function Blocks({ m, read }: { m: Memory } & OpenReader) {
                 {p.ask}
               </p>
               <b>Prisma</b>
-              <ReplyText text={p.reply} reveal={false} sources={t?.readings?.sources} />
+              {t?.asContent ? (
+                <OutputBody turn={t} fresh={false} past />
+              ) : (
+                <ReplyText text={p.reply} reveal={false} sources={t?.readings?.sources} />
+              )}
               {read && t && (
                 <button type="button" className="output-action" onClick={() => read(t)}>
                   Abrir leitor

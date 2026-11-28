@@ -3,6 +3,7 @@ import { argumentLimit } from './miniLimits';
 import { appIds, catalog } from './apps/catalog';
 import { initialValues, textLimit } from './apps/fields';
 import { domainIssue } from './apps/input';
+import { InterfaceFormatError } from './wireJson';
 import type { ToolName } from './kinds';
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -110,7 +111,7 @@ export const schemas = {
 export type View = { [K in ToolName]: { tool: K; props: z.infer<(typeof schemas)[K]> } }[ToolName];
 export type PropsOf<K extends ToolName> = Extract<View, { tool: K }>['props'];
 export const badView = () =>
-  Error(
+  new InterfaceFormatError(
     'A interface recebida não corresponde ao formato solicitado. Nada foi executado. Seu pedido continua no campo de mensagem.',
   );
 

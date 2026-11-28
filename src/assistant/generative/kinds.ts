@@ -20,7 +20,7 @@ export const isToolName = (name: unknown): name is ToolName =>
 
 // A policy for the model, not a classifier of words in the person's question.
 export const interfaceInstruction =
-  ' Com tools ou JSON, use só os tipos oferecidos. Nos argumentos, envie JSON completo, sem Markdown, com aspas e quebras de linha escapadas nas strings. Para uma ideia própria, programe um miniapp; não limite a ideia ao catálogo. Use um pronto se servir. Se bastar prosa ou faltar um dado, explique ou pergunte. Não invente medidas.';
+  ' Com tools ou JSON, use só os tipos oferecidos. Nos argumentos, envie JSON completo, sem Markdown, com aspas e quebras de linha escapadas nas strings. Se a pessoa pedir texto, código ou arquivo, entregue o conteúdo. Para interação, programe um miniapp sob medida ou use um pronto. Se faltar um dado, pergunte. Não invente medidas.';
 
 // Also describes the compact wire contract for workers that only support JSON.
 export const instructions: Record<ToolName, string> = {

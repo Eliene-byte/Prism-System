@@ -1,6 +1,7 @@
 import { openPage, type Thread } from '../memory/archive';
 import type { ChatTurn } from '../turn';
 import { isLeaf } from './folio';
+import { downloadText } from './download';
 
 export type ReadingCopy = { pages: ChatTurn[]; index: number };
 // For local reading/export only, never a source for continuation prompts.
@@ -33,20 +34,11 @@ export function originalMarkdown(pages: ChatTurn[]) {
   );
 }
 export function downloadMarkdown(pages: ChatTurn[]) {
-  const a = document.createElement('a'),
-    url = URL.createObjectURL(
-      new Blob([originalMarkdown(pages)], { type: 'text/markdown;charset=utf-8' }),
-    );
-  try {
-    a.href = url;
-    a.download =
-      pages.length > 1
-        ? 'prisma-partes-disponiveis.md'
-        : `prisma-${pages[0].folio ? `parte-${pages[0].folio.part}` : 'resposta'}.md`;
-    document.body.append(a);
-    a.click();
-  } finally {
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }
+  downloadText(
+    originalMarkdown(pages),
+    pages.length > 1
+      ? 'prisma-partes-disponiveis.md'
+      : `prisma-${pages[0].folio ? `parte-${pages[0].folio.part}` : 'resposta'}.md`,
+    'text/markdown;charset=utf-8',
+  );
 }

@@ -3,7 +3,7 @@ import type { AIMode } from './aiMode';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import type { View } from './generative/schema';
 import type { ToolName } from './generative/kinds';
-import { InterfacePayloadError } from './generative/wireJson';
+import { InterfacePayloadError, InterfaceFormatError } from './generative/wireJson';
 import type { ToolProgress } from './generative/stream';
 import Dialog from '../components/Dialog';
 import { Brand, Icon, PrismMark } from '../components/Marks';
@@ -25,14 +25,15 @@ import {
 } from './chat';
 import { appendTurn, compactOnQuota, studioFull, turnCount } from './memory/archive';
 import { ChatCatalogue } from './modelRoute';
-import { OutputBudgetError } from './provider';
+import { OutputBudgetError, ProviderUnavailable } from './provider';
 import { answerInquiry, ReadingIssue } from './answerInquiry';
 import { SourceNotes } from './SourceNotes';
 import type { Readings } from './research';
 import { topics, levels, restorePrefs, suggestion, suggestedLevel, topicReason } from './study';
 import { StudyControls, StudyLinks } from './StudyControls';
-import { finishPart, type OutputChoice, type Leaf } from './output/folio';
+import { finishPart, outputMode, type OutputChoice, type Leaf } from './output/folio';
 import { readingCopy, type ReadingCopy } from './output/library';
+import { asksForSalesPage, salesSampleUrl } from './output/content';
 import { OutputSettings } from './output/OutputSettings';
 import { Transcript } from './Transcript';
 import {
@@ -90,6 +91,9 @@ const last = (t?: Thread) => t?.turns.at(-1);
 const modeOf = (t?: Thread) => (last(t)?.kind === 'artefato' ? 'criar' : 'conversa');
 // A retry option lives only with the current failed draft; it contains no model output.
 type Retry = 'short' | ToolName;
+type Attempt = Retry | 'content';
+const attemptTool = (attempt?: Attempt) =>
+  attempt === 'content' || attempt === 'short' ? undefined : attempt;
 type PieceRef = { art: Artifact; id: string | null; aiMode?: AIMode };
 type Props = {
   entry: string;
@@ -332,7 +336,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     !!sources.school &&
     (!pupil || JSON.stringify(sources.school.record) !== JSON.stringify(school));
   const sourceCount = Number(!!sources.device) + Number(!!sources.school);
-  function payload(ask: string, attempt?: Retry) {
+  const sendMode = outputMode(output, text);
+  function payload(ask: string, attempt?: Attempt) {
     return chatMessages(
       ask,
       linked ? topic : null,
@@ -349,8 +354,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         recall: sources.recall,
       },
       aiMode,
-      output,
-      attempt === 'short' ? undefined : attempt,
+      attempt === 'content' ? 'content' : output,
+      attemptTool(attempt),
     );
   }
   function chooseOutput(next: OutputChoice) {
@@ -371,10 +376,16 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   }
   const retryTool = recovery && recovery !== 'short' ? recovery : undefined;
   // Enter, the send arrow and the explicit retry action agree for this unchanged draft.
-  function submitDraft(attempt: Retry | undefined = retryTool) {
+  function submitDraft(attempt: Attempt | undefined = retryTool) {
     const ask = text.trim();
     if (busy || panel || copy || creation || limit || !ask || ask.length > maxQuestion) return;
-    if (attempt && (!recovery || (attempt !== 'short' && recovery !== attempt))) return;
+    if (
+      attempt &&
+      (!recovery ||
+        (attemptTool(attempt) && recovery !== attempt) ||
+        (attempt === 'content' && sendMode !== 'direct'))
+    )
+      return;
     const id = thread?.id || crypto.randomUUID();
     if (mode === 'criar') {
       if (!teacher || !recipe) return;
@@ -399,16 +410,20 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setThreadId(id);
     setTexts((old) => ({ ...old, [textKey]: '' }));
   }
-  function sendChat(ask: string, id: string, attempt?: Retry) {
+  function sendChat(ask: string, id: string, attempt?: Attempt) {
     // Materialize the request before clearing the one-send choices. Retries
     // must not reuse attachments or a fragment of an incomplete answer.
-    const { messages, plan, interfaces, priorities, page, parent, issue } = payload(ask, attempt),
+    const { messages, plan, interfaces, priorities, page, contentOnly, parent, issue } = payload(
+        ask,
+        attempt,
+      ),
       selectedSchool = sources.school,
       device = !!sources.device;
     if (issue) {
       generate.report(issue);
       return;
     }
+    if (attempt === 'content') setOutput('content');
     setShape(undefined);
     const changed =
       'O histórico escolar mudou. Se quiser incluí-lo, selecione a fonte novamente em Contexto.';
@@ -439,7 +454,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             aiMode,
             plan,
             compact: attempt === 'short',
-            retryTool: attempt === 'short' ? undefined : attempt,
+            retryTool: attemptTool(attempt),
+            contentOnly,
             page,
             signal,
             verify,
@@ -450,7 +466,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           if (
             !signal.aborted &&
             attempt !== 'short' &&
-            (e instanceof InterfacePayloadError ||
+            (e instanceof InterfaceFormatError ||
+              (attemptTool(attempt) && e instanceof ProviderUnavailable) ||
               e instanceof OutputBudgetError ||
               (e instanceof ReadingIssue && e.cause instanceof OutputBudgetError))
           ) {
@@ -461,10 +478,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           throw e;
         }
       },
-      ({ aiMode, content, readings, view }) => {
+      ({ aiMode, content, asContent, readings, view }) => {
         const folio = page ? finishPart(ask, content, parent) : undefined;
         store(id, {
           ...(folio ? { folio } : {}),
+          ...(asContent ? { asContent } : {}),
           approach: plan.approach,
           ...(readings ? { readings } : {}),
           ...(view ? { view } : {}),
@@ -820,8 +838,14 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                   <div className="output-draft">
                     <Icon name="notes" size={15} />
                     <span>
-                      Caderno em partes ·{' '}
-                      <b>Parte {typeof output === 'string' ? 1 : output.part + 1}</b>
+                      {output === 'content' ? (
+                        <b>Texto ou arquivo · sem miniapp</b>
+                      ) : (
+                        <>
+                          Caderno em partes ·{' '}
+                          <b>Parte {typeof output === 'string' ? 1 : output.part + 1}</b>
+                        </>
+                      )}
                     </span>
                     <button
                       type="button"
@@ -924,14 +948,16 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       <button
                         type="button"
                         className="web-setting"
-                        aria-pressed={output === 'direct' && prefs.value.web}
-                        aria-label={`Pesquisa na web: ${output !== 'direct' ? 'pausada no caderno' : prefs.value.web ? 'automática' : 'desligada'}`}
+                        aria-pressed={sendMode === 'direct' && prefs.value.web}
+                        aria-label={`Pesquisa na web: ${sendMode === 'page' ? 'pausada no caderno' : sendMode === 'content' ? 'pausada para gerar conteúdo' : prefs.value.web ? 'automática' : 'desligada'}`}
                         title={
-                          output !== 'direct'
+                          sendMode === 'page'
                             ? 'O caderno em partes não pesquisa na web.'
-                            : `Pesquisa na web ${prefs.value.web ? 'automática' : 'desligada'}. Alternar a consulta a fontes públicas.`
+                            : sendMode === 'content'
+                              ? 'A geração de texto ou arquivo não pesquisa na web.'
+                              : `Pesquisa na web ${prefs.value.web ? 'automática' : 'desligada'}. Alternar a consulta a fontes públicas.`
                         }
-                        disabled={busy || output !== 'direct'}
+                        disabled={busy || sendMode !== 'direct'}
                         onClick={() => prefs.update((old) => ({ ...old, web: !old.web }))}
                       >
                         <Icon name="globe" size={16} />
@@ -944,7 +970,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                         className="output-chip"
                         aria-haspopup="dialog"
                         aria-label="Saída da mensagem"
-                        title="Escolher resposta direta ou caderno em partes"
+                        title="Escolher resposta direta, texto ou arquivo, ou caderno em partes"
                         onClick={() => setPanel('saida')}
                       >
                         <Icon name="notes" size={16} />
@@ -1060,6 +1086,17 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               >
                 {generate.busy || generate.error || feedback}
               </div>
+              {generate.error &&
+                mode === 'conversa' &&
+                sendMode === 'content' &&
+                asksForSalesPage(text) && (
+                  <p className="output-sample-link">
+                    <a href={salesSampleUrl} download="pagina-de-vendas.html">
+                      Baixar modelo de página de vendas em HTML
+                    </a>{' '}
+                    · Exemplo pronto, não gerado para este pedido.
+                  </p>
+                )}
               {generate.error && mode === 'conversa' && looseReadings && (
                 <SourceNotes pack={looseReadings} />
               )}
@@ -1068,8 +1105,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                   {recovery !== 'short' && (
                     <>
                       <p>
-                        Reenvie a pergunta para pedir uma versão menor, ou escolha uma resposta
-                        curta. O trecho com erro não será reenviado.
+                        Você pode receber o conteúdo sem miniapp ou pedir outra versão da interface.
+                        O trecho com erro não será reenviado.
                       </p>
                       <button
                         type="button"
@@ -1082,6 +1119,15 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       </button>
                     </>
                   )}
+                  {sendMode === 'direct' && (
+                    <button
+                      type="button"
+                      className="ai-secondary"
+                      onClick={() => submitDraft('content')}
+                    >
+                      Gerar como texto ou arquivo
+                    </button>
+                  )}
                   {typeof output === 'object' && !sources.history && (
                     <p>
                       Para tentar a mesma parte, autorize a retomada novamente em Contexto. As
@@ -1093,7 +1139,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                     className="ai-secondary"
                     onClick={() => submitDraft('short')}
                   >
-                    {output !== 'direct' ? 'Tentar parte mais curta' : 'Tentar resposta curta'}
+                    {sendMode === 'page'
+                      ? 'Tentar parte mais curta'
+                      : sendMode === 'content'
+                        ? 'Tentar versão menor'
+                        : 'Tentar resposta curta'}
                   </button>
                   {recovery === 'short' && output === 'direct' && (
                     <button
@@ -1144,7 +1194,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               <span className="sr-only">
                 {' '}
                 Enter envia; Shift + Enter insere uma nova linha.{' '}
-                {prefs.value.web && output === 'direct'
+                {prefs.value.web && sendMode === 'direct'
                   ? 'A pesquisa automática pode consultar a Wikipédia e o IBGE.'
                   : 'Pesquisa na web desligada.'}
               </span>
@@ -1318,6 +1368,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           hasPrior={!!thread}
           stale={staleSchool}
           preview={payload(text.trim(), retryTool)}
+          contentPreview={
+            recovery && sendMode === 'direct' ? payload(text.trim(), 'content').messages : undefined
+          }
           shortPreview={recovery ? payload(text.trim(), 'short').messages : undefined}
           close={() => setPanel(null)}
         />
