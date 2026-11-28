@@ -52,7 +52,6 @@ const packet = (
     false,
     { web: true, attached: device || !!signature, recall },
     'auto',
-    undefined,
     { series: parent.folio.series, part: parent.folio.part },
   );
 const box = (p: Page) => p.getByLabel('Sua mensagem ao assistente');
@@ -174,7 +173,7 @@ test('300 partes: retoma o pedido inicial sem reenviar o caderno e exporta só o
   const p = packet(restored, tail);
   expect(p.issue).toBeUndefined();
   expect(p.recalled).toEqual([]);
-  expect(p.tool).toBeUndefined();
+  expect(p.interfaces).toBe(false);
   expect(p.plan.query).toBe('');
   expect(p.messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
   expect(p.messages[1].content).toBe(goal);
@@ -286,7 +285,8 @@ test('parte longa por SSE, recarga e continuação manual por JSON: cada envio t
   expect(calls).toHaveLength(2);
   await send(page, 'Quanto é um mais um?');
   await expect(page.locator('.reply-prose').last()).toContainText('resposta direta');
-  expect(calls[2].max_tokens).toBe(512);
+  expect(calls[2].max_tokens).toBe(1024);
+  expect(calls[2].tools).toBeDefined();
   expect(calls[2].messages[0].content).not.toContain('Escreva a parte');
 });
 

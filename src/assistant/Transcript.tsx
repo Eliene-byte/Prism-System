@@ -1,4 +1,4 @@
-import { kinds } from './generative/kinds';
+import type { View } from './generative/schema';
 import { ViewCard } from './generative/ViewCard';
 import type { ToolProgress } from './generative/stream';
 import { aiModes } from './aiMode';
@@ -59,6 +59,7 @@ export function Transcript({
   shape,
   busy,
   arrival,
+  liveMiniapp,
   pupil,
   openPiece,
   read,
@@ -69,6 +70,7 @@ export function Transcript({
   shape?: ToolProgress;
   busy: string;
   arrival: string | null;
+  liveMiniapp?: View;
   pupil: boolean;
   read: (t: ChatTurn) => void;
   prepare?: (t: Leaf) => void;
@@ -177,11 +179,12 @@ export function Transcript({
                     ) : (
                       <OutputBody key={token} turn={t} fresh={fresh} past={i < count - 1} />
                     )}
-                    {t.kind !== 'artefato' && t.view && <ViewCard key={token} view={t.view} />}
-                    {t.kind !== 'artefato' && t.textFor && !t.view && (
-                      <p className="gen-text-note">
-                        Formato solicitado: {kinds[t.textFor].label}. A resposta veio em texto.
-                      </p>
+                    {t.kind !== 'artefato' && t.view && (
+                      <ViewCard
+                        key={token}
+                        view={t.view}
+                        autoStart={fresh && t.view === liveMiniapp}
+                      />
                     )}
                     <div className="reply-tools">
                       <small className="reply-source">

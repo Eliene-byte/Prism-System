@@ -22,6 +22,7 @@ export async function readChatStream(
     data: string[] = [],
     content = '',
     model: unknown,
+    sourceModel: string | undefined,
     finish: string | undefined,
     done = false,
     bytes = 0,
@@ -49,6 +50,14 @@ export async function readChatStream(
     }
     if (chunk?.error)
       throw new Error('A IA não concluiu a resposta. O trecho incompleto foi descartado.');
+    if (chunk?.model != null) {
+      if (typeof chunk.model !== 'string') throw invalid();
+      if (sourceModel !== undefined && sourceModel !== chunk.model)
+        throw new Error(
+          'A transmissão não corresponde ao modelo solicitado. Nada foi substituído.',
+        );
+      sourceModel = chunk.model;
+    }
     const choices = chunk?.choices;
     if (!Array.isArray(choices)) throw invalid();
     if (!choices.length && finish) return; // Optional usage event, not another choice.
@@ -69,7 +78,7 @@ export async function readChatStream(
       if (!tools) throw invalid();
       await tools.append(d.tool_calls);
       signal.throwIfAborted();
-      report('Montando a interface solicitada…');
+      report('Montando a interface na conversa…');
     }
     if (d.content != null) {
       if (typeof d.content !== 'string' || content.length + d.content.length > maxContent)
@@ -77,9 +86,7 @@ export async function readChatStream(
       content += d.content;
       if (d.content) {
         await jsonProgress?.(content);
-        report(
-          jsonProgress ? 'Recebendo a interface em JSON…' : 'A IA está escrevendo a resposta…',
-        );
+        report(jsonProgress ? 'Recebendo a resposta…' : 'A IA está escrevendo a resposta…');
       }
     }
     if (c.finish_reason != null) {

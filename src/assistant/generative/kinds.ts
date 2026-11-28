@@ -1,42 +1,45 @@
 import type { IconName } from '../../components/Marks';
 
 export const kinds = {
-  grafico: { label: 'Gráfico', family: 'Ferramenta controlada', icon: 'layers' },
-  calculadora: { label: 'Calculadora', family: 'Ferramenta controlada', icon: 'tune' },
-  painel: { label: 'Ficha', family: 'Interface declarativa', icon: 'practice' },
-  miniapp: { label: 'Miniapp', family: 'Aplicativo isolado', icon: 'flask' },
-} satisfies Record<string, { label: string; family: string; icon: IconName }>;
+  grafico: { label: 'Gráfico editável', icon: 'chart' },
+  calculadora: { label: 'Calculadora', icon: 'tune' },
+  divisao: { label: 'Divisão de conta', icon: 'person' },
+  comparacao: { label: 'Comparação', icon: 'layers' },
+  mapa: { label: 'Mapa de lugares', icon: 'globe' },
+  diagrama: { label: 'Diagrama', icon: 'map' },
+  quiz: { label: 'Quiz', icon: 'lamp' },
+  painel: { label: 'Formulário', icon: 'practice' },
+  miniapp: { label: 'Miniapp', icon: 'flask' },
+} satisfies Record<string, { label: string; icon: IconName }>;
 export type ToolName = keyof typeof kinds;
+export const toolNames = Object.keys(kinds) as ToolName[];
+export const isToolName = (name: unknown): name is ToolName =>
+  typeof name === 'string' && Object.hasOwn(kinds, name);
 
-// Only offer the chosen capability. Simple chat, research and teacher tools do
-// not opt into interpreting JSON or function calls just because a model sends one.
-export function requestedTool(ask: string): ToolName | undefined {
-  const q = ask.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  if (/\b(?:so|apenas|somente) (?:em )?texto\b|\bsem interface\b/.test(q)) return;
-  if (/\b(?:mini[- ]?app|mini[- ]?aplicativo|simulador)(?:s|es)?\b/.test(q)) return 'miniapp';
-  if (/\b(?:painel|ficha|cartao|checklist) interativ[oa]\b|\ba2ui\b/.test(q)) return 'painel';
-  if (/\bcalculadora\b/.test(q)) return 'calculadora';
-  if (/\bgraficos? (?:de barras|interativ[oa]s?)\b|\b(?:um|o|num|em) grafico\b/.test(q))
-    return 'grafico';
-}
+// A policy for the model, not a classifier of words in the person's question.
+export const interfaceInstruction =
+  ' Se houver suporte a ferramentas ou JSON, decida pelo objetivo, sem esperar um nome: crie uma interface para explorar, ajustar ou praticar. Use miniapp para lógica própria e dê um resumo útil. Se bastar explicar, faltar informação ou não houver suporte, use prosa. Não invente medidas.';
 
-// The same instructions appear in Contexto and in the submitted messages.
-const common = 'titulo (até 80 caracteres) e resumo (uma frase, até 320 caracteres)';
+// Also describes the compact wire contract for workers that only support JSON.
 export const instructions: Record<ToolName, string> = {
-  grafico: `${common}, unidade e dados: 2 a 8 itens {rotulo,valor} com valores não negativos. Use só números fornecidos ou explicitamente ilustrativos.`,
-  calculadora: `${common}, a e b numéricos, operacao: somar, subtrair, multiplicar ou dividir.`,
-  painel: `${common}, components: lista A2UI v0.9 de 2 a 16 nós. Cada nó tem id e component. Card tem children (lista de ids). Text tem text. TextField e CheckBox têm label. Button tem label e reveal (pista que alterna localmente). Comece em Card de id root; cada filho pertence a um só pai.`,
-  miniapp: `${common}, html, css, js. HTML é um fragmento sem URLs, scripts, estilos ou atributos de evento. Use p, div, span, strong, label, input (number/range/text), button e um output. Dê id aos controles e label acessível aos inputs. CSS: regras simples de cor, fonte e espaçamento, sem funções, URLs ou @regras. JS isolado: declare function atualizar(acao, campos) que retorna uma string para o output. acao é "inicio" ou o id do controle; campos contém valores dos inputs como strings. Sem DOM, rede ou bibliotecas.`,
-};
-export const toolInstruction = (kind: ToolName) =>
-  `\nFormato solicitado: ${kind}. Se a ferramenta ${kind} for oferecida, chame-a uma vez ou responda em texto se faltar informação. Se response_format for JSON, devolva apenas um objeto JSON com os argumentos, ou {"texto":"sua explicação"}. Sem nenhum desses recursos, responda em prosa, não em JSON. Argumentos: ${instructions[kind]} Não inclua dados pessoais nem invente medições.`;
-
-export const prompts: Record<ToolName, string> = {
   grafico:
-    'Monte um gráfico de barras com estas medidas ilustrativas de sombra: 8h, 96 cm; 10h, 48 cm; 12h, 18 cm; 14h, 39 cm; 16h, 78 cm.',
-  calculadora: 'Crie uma calculadora para uma escala em que 1 cm representa 25 m. Comece com 4 cm.',
+    'Barras editáveis. unidade e dados: 2–8 {rotulo,valor}; use medidas fornecidas ou identificadas como ilustrativas.',
+  calculadora:
+    'Conta simples. a, b numéricos e operacao: somar, subtrair, multiplicar ou dividir. Para outras fórmulas use miniapp.',
+  divisao:
+    'Rateio ajustável em reais. total (R$), pessoas (1–100), servico (0–100%; 0 se não informado). Até duas casas decimais.',
+  comparacao:
+    'Tabela lado a lado. opcoes: 2–4 nomes; linhas: 1–8 {criterio,valores}, uma string por opção na mesma ordem.',
+  mapa: 'Mapa geográfico local sem navegação. pontos: 1–8 {nome,latitude,longitude,descricao}; coordenadas em graus. Não invente endereços nem solicite a localização da pessoa.',
+  diagrama:
+    'Relações dirigidas. etapas: 2–8 {nome,descricao}; ligacoes: 1–12 {de,para} com números de etapa começando em 1.',
+  quiz: 'Prática com devolutiva local. perguntas: 1–6 {enunciado,opcoes,correta,explicacao}; 2–4 alternativas em texto, correta é o número da opção começando em 1.',
   painel:
-    'Monte uma ficha interativa para investigar por que a sombra de uma estaca muda durante o dia. Inclua um campo de hipótese e uma pista.',
+    'Formulário A2UI. components: 2–16 nós com id e component. Card tem children (ids), Text tem text, TextField e CheckBox têm label, Button tem label e reveal (pista). Raiz Card de id root; cada filho pertence a um só pai.',
   miniapp:
-    'Crie um miniapp de ritmo com um controle de 40 a 160 batidas por minuto. Mostre o intervalo em segundos entre os pulsos.',
+    'Simulação ou calculadora personalizada. html: fragmento com label, input (number/range/text), button e um output. Controles têm id; inputs têm rótulo acessível. css: vazio ou regras simples sem funções. js: function atualizar(acao, campos) retorna uma string, ou {texto,desenho} para uma simulação visual. desenho: até 32 formas no plano 200×100 com cor verde/azul/ouro/uva: {forma:"linha",x1,y1,x2,y2,cor}, {forma:"circulo",x,y,r,cor} ou {forma:"retangulo",x,y,largura,altura,cor}. acao é "inicio" ou o id; campos contém os valores dos inputs como strings. Sem DOM, rede, URLs, scripts no HTML ou bibliotecas.',
 };
+export const jsonGuide =
+  'Neste envio responda em JSON: {"texto":"resposta"} para prosa, ou {"tool":"nome","props":{...}} para uma interface. Em props inclua titulo (até 80 caracteres), resumo (uma explicação útil, até 320 caracteres) e os campos do tipo escolhido:\n' +
+  toolNames.map((name) => `${name}: ${instructions[name]}`).join('\n') +
+  '\n';

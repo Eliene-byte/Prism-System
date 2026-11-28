@@ -1,4 +1,3 @@
-import { kinds, type ToolName } from './generative/kinds';
 import { readView, type View } from './generative/schema';
 import { modeOfRecord, type AIMode } from './aiMode';
 import { readArtifact, record, words, type Artifact } from './artifacts';
@@ -14,7 +13,6 @@ type Common = { ask: string; reply: string; aiMode: AIMode; device: boolean; sch
 type ChatInfo = {
   folio?: Folio;
   view?: View;
-  textFor?: ToolName;
   approach?: Approach;
   readings?: Readings;
 };
@@ -50,9 +48,6 @@ export function readTurn(x: unknown): Turn | null {
   const readings = readReadings(x.readings);
   const info: ChatInfo = {
     ...(folio ? { folio } : {}),
-    ...(typeof x.textFor === 'string' && Object.hasOwn(kinds, x.textFor)
-      ? { textFor: x.textFor as ToolName }
-      : {}),
     ...(typeof x.approach === 'string' && Object.hasOwn(approaches, x.approach)
       ? { approach: x.approach as Approach }
       : {}),

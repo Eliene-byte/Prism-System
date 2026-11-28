@@ -1,6 +1,5 @@
 import { pageChars } from './output/limits';
 import type { View } from './generative/schema';
-import type { ToolName } from './generative/kinds';
 import type { ToolProgress } from './generative/stream';
 import type { ChatCatalogue } from './modelRoute';
 import { reviewPortuguese } from './portuguese';
@@ -58,7 +57,7 @@ export async function answerInquiry({
   messages,
   priorities,
   catalogue,
-  tool,
+  interfaces,
   onShape,
   aiMode,
   plan,
@@ -71,7 +70,7 @@ export async function answerInquiry({
   messages: AIMessage[];
   priorities?: number[];
   catalogue: ChatCatalogue;
-  tool?: ToolName;
+  interfaces: boolean;
   onShape?: (shape: ToolProgress) => void;
   aiMode: AIMode;
   plan: Inquiry;
@@ -96,10 +95,7 @@ export async function answerInquiry({
     const answer = await complete(input, signal, {
       chat: { catalogue, priorities, progress },
       page,
-      offer:
-        !page && !grounded && tool
-          ? await (await import('./generative/tools')).offer(tool)
-          : undefined,
+      interfaces: interfaces && !page && !compact && !grounded,
       onShape,
       aiMode,
       budget: compact ? 'compact' : 'standard',

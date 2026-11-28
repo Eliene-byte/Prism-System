@@ -3,10 +3,15 @@ import { renderGenerativeUI, type GenerativeUIComponent } from '@assistant-ui/ge
 import { chart, calculator, type PropsOf, type View } from './schema';
 
 const format = new Intl.NumberFormat('pt-BR', { maximumSignificantDigits: 9 });
-function Chart({ dados, unidade }: PropsOf<'grafico'>) {
+function Chart({ dados: original, unidade }: PropsOf<'grafico'>) {
   const [table, setTable] = useState(false),
-    [index, select] = useState(0);
-  const top = Math.max(...dados.map((x) => x.valor)) || 1;
+    [index, select] = useState(0),
+    [values, edit] = useState(() => original.map((d) => String(d.valor)));
+  const dados = original.map((d, i) => ({ rotulo: d.rotulo, valor: Number(values[i]) }));
+  const valid = (s: string) =>
+    s.trim() !== '' && Number.isFinite(Number(s)) && Math.abs(Number(s)) <= 1e9;
+  const low = Math.min(0, ...dados.map((d) => d.valor)),
+    span = Math.max(0, ...dados.map((d) => d.valor)) - low || 1;
   return (
     <>
       <div className="gen-plot-tools">
@@ -14,17 +19,22 @@ function Chart({ dados, unidade }: PropsOf<'grafico'>) {
           Medida · <b>{unidade}</b>
         </span>
         <div className="gen-switch" role="group" aria-label="Visualização dos dados">
-          <button type="button" aria-pressed={!table} onClick={() => setTable(false)}>
+          <button
+            type="button"
+            disabled={!values.every(valid)}
+            aria-pressed={!table}
+            onClick={() => setTable(false)}
+          >
             Barras
           </button>
           <button type="button" aria-pressed={table} onClick={() => setTable(true)}>
-            Tabela
+            Editar valores
           </button>
         </div>
       </div>
       {table ? (
         <table className="gen-table">
-          <caption className="sr-only">Dados do gráfico</caption>
+          <caption>Altere os valores e volte a Barras para comparar.</caption>
           <thead>
             <tr>
               <th scope="col">Categoria</th>
@@ -35,7 +45,19 @@ function Chart({ dados, unidade }: PropsOf<'grafico'>) {
             {dados.map((d, i) => (
               <tr key={i}>
                 <th scope="row">{d.rotulo}</th>
-                <td>{format.format(d.valor)}</td>
+                <td>
+                  <input
+                    type="number"
+                    step="any"
+                    min={-1e9}
+                    max={1e9}
+                    aria-label={`Valor de ${d.rotulo} (${unidade})`}
+                    aria-invalid={!valid(values[i])}
+                    value={values[i]}
+                    onChange={(e) => edit(values.map((s, j) => (j === i ? e.target.value : s)))}
+                  />
+                  {!valid(values[i]) && <small>Use um número entre −1 bilhão e 1 bilhão.</small>}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -56,8 +78,16 @@ function Chart({ dados, unidade }: PropsOf<'grafico'>) {
                 aria-pressed={i === index}
                 onClick={() => select(i)}
               >
-                <span className="gen-column">
-                  <i style={{ height: `${(d.valor / top) * 100}%` }} />
+                <span
+                  className="gen-column"
+                  style={{ '--zero': `${(-low / span) * 100}%` } as CSSProperties}
+                >
+                  <i
+                    style={{
+                      height: `${(Math.abs(d.valor) / span) * 100}%`,
+                      bottom: `${((Math.min(0, d.valor) - low) / span) * 100}%`,
+                    }}
+                  />
                 </span>
                 <span>{d.rotulo}</span>
               </button>

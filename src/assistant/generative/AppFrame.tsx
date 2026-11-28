@@ -4,14 +4,22 @@ import { record } from '../artifacts';
 import { checkDocument } from './miniDocument';
 import type { PropsOf } from './schema';
 import bridge from './miniFrame.js?raw';
+import { Drawing, readResult, type Scene } from './Scene';
 
 const version = '2026-01-26';
 const style = `*{box-sizing:border-box}html{color:#23382d;background:#f8faf5;font:16px/1.5 system-ui}body{margin:0;padding:16px}fieldset{border:0;padding:0;margin:0;min-width:0}p,h2,h3{margin:0 0 .6em}h2,h3{font-size:1.2rem}input,button{font:inherit;accent-color:#315c49;max-width:100%}label,output{display:block}label{margin:.5em 0}input:not([type=range]),button,output{padding:6px 10px;border:1px solid #a8bbb0;border-radius:6px}button{background:white;cursor:pointer}output{margin-top:12px;min-height:38px;color:#244d39;overflow-wrap:anywhere} :focus-visible{outline:3px solid #385f88;outline-offset:2px}`;
 type Change = { action: string; fields: Record<string, unknown> };
 
-export default function AppFrame({ app }: { app: PropsOf<'miniapp'> }) {
-  const [running, run] = useState(false),
-    [error, fail] = useState(false);
+export default function AppFrame({
+  app,
+  autoStart,
+}: {
+  app: PropsOf<'miniapp'>;
+  autoStart: boolean;
+}) {
+  const [running, run] = useState(autoStart),
+    [error, fail] = useState(false),
+    [scene, draw] = useState<Scene>();
   const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     if (!running || !frame.current) return;
@@ -54,11 +62,20 @@ export default function AppFrame({ app }: { app: PropsOf<'miniapp'> }) {
           ready = true;
           if (stage >= 2) clearTimeout(timer);
           pump();
-        } else if (working && typeof data?.text === 'string' && data.text.length <= 1000) {
+        } else if (working && typeof data?.result === 'string') {
           working = false;
           clearTimeout(timer);
-          post({ method: 'prisma/resultado', params: { text: data.text } });
-          pump();
+          try {
+            const output = readResult(data.result);
+            draw(typeof output === 'string' ? undefined : output);
+            post({
+              method: 'prisma/resultado',
+              params: { text: typeof output === 'string' ? output : output.texto },
+            });
+            pump();
+          } catch {
+            stop();
+          }
         } else stop();
       };
       receive = (e) => {
@@ -96,6 +113,15 @@ export default function AppFrame({ app }: { app: PropsOf<'miniapp'> }) {
           });
         } else if (
           stage === 2 &&
+          method === 'ui/notifications/size-changed' &&
+          record(params) &&
+          typeof params.height === 'number' &&
+          Number.isFinite(params.height)
+        ) {
+          // Size only this frame. The opaque view cannot resize the chat or the page.
+          el.style.height = `${Math.min(360, Math.max(96, Math.ceil(params.height)))}px`;
+        } else if (
+          stage === 2 &&
           method === 'prisma/interagir' &&
           record(params) &&
           record(params.fields) &&
@@ -131,6 +157,7 @@ export default function AppFrame({ app }: { app: PropsOf<'miniapp'> }) {
   }, [app, running]);
   return (
     <div className="gen-app">
+      {running && scene && <Drawing scene={scene} />}
       {running ? (
         <iframe
           ref={frame}
@@ -140,8 +167,8 @@ export default function AppFrame({ app }: { app: PropsOf<'miniapp'> }) {
         />
       ) : (
         <p>
-          <Icon name="shield" size={16} /> O código roda só quando você abre. Não tem acesso à rede,
-          à escola ou à conversa.
+          <Icon name="shield" size={16} /> Miniapp parado. Você pode abri-lo aqui, sem acesso à
+          rede, à escola ou à conversa.
         </p>
       )}
       {error && (
@@ -154,6 +181,7 @@ export default function AppFrame({ app }: { app: PropsOf<'miniapp'> }) {
         className="gen-action"
         onClick={() => {
           fail(false);
+          draw(undefined);
           run(!running);
         }}
       >

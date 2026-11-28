@@ -30,7 +30,9 @@ export function OutputSettings({
           <Icon name="talk" size={21} />
           <span>
             <b>Resposta direta</b>
-            <small>Converse como de costume, com pesquisa e bancada quando fizer sentido.</small>
+            <small>
+              Converse normalmente. A IA pode incluir uma interface na própria mensagem.
+            </small>
           </span>
         </button>
         <button type="button" aria-pressed={choice === 'page'} onClick={() => change('page')}>

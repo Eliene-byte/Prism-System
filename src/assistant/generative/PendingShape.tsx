@@ -1,10 +1,10 @@
 import { renderGenerativeUI, type GenerativeUIComponent } from '@assistant-ui/generative-ui/react';
 import { z } from 'zod';
-import { kinds } from './kinds';
+import { kinds, toolNames } from './kinds';
 import { silhouettes, type ToolProgress } from './stream';
 
 const structure = z.object({
-  name: z.enum(['grafico', 'calculadora', 'painel', 'miniapp']),
+  name: z.enum(toolNames),
   slots: z.number().int().min(0).max(8),
   blocks: z.array(z.enum(silhouettes)).max(8).optional(),
 });

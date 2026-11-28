@@ -8,7 +8,7 @@ export const chart = z.strictObject({
   ...heading,
   unidade: text(24),
   dados: z
-    .array(z.strictObject({ rotulo: text(45), valor: number.nonnegative() }))
+    .array(z.strictObject({ rotulo: text(45), valor: number }))
     .min(2)
     .max(8),
 });
@@ -38,7 +38,63 @@ export const app = z.strictObject({
   css: z.string().max(1000),
   js: text(2200),
 });
-export const schemas = { grafico: chart, calculadora: calculator, painel: panel, miniapp: app };
+const index = z.number().int().min(1);
+const place = { nome: text(60), descricao: text(240) };
+export const schemas = {
+  grafico: chart,
+  calculadora: calculator,
+  divisao: z.strictObject({
+    ...heading,
+    total: z.number().min(0).max(1e7).multipleOf(0.01),
+    pessoas: index.max(100),
+    servico: z.number().min(0).max(100).multipleOf(0.01),
+  }),
+  comparacao: z.strictObject({
+    ...heading,
+    opcoes: z.array(text(60)).min(2).max(4),
+    linhas: z
+      .array(z.strictObject({ criterio: text(60), valores: z.array(text(160)).min(2).max(4) }))
+      .min(1)
+      .max(8),
+  }),
+  mapa: z.strictObject({
+    ...heading,
+    pontos: z
+      .array(
+        z.strictObject({
+          ...place,
+          latitude: z.number().min(-90).max(90),
+          longitude: z.number().min(-180).max(180),
+        }),
+      )
+      .min(1)
+      .max(8),
+  }),
+  diagrama: z.strictObject({
+    ...heading,
+    etapas: z.array(z.strictObject(place)).min(2).max(8),
+    ligacoes: z
+      .array(z.strictObject({ de: index.max(8), para: index.max(8) }))
+      .min(1)
+      .max(12),
+  }),
+  quiz: z.strictObject({
+    ...heading,
+    perguntas: z
+      .array(
+        z.strictObject({
+          enunciado: text(220),
+          opcoes: z.array(text(100)).min(2).max(4),
+          correta: index.max(4),
+          explicacao: text(240),
+        }),
+      )
+      .min(1)
+      .max(6),
+  }),
+  painel: panel,
+  miniapp: app,
+} satisfies Record<ToolName, z.ZodObject>;
 export type View = { [K in ToolName]: { tool: K; props: z.infer<(typeof schemas)[K]> } }[ToolName];
 export type PropsOf<K extends ToolName> = Extract<View, { tool: K }>['props'];
 export const badView = () =>
@@ -66,5 +122,19 @@ export function readView(tool: unknown, raw: unknown): View {
   if (!parsed.success || JSON.stringify(parsed.data).length > maxArgs) throw badView();
   const view = { tool, props: parsed.data } as View;
   if (view.tool === 'painel' && !validTree(view.props.components)) throw badView();
+  if (
+    view.tool === 'comparacao' &&
+    view.props.linhas.some((l) => l.valores.length !== view.props.opcoes.length)
+  )
+    throw badView();
+  if (
+    view.tool === 'diagrama' &&
+    view.props.ligacoes.some(
+      (l) => l.de === l.para || Math.max(l.de, l.para) > view.props.etapas.length,
+    )
+  )
+    throw badView();
+  if (view.tool === 'quiz' && view.props.perguntas.some((q) => q.correta > q.opcoes.length))
+    throw badView();
   return view;
 }

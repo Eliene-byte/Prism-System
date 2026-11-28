@@ -13,7 +13,7 @@ import type { AIMessage } from '../src/assistant/provider';
 import type { ChatTurn } from '../src/assistant/turn';
 import type { Evidence } from '../src/trail/evidence';
 import { topics } from '../src/assistant/study';
-import { examples } from '../src/assistant/generative/examples';
+import { examples } from './fixtures/interfaces';
 import { example } from '../src/assistant/artifacts';
 
 const id = 'd8f6ee29-057c-4821-b126-37925a2575b6',

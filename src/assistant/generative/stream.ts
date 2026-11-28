@@ -5,7 +5,7 @@ import {
   type ToolCallStartEvent,
 } from '@ag-ui/core';
 import { parsePartialJson } from 'ai';
-import type { ToolName } from './kinds';
+import { isToolName, type ToolName } from './kinds';
 import { maxArgs, schemas } from './schema';
 import { record } from '../artifacts';
 
@@ -21,13 +21,16 @@ export const validCallId = (v: unknown): v is string =>
 
 // A projection shared by native tool calls and json_object content deltas. Raw
 // labels, values and code stay off-screen until the entire choice is accepted.
-export function projectStructure(expected: ToolName, onShape?: (p: ToolProgress) => void) {
+export function projectStructure(onShape?: (p: ToolProgress) => void) {
   let shown = '';
-  return async (json: string) => {
+  return async (json: string, nativeName?: ToolName) => {
     if (!onShape) return;
     // Only structural counts cross into the pending UX, never text, numbers,
     // field content, partial HTML or JS. Only local catalog silhouettes can appear.
-    const { value } = await parsePartialJson(json);
+    const { value: partial } = await parsePartialJson(json);
+    const expected = nativeName ?? (record(partial) ? partial.tool : undefined);
+    if (!isToolName(expected)) return;
+    const value = nativeName ? partial : record(partial) ? partial.props : undefined;
     const count = record(value)
       ? expected === 'grafico' && Array.isArray(value.dados)
         ? value.dados.length
@@ -47,7 +50,7 @@ export function projectStructure(expected: ToolName, onShape?: (p: ToolProgress)
             )
             .slice(0, 8)
         : undefined;
-    const signature = `${slots}:${blocks?.join(',') ?? ''}`;
+    const signature = `${expected}:${slots}:${blocks?.join(',') ?? ''}`;
     if (slots && signature !== shown) {
       shown = signature;
       onShape({ name: expected, slots, ...(blocks ? { blocks } : {}) });
@@ -57,20 +60,20 @@ export function projectStructure(expected: ToolName, onShape?: (p: ToolProgress)
 
 // One negotiated call. Translate wire deltas to AG-UI start/args/end. Keep
 // argument values private until finish + [DONE] + validation + permission check.
-export function toolStream(expected: ToolName, onShape?: (p: ToolProgress) => void) {
-  const project = projectStructure(expected, onShape);
+export function toolStream(onShape?: (p: ToolProgress) => void) {
+  const project = projectStructure(onShape);
   let call: Call | undefined,
     ended = false,
     seen = 0;
   function apply(event: ToolEvent) {
     if (ended) throw invalid();
     if (event.type === EventType.TOOL_CALL_START) {
-      if (call || event.toolCallName !== expected || !validCallId(event.toolCallId))
+      if (call || !isToolName(event.toolCallName) || !validCallId(event.toolCallId))
         throw invalid();
       call = {
         id: event.toolCallId,
         type: 'function',
-        function: { name: expected, arguments: '' },
+        function: { name: event.toolCallName, arguments: '' },
       };
     } else if (!call || event.toolCallId !== call.id) throw invalid();
     else if (event.type === EventType.TOOL_CALL_END) ended = true;
@@ -91,9 +94,9 @@ export function toolStream(expected: ToolName, onShape?: (p: ToolProgress) => vo
       )
         throw invalid();
       if (!call) {
-        if (!validCallId(d.id) || d.type !== 'function' || d.function.name !== expected)
+        if (!validCallId(d.id) || d.type !== 'function' || !isToolName(d.function.name))
           throw invalid();
-        apply({ type: EventType.TOOL_CALL_START, toolCallId: d.id, toolCallName: expected });
+        apply({ type: EventType.TOOL_CALL_START, toolCallId: d.id, toolCallName: d.function.name });
       } else if (d.id != null || d.type != null || d.function.name != null) throw invalid(); // A continuation supplies argument fragments, not a second start.
       if (d.function.arguments != null) {
         if (typeof d.function.arguments !== 'string') throw invalid();
@@ -103,7 +106,7 @@ export function toolStream(expected: ToolName, onShape?: (p: ToolProgress) => vo
           delta: d.function.arguments,
         });
       }
-      await project(call!.function.arguments);
+      await project(call!.function.arguments, call!.function.name as ToolName);
     },
     close() {
       if (!call) return undefined;

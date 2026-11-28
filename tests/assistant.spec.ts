@@ -13,7 +13,7 @@ const origin = 'https://oai.aihorde.net/v1',
     x_horde: { workers: 1 },
     context_length: 8192,
     top_provider: { max_completion_tokens: 512 },
-    supported_parameters: ['response_format'],
+    supported_parameters: ['response_format', 'tools'],
   };
 const reply = (content: string) => ({
   model: card.id,

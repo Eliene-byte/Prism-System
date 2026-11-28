@@ -1,4 +1,5 @@
-import type { Offer } from './generative/tools';
+import { isToolName, jsonGuide } from './generative/kinds';
+import type { interfaceTools } from './generative/tools';
 import type { ToolProgress } from './generative/stream';
 import type { View } from './generative/schema';
 import type { AIMode } from './aiMode';
@@ -16,7 +17,7 @@ export async function complete(
   signal: AbortSignal,
   options: Policy & {
     chat?: { catalogue: ChatCatalogue; priorities?: number[]; progress: (s: string) => void };
-    offer?: Offer;
+    interfaces?: boolean;
     onShape?: (shape: ToolProgress) => void;
     completeAtLimit?: (content: string) => boolean;
     onDispatch?: () => void;
@@ -68,25 +69,35 @@ export async function complete(
     }
   }
   const chat = options.chat,
-    offer = chat && options.offer,
-    toolChars = offer ? JSON.stringify(offer.definition).length : 0;
-  const textLimit = chat && options.page && !offer ? pageChars : ordinaryChars;
+    interfaces = !!(chat && options.interfaces && !options.page && options.budget !== 'compact');
+  let catalogue: Awaited<ReturnType<typeof interfaceTools>> | undefined;
   const mandatory = chat?.priorities?.length ? [messages[0], messages.at(-1)!] : messages;
-  if (mandatory.reduce((sum, m) => sum + m.content.length, offer ? 160 : 0) > maxInputChars)
+  if (mandatory.reduce((sum, m) => sum + m.content.length, 0) > maxInputChars)
     throw new Error(
       'O envio ficou longo demais. Reduza a mensagem ou desmarque as fontes opcionais.',
     );
-  await options.verify?.();
   signal.throwIfAborted();
   const cached = chat?.catalogue.read();
-  const fit = (cards: ReturnType<typeof readCards>) =>
-    fitRoute(cards, messages, options, !!chat, toolChars, chat?.priorities);
-  let envelope = cached && fit(cached);
+  const fit = async (cards: ReturnType<typeof readCards>) => {
+    // No SDK, schema serialization or JSON guide on the wire for a prose-only worker.
+    if (interfaces && cards.some((c) => c.tools))
+      catalogue = await (await import('./generative/tools')).interfaceTools();
+    return fitRoute(
+      cards,
+      messages,
+      options,
+      !!chat,
+      catalogue?.chars ?? 0,
+      chat?.priorities,
+      interfaces ? jsonGuide.length : 0,
+    );
+  };
+  let envelope = cached && (await fit(cached));
   if (!envelope) {
-    // A longer follow-up can outgrow all cached cards. Refresh the public list
-    // once if needed; no prompt has left the browser at this point.
+    await options.verify?.();
+    signal.throwIfAborted();
     const cards = readCards((await json(await request('/models')))?.data);
-    envelope = fit(cards);
+    envelope = await fit(cards);
     if (!envelope) {
       chat?.catalogue.clear();
       throw new ProviderUnavailable(
@@ -94,46 +105,38 @@ export async function complete(
       );
     }
     chat?.catalogue.keep(cards);
-    // The catalogue request is a network boundary: verify again immediately
-    // before sending. With a warm catalogue we just performed this check.
-    signal.throwIfAborted();
-    await options.verify?.();
   }
+  // Both capability loading and the catalogue can yield. Check access after
+  // fitting even on a warm catalogue, immediately before the single POST.
+  signal.throwIfAborted();
+  await options.verify?.();
   signal.throwIfAborted();
   options.onDispatch?.();
   const { route, input } = envelope;
   const ids = route.ids;
+  const structuredJson = interfaces && route.json;
+  const textLimit = chat && options.page ? pageChars : ordinaryChars + (structuredJson ? 80 : 0);
   const res = await request('/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Title': 'Sistema Prisma' },
     body: JSON.stringify({
       ...(ids.length === 1 ? { model: ids[0] } : { models: ids }),
-      messages: offer
-        ? [
-            {
-              ...input[0],
-              content:
-                input[0].content +
-                (route.tools
-                  ? `\nNeste envio, a ferramenta ${offer.name} está disponível.`
-                  : route.json
-                    ? '\nNeste envio, use o formato JSON de argumentos descrito acima.'
-                    : '\nNeste envio, o modelo não oferece ferramentas nem JSON: responda apenas em texto comum.'),
-            },
-            ...input.slice(1),
-          ]
+      messages: structuredJson
+        ? [{ ...input[0], content: jsonGuide + input[0].content }, ...input.slice(1)]
         : input,
       max_tokens: route.tokens,
       temperature: options.json && options.budget === 'standard' ? 0.55 : 0.2,
       horde: { availability_mode: 'fail_fast', trusted_workers: true, include_reasoning: false },
       ...(chat ? { stream: true } : {}),
-      ...(route.tools && offer ? { tools: [offer.definition] } : {}),
+      ...(route.tools && catalogue
+        ? { tools: catalogue.definitions, parallel_tool_calls: false }
+        : {}),
       ...(route.json ? { response_format: { type: 'json_object' } } : {}),
       ...(route.effort ? { reasoning_effort: route.effort } : {}),
     }),
   });
   const adapter =
-    offer && (route.tools || route.json) ? await import('./generative/stream') : undefined;
+    interfaces && (route.tools || route.json) ? await import('./generative/stream') : undefined;
   signal.throwIfAborted();
   const response =
     chat && res.headers.get('content-type')?.split(';')[0].trim() === 'text/event-stream'
@@ -141,19 +144,24 @@ export async function complete(
           res,
           signal,
           chat.progress,
-          offer && route.tools ? adapter?.toolStream(offer.name, options.onShape) : undefined,
-          offer && route.json ? adapter?.projectStructure(offer.name, options.onShape) : undefined,
+          route.tools ? adapter?.toolStream(options.onShape) : undefined,
+          structuredJson ? adapter?.projectStructure(options.onShape) : undefined,
           textLimit,
         )
       : await json(res);
   const choice = response?.choices?.[0],
     msg = choice?.message,
     content = msg?.content;
-  if (!ids.includes(response?.model) || !choice || (options.page && response.choices.length !== 1))
+  if (
+    !Array.isArray(response?.choices) ||
+    !ids.includes(response?.model) ||
+    !choice ||
+    ((options.page || interfaces) && response.choices.length !== 1)
+  )
     throw new Error('A resposta não corresponde ao modelo solicitado. Nada foi substituído.');
   if (choice.finish_reason === 'content_filter' || msg?.refusal)
     throw new Error('O provedor não liberou esse conteúdo. Nada foi substituído.');
-  if (offer && route.tools && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
+  if (route.tools && catalogue && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
     const call = msg.tool_calls[0];
     if (
       response.choices.length !== 1 ||
@@ -163,7 +171,7 @@ export async function complete(
       !['tool_calls', 'length'].includes(choice.finish_reason) ||
       !adapter?.validCallId(call?.id) ||
       call.type !== 'function' ||
-      call.function?.name !== offer.name ||
+      !isToolName(call.function?.name) ||
       typeof call.function.arguments !== 'string' ||
       call.function.arguments.length > 6000 ||
       (content != null && (typeof content !== 'string' || content.length > 6000))
@@ -179,7 +187,7 @@ export async function complete(
     } catch {
       throw Error('A ferramenta recebeu argumentos JSON incompletos. Nada foi executado.');
     }
-    const view = await offer.decode(args);
+    const view = await (await import('./generative/tools')).decodeView(call.function.name, args);
     return { aiMode: options.aiMode, content: view.props.resumo, view };
   }
   if (
@@ -204,7 +212,7 @@ export async function complete(
     throw new OutputBudgetError('O modelo terminou sem texto visível. Seu pedido foi preservado.');
   if (typeof content !== 'string' || content.length > textLimit)
     throw new Error('A resposta tem formato ou tamanho incompatível. Nada foi substituído.');
-  if (offer && route.json) {
+  if (structuredJson) {
     const raw = parseModelJson(content);
     if (
       raw &&
@@ -212,10 +220,21 @@ export async function complete(
       'texto' in raw &&
       Object.keys(raw).length === 1 &&
       typeof raw.texto === 'string' &&
+      raw.texto.length <= ordinaryChars &&
       raw.texto.trim()
     )
       return { aiMode: options.aiMode, content: raw.texto.trim() };
-    const view = await offer.decode(raw);
+    if (
+      !raw ||
+      typeof raw !== 'object' ||
+      !('tool' in raw) ||
+      !('props' in raw) ||
+      Object.keys(raw).length !== 2
+    )
+      throw Error(
+        'A interface recebida não corresponde ao formato solicitado. Nada foi executado.',
+      );
+    const view = await (await import('./generative/tools')).decodeView(raw.tool, raw.props);
     return { aiMode: options.aiMode, content: view.props.resumo, view };
   }
   return { aiMode: options.aiMode, content: content.trim() };

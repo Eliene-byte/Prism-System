@@ -18,11 +18,12 @@ class ViewBoundary extends Component<{ children: ReactNode }, { failed: boolean 
     );
   }
 }
-const editions = { grafico: '01', calculadora: '02', painel: '03', miniapp: '04' };
+const Interaction = lazy(() => import('./Interaction'));
+const Spatial = lazy(() => import('./Spatial'));
 // A store update revalidates history, creating fresh object identities. Don't
 // reset an open exercise (or restart a VM) on an unrelated completed reply.
 export const ViewCard = memo(
-  function ViewCard({ view }: { view: View }) {
+  function ViewCard({ view, autoStart = false }: { view: View; autoStart?: boolean }) {
     const meta = kinds[view.tool];
     return (
       <section
@@ -35,20 +36,24 @@ export const ViewCard = memo(
             <Icon name={meta.icon} size={21} />
           </span>
           <div>
-            <span className="gen-eyebrow">{meta.family}</span>
+            <span className="gen-eyebrow">{meta.label}</span>
             <h3>{view.props.titulo}</h3>
           </div>
-          <small aria-hidden="true">FIG. {editions[view.tool]}</small>
+          <small>Aqui no chat</small>
         </header>
         <div className="gen-interior">
-          <ViewBoundary>
+          <ViewBoundary key={JSON.stringify(view)}>
             <Suspense fallback={<p role="status">Abrindo a interface…</p>}>
               {view.tool === 'painel' ? (
                 <Surface {...view.props} />
               ) : view.tool === 'miniapp' ? (
-                <AppFrame app={view.props} />
-              ) : (
+                <AppFrame app={view.props} autoStart={autoStart} />
+              ) : view.tool === 'grafico' || view.tool === 'calculadora' ? (
                 <Controlled view={view} />
+              ) : view.tool === 'mapa' || view.tool === 'diagrama' ? (
+                <Spatial view={view} />
+              ) : (
+                <Interaction view={view} />
               )}
             </Suspense>
           </ViewBoundary>

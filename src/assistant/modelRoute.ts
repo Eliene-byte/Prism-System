@@ -67,29 +67,41 @@ export function readCards(raw: unknown): Card[] {
     ];
   });
 }
-export function selectRoute(cards: Card[], input: number, p: Policy, chat: boolean, toolChars = 0) {
+export function selectRoute(
+  cards: Card[],
+  input: number,
+  p: Policy,
+  chat: boolean,
+  toolChars = 0,
+  jsonChars = 0,
+) {
   const fast = p.aiMode === 'rapido',
     pro = p.aiMode === 'pro';
-  function outputTarget() {
+  function outputTarget(structured: boolean) {
     if (!chat) return p.budget === 'standard' && !fast ? 1024 : 512;
-    if (toolChars) return fast ? 512 : pro ? 1024 : 768;
+    if (structured) return fast ? 512 : pro ? 1536 : 1024;
     if (fast && p.budget === 'compact') return 200;
     if (p.page && p.budget !== 'compact') return fast ? 768 : pro ? 3072 : 2048;
     if (fast || p.budget === 'compact') return 256; // One complete idea, up to 45 words.
     if (pro) return 1024;
     return p.effort === 'low' ? 768 : 512; // Room for analysis or source citations when needed.
   }
-  const wanted = outputTarget();
-  const budgetWith = (c: Card, extra = 0) =>
-    Math.floor(Math.min(wanted, c.output, c.context - input - extra));
-  const descriptorTokens = Math.ceil(toolChars / 2);
-  const formatTier = (c: Card) =>
-    toolChars && c.tools && budgetWith(c, descriptorTokens) >= 200
-      ? 2
-      : toolChars || p.json
-        ? Number(c.json)
-        : 0;
-  const budget = (c: Card) => budgetWith(c, formatTier(c) === 2 ? descriptorTokens : 0);
+  const room = (c: Card, chars: number) =>
+    Math.min(c.output, c.context - input - Math.ceil(chars / 2));
+  const formatTier = (c: Card) => {
+    if (toolChars && c.tools && room(c, toolChars) >= 200) return 2;
+    if ((jsonChars || p.json) && c.json && room(c, jsonChars) >= 200) return 1;
+    return 0;
+  };
+  const budget = (c: Card) => {
+    const tier = formatTier(c);
+    return Math.floor(
+      Math.min(
+        outputTarget(!!tier && chat),
+        room(c, tier === 2 ? toolChars : tier === 1 ? jsonChars : 0),
+      ),
+    );
+  };
   // Beyond this tier, a still bigger context need not mean a longer wait for Pro.
   const contextTier = (c: Card) => (chat ? Math.min(c.context, 32768) : c.context);
   const ranked = cards
@@ -148,17 +160,25 @@ export function fitRoute(
   chat: boolean,
   toolChars: number,
   priorities?: number[],
+  jsonChars = 0,
 ) {
   const attempt = (input: AIMessage[]) => {
-    const size = input.reduce((n, m) => n + m.content.length, toolChars ? 160 : 0);
+    const size = input.reduce((n, m) => n + m.content.length, 0);
     if (size > maxInputChars) return null;
     const tokens = Math.ceil(size / 2) + input.length * 4 + 16;
-    const route = selectRoute(cards, tokens, p, chat, toolChars);
+    const route = selectRoute(
+      cards,
+      tokens,
+      p,
+      chat,
+      toolChars,
+      size + jsonChars <= maxInputChars ? jsonChars : Infinity,
+    );
     return route && { route, input };
   };
   const full = attempt(messages);
   if (
-    (full && !p.page) ||
+    (full && !p.page && !toolChars && !jsonChars) ||
     !chat ||
     !priorities?.length ||
     messages.length !== 2 + priorities.length * 2 ||
@@ -177,18 +197,20 @@ export function fitRoute(
   ];
   let best = attempt(build());
   if (!best) return full;
-  // For a long-form request, don't fill almost the entire worker window
-  // with optional history. Keep at least 3/4 of the achievable page budget.
-  // Continuation's authorized origin + checkpoint pair has no priorities:
-  // it is mandatory and never enters this pruning path.
-  const reserve = p.page ? Math.ceil(best.route.tokens * 0.75) : 0;
-  if (full && full.route.tokens >= reserve) return full;
+  // Optional history must not displace a feasible interface contract, or
+  // consume nearly the entire budget for a page / structured answer.
+  // Folio checkpoints have no priorities and never enter this pruning path.
+  const visual = !!(toolChars || jsonChars) && (best.route.tools || best.route.json);
+  const reserve = p.page || visual ? Math.ceil(best.route.tokens * 0.75) : 0;
+  const fits = ({ route }: NonNullable<typeof best>) =>
+    route.tokens >= reserve && (!visual || route.tools || route.json);
+  if (full && fits(full)) return full;
   for (const { i } of priorities
     .map((weight, i) => ({ weight, i }))
     .sort((a, b) => b.weight - a.weight)) {
     selected.add(i);
     const plan = attempt(build());
-    if (plan && plan.route.tokens >= reserve) best = plan;
+    if (plan && fits(plan)) best = plan;
     else selected.delete(i);
   }
   return best;

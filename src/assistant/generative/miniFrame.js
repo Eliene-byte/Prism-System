@@ -21,6 +21,18 @@
       stage = 2;
       form.disabled = false;
       change('inicio');
+      if (typeof ResizeObserver === 'function') {
+        let previous = 0;
+        new ResizeObserver(() => {
+          const height = Math.min(
+            360,
+            Math.max(96, Math.ceil(document.body.getBoundingClientRect().height) + 2),
+          );
+          if (height !== previous)
+            send({ method: 'ui/notifications/size-changed', params: { height } });
+          previous = height;
+        }).observe(document.body);
+      }
     } else if (
       stage === 2 &&
       data.method === 'prisma/resultado' &&
@@ -42,7 +54,7 @@
     params: {
       protocolVersion: '2026-01-26',
       appCapabilities: {},
-      appInfo: { name: 'Bancada Prisma', version: '1' },
+      appInfo: { name: 'Chat Prisma', version: '1' },
     },
   });
 })();

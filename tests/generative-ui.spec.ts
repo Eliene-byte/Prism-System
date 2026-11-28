@@ -1,9 +1,10 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { examples } from '../src/assistant/generative/examples';
-import { prompts, type ToolName } from '../src/assistant/generative/kinds';
+import { examples } from './fixtures/interfaces';
+import { toolNames, jsonGuide, type ToolName } from '../src/assistant/generative/kinds';
+import { readResult } from '../src/assistant/generative/Scene';
 import { checkDocument } from '../src/assistant/generative/miniDocument';
 import { readView } from '../src/assistant/generative/schema';
-import { offer } from '../src/assistant/generative/tools';
+import { decodeView, interfaceTools } from '../src/assistant/generative/tools';
 import { projectStructure, toolStream } from '../src/assistant/generative/stream';
 import { readChatStream } from '../src/assistant/chatStream';
 import { readCards, selectRoute } from '../src/assistant/modelRoute';
@@ -73,16 +74,25 @@ async function mock(
 
 test('catálogo tipado, árvores fechadas, HTML inerte e degradação segura de um histórico antigo', async () => {
   for (const k of Object.keys(examples) as ToolName[]) {
-    const t = await offer(k);
-    expect(t.definition).toMatchObject({
+    const t = (await interfaceTools()).definitions.find((d) => d.function.name === k);
+    expect(t).toMatchObject({
       type: 'function',
       function: { name: k, parameters: { type: 'object', additionalProperties: false } },
     });
-    expect(await t.decode(examples[k].props)).toEqual(examples[k]);
+    expect(await decodeView(k, examples[k].props)).toEqual(examples[k]);
   }
   const p = examples.painel.props,
     head = { titulo: p.titulo, resumo: p.resumo };
   const leaf = { id: 'texto', component: 'Text', text: 'Oi.' };
+  for (const drawing of [
+    [{ forma: 'circulo', x: 201, y: 12, r: 6, cor: 'verde' }],
+    [{ forma: 'linha', x1: 1, y1: 0, x2: 9, y2: 4, cor: 'uma cor fora da paleta' }],
+    Array(33).fill({ forma: 'circulo', x: 10, y: 10, r: 1, cor: 'uva' }),
+    [{ forma: 'imagem', url: '/externa' }],
+  ])
+    expect(() =>
+      readResult(JSON.stringify({ texto: 'Perfil da curva', desenho: drawing })),
+    ).toThrow();
   for (const nodes of [
     [leaf],
     [{ id: 'root', component: 'Card', children: ['root'] }, leaf],
@@ -127,12 +137,30 @@ test('catálogo tipado, árvores fechadas, HTML inerte e degradação segura de 
   const restored = restoreThreads([thread]);
   expect(restored[0].turns[0]).toMatchObject({ reply: 'Resumo preservado.' });
   expect(restored[0].turns[0]).not.toHaveProperty('view');
+  for (const [kind, props] of [
+    [
+      'quiz',
+      { ...examples.quiz.props, perguntas: [{ ...examples.quiz.props.perguntas[0], correta: 4 }] },
+    ],
+    [
+      'comparacao',
+      { ...examples.comparacao.props, linhas: [{ criterio: 'Tempo', valores: ['5', '6'] }] },
+    ],
+    ['diagrama', { ...examples.diagrama.props, ligacoes: [{ de: 1, para: 8 }] }],
+    [
+      'mapa',
+      { ...examples.mapa.props, pontos: [{ ...examples.mapa.props.pontos[0], latitude: 95 }] },
+    ],
+    ['divisao', { ...examples.divisao.props, pessoas: 0 }],
+    ['constructor', head],
+  ])
+    expect(() => readView(kind, props)).toThrow();
   const small = readCards([{ ...card(['tools', 'response_format']), context_length: 1024 }]);
-  expect(selectRoute(small, 800, { aiMode: 'auto' }, true, 1200)).toMatchObject({
+  expect(selectRoute(small, 800, { aiMode: 'auto' }, true, 1200, 40)).toMatchObject({
     ids: [model],
     tools: false,
     json: true,
-    tokens: 224,
+    tokens: 204,
   });
 });
 
@@ -156,7 +184,7 @@ test('eventos AG-UI de uma chamada: os argumentos só se completam com o fim e D
       new Response(data),
       ac.signal,
       () => {},
-      toolStream('grafico', (s) => shapes.push(s)),
+      toolStream((s) => shapes.push(s)),
     );
   const good = await stream(start + rest + end);
   expect(good.choices[0].message.tool_calls).toEqual([call('grafico', examples.grafico.props)]);
@@ -166,6 +194,7 @@ test('eventos AG-UI de uma chamada: os argumentos só se completam com o fim e D
   ]);
   for (const bad of [
     start + rest,
+    start.replace(model, 'troca-de-modelo') + rest + end,
     start + rest + event({}, 'tool_calls'),
     start + rest + 'data: {"error":true}\n\n' + end,
     start + start + end,
@@ -181,10 +210,10 @@ test('eventos AG-UI de uma chamada: os argumentos só se completam com o fim e D
 
 test('JSON em SSE: as silhuetas A2UI mudam com os componentes, sem expor labels, ações nem dados de campos', async () => {
   const shapes: unknown[] = [];
-  const project = projectStructure('painel', (s) => shapes.push(s));
+  const project = projectStructure((s) => shapes.push(s));
   const first =
-      '{"components":[{"id":"root","component":"Card","children":["campo","pista"]},{"id":"campo","component":"TextField","label":"Manter privado"}',
-    other = ',{"id":"pista","component":"Button","label":"Ver","reveal":"Ajuda"}]}';
+      '{"tool":"painel","props":{"components":[{"id":"root","component":"Card","children":["campo","pista"]},{"id":"campo","component":"TextField","label":"Manter privado"}',
+    other = ',{"id":"pista","component":"Button","label":"Ver","reveal":"Ajuda"}]}}';
   const result = await readChatStream(
     new Response(
       event({ content: first }) +
@@ -204,54 +233,18 @@ test('JSON em SSE: as silhuetas A2UI mudam com os componentes, sem expor labels,
   ]);
 });
 
-test('bancada local no celular: quatro instrumentos, preparo do rascunho e nenhum pedido à IA', async ({
+test('o link antigo abre só a conversa; escrever não seleciona um formato nem envia à IA', async ({
   page,
 }) => {
-  let external = 0;
-  await page.route(origin + '/**', (r) => {
-    external++;
-    return r.abort();
-  });
+  const req = await mock(page, ['tools'], (r) => r.abort());
   await page.setViewportSize({ width: 320, height: 770 });
   await page.goto('/#/assistente/bancada');
-  const d = page.getByRole('dialog', { name: 'Bancada interativa' }),
-    tabs = d.getByRole('group', { name: 'Instrumentos' });
-  await d.getByRole('button', { name: '12h: 18 cm' }).click();
-  await expect(d.locator('.gen-reading')).toContainText('12h · 18 cm');
-  await d.getByRole('button', { name: 'Tabela', exact: true }).click();
-  await expect(d.getByRole('table')).toContainText('96');
-  await tabs.getByRole('button', { name: /Calculadora/ }).click();
-  await d.getByLabel('Primeiro valor').fill('6');
-  await expect(d.getByLabel('Resultado')).toContainText('150');
-  await d.getByLabel('Operação').selectOption('dividir');
-  await d.getByLabel('Segundo valor').fill('0');
-  await expect(d.getByLabel('Resultado')).toContainText('dividir por zero');
-  await tabs.getByRole('button', { name: /Ficha/ }).click();
-  await d.getByLabel('Minha hipótese').fill('Somente local.');
-  await d.getByLabel('Comparei dois horários.').check();
-  await d.getByRole('button', { name: 'Alternar pista' }).press('Enter');
-  await expect(d.getByText(/Observe a direção/)).toBeVisible();
-  await tabs.getByRole('button', { name: /Miniapp/ }).click();
-  await expect(d.locator('iframe')).toHaveCount(0);
-  await d.getByRole('button', { name: 'Executar miniapp' }).click();
-  const f = d.frameLocator('iframe');
-  await expect(f.locator('output')).toContainText('0,75 s');
-  await f.getByLabel(/Andamento/).press('End');
-  await expect(f.locator('output')).toContainText('0,38 s');
-  expect(await d.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-  await d.getByRole('button', { name: 'Encerrar miniapp' }).click();
-  await expect(d.locator('iframe')).toHaveCount(0);
-  await d.getByRole('button', { name: 'Preparar pedido no chat' }).click();
   await expect(page).toHaveURL(/#\/assistente$/);
-  await expect(box(page)).toHaveValue(prompts.miniapp);
-  await expect(box(page)).toBeFocused();
-  await box(page).fill('Já escrevi minha pergunta.');
-  await page.getByRole('button', { name: 'Abrir bancada interativa' }).click();
-  await page.getByRole('button', { name: 'Usar no meu rascunho' }).click();
-  await expect(box(page)).toHaveValue('Já escrevi minha pergunta.');
-  await expect(page.locator('.gen-draft-format')).toContainText('Gráfico');
-  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).toBeNull();
-  expect(external).toBe(0);
+  await box(page).fill('Quero um simulador.');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /bancada|somente texto/i })).toHaveCount(0);
+  await expect(page.locator('.gen-view,iframe')).toHaveCount(0);
+  expect(req).toHaveLength(0);
 });
 
 test('chat real com modelo simulado: escolhe o modelo de tools, monta gráfico de deltas SSE e restaura sem revelar de novo', async ({
@@ -286,13 +279,17 @@ test('chat real com modelo simulado: escolhe o modelo de tools, monta gráfico d
     true,
   );
   await page.goto('/#/assistente');
-  await send(page, 'Monte um gráfico de barras ilustrativo.');
+  await send(page, 'Como a sombra varia entre 8h e 16h com estas medidas: 96, 48, 18, 39 e 78 cm?');
   await expect(page.locator('.chat-reply .gen-view')).toContainText(examples.grafico.props.titulo);
   expect(requests[0].model).toBe(model);
-  expect(requests[0].tools?.map((t) => t.function.name)).toEqual(['grafico']);
+  expect(requests[0].tools?.map((t) => t.function.name)).toEqual(toolNames);
   expect(requests[0].response_format).toBeUndefined();
   await page.getByRole('button', { name: '10h: 48 cm' }).click();
   await expect(page.locator('.gen-reading')).toContainText('48 cm');
+  await page.getByRole('button', { name: 'Editar valores' }).click();
+  await page.getByLabel('Valor de 8h (cm)').fill('-12');
+  await page.getByRole('button', { name: 'Barras', exact: true }).click();
+  await expect(page.getByRole('button', { name: '8h: -12 cm' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: '8h: 96 cm' })).toHaveAttribute(
     'aria-pressed',
@@ -302,7 +299,8 @@ test('chat real com modelo simulado: escolhe o modelo de tools, monta gráfico d
   expect(requests).toHaveLength(1);
   await send(page, 'O que significa a palavra sombra?');
   await expect(page.locator('.chat-reply')).toHaveCount(2);
-  expect(requests[1].tools).toBeUndefined();
+  expect(requests[1].tools?.map((t) => t.function.name)).toEqual(toolNames);
+  await expect(page.locator('.chat-reply').last().locator('.gen-view')).toHaveCount(0);
   expect(JSON.stringify(requests[1].messages)).not.toContain('rotulo');
   expect(requests[1].messages.filter((x) => x.role === 'assistant')).toEqual([
     { role: 'assistant', content: examples.grafico.props.resumo },
@@ -313,10 +311,10 @@ test('modelo sem tools aceita JSON A2UI; controles, rascunhos e ações de uma f
   page,
 }) => {
   const requests = await mock(page, ['response_format'], (r) =>
-    r.fulfill({ json: completion({ content: JSON.stringify(examples.painel.props) }) }),
+    r.fulfill({ json: completion({ content: JSON.stringify(examples.painel) }) }),
   );
   await page.goto('/#/assistente');
-  await send(page, 'Monte uma ficha interativa sobre sombras.');
+  await send(page, 'Quero anotar uma hipótese sobre sombras e ter uma pista para conferir depois.');
   await page.getByLabel('Minha hipótese').fill('Anotação exclusivamente local.');
   await page.getByLabel('Comparei dois horários.').check();
   await page.getByRole('button', { name: 'Alternar pista' }).click();
@@ -332,24 +330,32 @@ test('modelo sem tools aceita JSON A2UI; controles, rascunhos e ações de uma f
   await expect(page.getByLabel('Comparei dois horários.')).not.toBeChecked();
 });
 
-for (const mode of ['sem recurso', 'sem chamada', 'somente texto'] as const)
+for (const mode of ['sem recurso', 'sem chamada', 'prosa em JSON'] as const)
   test(`fallback ${mode}: uma resposta de texto, sem execução nem repetição`, async ({ page }) => {
-    const req = await mock(page, mode === 'sem recurso' ? [] : ['tools'], (r) =>
-      r.fulfill({ json: completion({ content: 'Quais valores você gostaria de comparar?' }) }),
+    const texto = 'Quais valores você gostaria de comparar?';
+    const req = await mock(
+      page,
+      mode === 'sem recurso' ? [] : mode === 'prosa em JSON' ? ['response_format'] : ['tools'],
+      (r) =>
+        r.fulfill({
+          json: completion({
+            content: mode === 'prosa em JSON' ? JSON.stringify({ texto }) : texto,
+          }),
+        }),
     );
     await page.goto('/#/assistente');
     await box(page).fill('Quero um gráfico de barras.');
-    if (mode === 'somente texto')
-      await page.getByRole('button', { name: 'Usar somente texto neste envio' }).click();
     await box(page).press('Enter');
     await expect(page.locator('.reply-prose')).toContainText('Quais valores');
     await expect(page.locator('.gen-view')).toHaveCount(0);
     expect(req).toHaveLength(1);
     expect(!!req[0].tools).toBe(mode === 'sem chamada');
-    expect(req[0].response_format).toBeUndefined();
+    expect(req[0].response_format).toEqual(
+      mode === 'prosa em JSON' ? { type: 'json_object' } : undefined,
+    );
   });
 
-test('miniapp gerado: somente após um clique; VM sem APIs do navegador e descarte da instância ao rever o histórico', async ({
+test('miniapp aceito já roda na mensagem; VM sem APIs do navegador e descarte da instância ao rever o histórico', async ({
   page,
 }) => {
   const props = {
@@ -359,11 +365,9 @@ test('miniapp gerado: somente após um clique; VM sem APIs do navegador e descar
   };
   const req = await mock(page, ['tools'], (r) => r.fulfill({ json: toolReply('miniapp', props) }));
   await page.goto('/#/assistente');
-  await send(page, 'Quero um miniapp de ritmo.');
+  await send(page, 'O que muda no intervalo entre batidas quando acelero uma música?');
   const start = page.getByRole('button', { name: 'Executar miniapp' });
-  await expect(start).toBeVisible();
-  await expect(page.locator('iframe')).toHaveCount(0);
-  await start.click();
+  await expect(start).toHaveCount(0);
   const f = page.frameLocator('iframe');
   await expect(f.locator('output')).toHaveText('undefined / undefined / undefined / 80');
   await expect(page.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
@@ -380,7 +384,7 @@ test('modelo não autorizado, chamada desconhecida, esquema inválido, recusa e 
 }) => {
   const bad = [
     { ...toolReply('grafico'), model: 'outro' },
-    toolReply('calculadora'),
+    completion({ tool_calls: [call('nao_existe', {})] }, 'tool_calls'),
     toolReply('grafico', { titulo: 'incompleto' }),
     completion(
       { refusal: 'Não liberado', tool_calls: [call('grafico', examples.grafico.props)] },
@@ -467,10 +471,10 @@ test('stream pausado: os blocos acompanham props recebidas, sem renderizar valor
           start(controller) {
             const write = (e: Event) =>
               controller.enqueue(new TextEncoder().encode((e as CustomEvent<string>).detail));
-            window.addEventListener('bancada:parte', write);
+            window.addEventListener('prisma:parte', write);
             init?.signal?.addEventListener(
               'abort',
-              () => window.removeEventListener('bancada:parte', write),
+              () => window.removeEventListener('prisma:parte', write),
               { once: true },
             );
             document.documentElement.dataset.readingTool = 'true';
@@ -484,7 +488,7 @@ test('stream pausado: os blocos acompanham props recebidas, sem renderizar valor
     { origin },
   );
   const put = (s: string) =>
-    page.evaluate((s) => window.dispatchEvent(new CustomEvent('bancada:parte', { detail: s })), s);
+    page.evaluate((s) => window.dispatchEvent(new CustomEvent('prisma:parte', { detail: s })), s);
   await page.goto('/#/assistente');
   await send(page, 'Crie um gráfico de barras ilustrativo.');
   await expect(page.locator('html')).toHaveAttribute('data-reading-tool', 'true');
@@ -530,7 +534,6 @@ test('o prazo de execução do miniapp não bloqueia o chat e não dispara uma n
   );
   await page.goto('/#/assistente');
   await send(page, 'Crie um miniapp de ritmo.');
-  await page.getByRole('button', { name: 'Executar miniapp' }).click();
   await expect(page.getByRole('alert')).toContainText('dentro dos limites');
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page.locator('.chat-reply')).toHaveCount(1);
@@ -579,4 +582,250 @@ test('o corte de argumentos só oferece uma tentativa manual em texto, sem reenv
   expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).not.toContain(
     'Trecho cortado',
   );
+});
+
+test('uma pergunta de jantar, sem nome de ferramenta: rateio editável em centavos no próprio turno', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 770 });
+  const req = await mock(page, ['tools'], (r) => r.fulfill({ json: toolReply('divisao') }));
+  await page.goto('/#/assistente');
+  await send(
+    page,
+    'Nosso jantar deu R$ 168 para quatro. Quanto fica para cada um e se chegar mais alguém?',
+  );
+  const reply = page.locator('.chat-reply'),
+    result = reply.getByLabel('Divisão por pessoa');
+  await expect(result).toContainText('42,00');
+  expect(req[0].tools?.map((t) => t.function.name)).toEqual(toolNames);
+  expect(req[0]).toMatchObject({ parallel_tool_calls: false });
+  expect(req[0]).not.toHaveProperty('tool_choice');
+  const saved = await page.evaluate((k) => sessionStorage.getItem(k), history);
+  await reply.getByLabel('Pessoas', { exact: true }).fill('3');
+  await reply.getByLabel('Serviço (%)').fill('10');
+  await expect(result).toContainText('61,60');
+  await reply.getByLabel('Serviço (%)').fill('0');
+  await reply.getByLabel('Total da conta').fill('100');
+  await expect(result).toContainText(/2 pessoas pagam R\$\s*33,33; 1 pessoa paga R\$\s*33,34/);
+  await reply.getByLabel('Pessoas', { exact: true }).fill('0');
+  await expect(result).toContainText('de 1 a 100 pessoas');
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).toBe(saved);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(req).toHaveLength(1);
+});
+
+test('o mesmo contrato JSON produz comparação, mapa, diagrama e quiz; a navegação e as respostas ficam no navegador', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const kinds = ['comparacao', 'mapa', 'diagrama', 'quiz'] as const;
+  const req = await mock(page, ['response_format'], (r, b, n) =>
+    r.fulfill({ json: completion({ content: JSON.stringify(examples[kinds[n - 1]]) }) }),
+  );
+  await page.goto('/#/assistente');
+  await send(
+    page,
+    'Vale ir a pé, de ônibus ou de bicicleta para o ensaio? Use um exemplo ilustrativo.',
+  );
+  const reply = page.locator('.chat-reply').last();
+  await reply.getByLabel('Segunda opção').selectOption('2');
+  await expect(reply.getByRole('table')).toContainText('Bicicleta');
+  await reply.getByLabel('Mostrar apenas diferenças').check();
+  await expect(reply.getByRole('table')).not.toContainText('Custo');
+  await send(page, 'Onde ficam Natal e Angicos? Quero explorar os dois lugares.');
+  const svg = reply.locator('.gen-world svg');
+  await expect(svg).toBeVisible();
+  const bounds = await svg.getAttribute('viewBox');
+  await reply.getByLabel('Afastar mapa').click();
+  await expect(svg).not.toHaveAttribute('viewBox', bounds!);
+  await reply.getByLabel('Explorar lugar').selectOption('1');
+  await expect(reply.locator('.gen-detail')).toContainText('litoral potiguar');
+  await send(page, 'Como uma canção sai da ideia e chega ao palco?');
+  await reply.getByRole('button', { name: 'Etapa 2: Ensaio' }).click();
+  await expect(reply.locator('.gen-detail')).toContainText('Recebe de: Composição.');
+  await expect(reply.locator('.gen-detail')).toContainText('Leva a: Apresentação.');
+  await send(page, 'Quero ver se entendi pulsação. Pode me pôr à prova?');
+  await reply.getByRole('button', { name: 'O volume', exact: true }).click();
+  await expect(reply.locator('.gen-quiz [role=status]')).toContainText('Resposta: O metrônomo.');
+  await reply.getByRole('button', { name: 'Próxima pergunta' }).click();
+  await reply.getByRole('button', { name: 'O intervalo cai pela metade' }).press('Enter');
+  await reply.getByRole('button', { name: 'Ver resultado' }).click();
+  await expect(reply.locator('.gen-result')).toContainText('1 de 2 acertos');
+  await reply.getByRole('button', { name: 'Refazer quiz' }).click();
+  await expect(reply.getByText('Pergunta 1 de 2')).toBeVisible();
+  expect(req).toHaveLength(4);
+  expect(
+    req.every(
+      (r) => !r.tools && !!r.response_format && r.messages[0].content.startsWith(jsonGuide),
+    ),
+  ).toBe(true);
+  expect(req[3].messages.filter((m) => m.role === 'assistant').map((m) => m.content)).toEqual(
+    kinds.slice(0, 3).map((k) => examples[k].props.resumo),
+  );
+  expect(JSON.stringify(req[3].messages.slice(1))).not.toMatch(/Passagem|latitude|O grupo testa/);
+});
+
+test('calculadora no chat: editar operandos e operação não cria turnos', async ({ page }) => {
+  const req = await mock(page, ['tools'], (r) => r.fulfill({ json: toolReply('calculadora') }));
+  await page.goto('/#/assistente');
+  await send(page, 'Tenho 4 cm no papel e cada um vale 25 metros. E se eu mudar a medida?');
+  await page.getByLabel('Primeiro valor').fill('6');
+  await expect(page.getByLabel('Resultado')).toContainText('150');
+  await page.getByLabel('Operação').selectOption('dividir');
+  await page.getByLabel('Segundo valor').fill('0');
+  await expect(page.getByLabel('Resultado')).toContainText('dividir por zero');
+  expect(req).toHaveLength(1);
+});
+
+test('envelope JSON inválido, misto ou cortado não exibe controles, resultados nem argumentos', async ({
+  page,
+}) => {
+  const parts = [
+    { content: '{"tool":"miniapp",' },
+    { content: JSON.stringify({ ...examples.quiz, texto: 'AMBÍGUO' }) },
+    { content: JSON.stringify({ tool: 'enviar', props: {} }) },
+    { content: JSON.stringify(examples.quiz.props) },
+  ];
+  const req = await mock(page, ['response_format'], (r, b, n) =>
+    r.fulfill({ json: completion(parts[n - 1]) }),
+  );
+  await page.goto('/#/assistente');
+  for (let i = 0; i < parts.length; i++) {
+    const ask = `Como posso praticar o tema ${i}?`;
+    await send(page, ask);
+    await expect(page.locator('.chat-status')).toContainText(
+      i ? 'formato solicitado' : 'ler a resposta',
+    );
+    await expect(box(page)).toHaveValue(ask);
+    await expect(page.locator('.chat-reply,iframe,.gen-view')).toHaveCount(0);
+  }
+  expect(req).toHaveLength(parts.length);
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), history)).toBeNull();
+});
+
+test('simulação sob medida: função gerada move o desenho com o controle, sem código do modelo no DOM', async ({
+  page,
+}) => {
+  const props = {
+    titulo: 'O pêndulo inclinado',
+    resumo: 'Mova o ângulo para explorar a posição da esfera pendurada.',
+    html: '<label for="angulo">Ângulo da corda</label><input type="range" id="angulo" min="0" max="90" value="0"><output></output>',
+    css: 'input {width: 100%;}',
+    js: `function atualizar(acao,campos){const a=Number(campos.angulo)*Math.PI/180,x=100+65*Math.sin(a),y=12+65*Math.cos(a);return {texto:'Inclinação: '+campos.angulo+' graus.',desenho:[{forma:'linha',x1:100,y1:12,x2:x,y2:y,cor:'verde'},{forma:'circulo',x,y,r:6,cor:'azul'}]}}`,
+  };
+  const req = await mock(page, ['response_format'], (r) =>
+    r.fulfill({ json: completion({ content: JSON.stringify({ tool: 'miniapp', props }) }) }),
+  );
+  await page.goto('/#/assistente');
+  await send(
+    page,
+    'Como muda a posição de uma esfera pendurada se inclino a corda? Quero variar o ângulo.',
+  );
+  const drawing = page.locator('.gen-scene'),
+    frame = page.frameLocator('.gen-app iframe');
+  await expect(drawing.locator('circle')).toHaveAttribute('cx', '100');
+  const rect = await drawing.boundingBox();
+  expect(rect!.height).toBeGreaterThan(100);
+  expect(rect!.width).toBeGreaterThan(200);
+  await frame.getByRole('slider', { name: 'Ângulo da corda' }).press('End');
+  await expect(drawing.locator('circle')).toHaveAttribute('cx', '165');
+  await expect(frame.locator('output')).toHaveText('Inclinação: 90 graus.');
+  expect(await page.locator('iframe').getAttribute('srcdoc')).not.toContain('Math.sin');
+  await page.getByRole('button', { name: 'Encerrar miniapp' }).click();
+  await expect(drawing).toHaveCount(0);
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(req).toHaveLength(1);
+});
+
+test('janela curta: o guia JSON também custa contexto; a escolha automática não descarta a pergunta nem a ficha', async () => {
+  const { fitRoute } = await import('../src/assistant/modelRoute'),
+    { chars } = await interfaceTools();
+  const cards = readCards([{ ...card(['tools', 'response_format']), context_length: 2700 }]);
+  const base = { role: 'system' as const, content: 'Ficha autorizada: {}' },
+    ask = { role: 'user' as const, content: 'Quanto fica para cada pessoa?' },
+    optional = [
+      { role: 'user' as const, content: 'Assunto anterior.' },
+      { role: 'assistant' as const, content: 'a'.repeat(3000) },
+    ];
+  const raw = fitRoute(
+    cards,
+    [base, ...optional, ask],
+    { aiMode: 'auto' },
+    true,
+    chars,
+    undefined,
+    jsonGuide.length,
+  )!;
+  expect(raw.route).toMatchObject({ tools: false, json: false });
+  const fitted = fitRoute(
+    cards,
+    [base, ...optional, ask],
+    { aiMode: 'auto' },
+    true,
+    chars,
+    [1],
+    jsonGuide.length,
+  )!;
+  expect(fitted.input).toEqual([base, ask]);
+  expect(fitted.route).toMatchObject({ tools: false, json: true, tokens: 1024 });
+  const tiny = readCards([{ ...card(['tools', 'response_format']), context_length: 700 }]);
+  expect(
+    fitRoute(tiny, [base, ask], { aiMode: 'auto' }, true, chars, [], jsonGuide.length)?.route,
+  ).toMatchObject({ tools: false, json: false, tokens: 512 });
+});
+
+test('substituir a definição da última mensagem pelo storage não herda o início automático', async ({
+  page,
+}) => {
+  const req = await mock(page, ['tools'], (r) => r.fulfill({ json: toolReply('miniapp') }));
+  await page.goto('/#/assistente');
+  await send(page, 'Quero variar o andamento entre as batidas.');
+  await expect(page.frameLocator('iframe').locator('output')).toContainText('0,75 s');
+  await page.evaluate((k) => {
+    const book = JSON.parse(sessionStorage.getItem(k)!);
+    book[0].turns[0].view.props.titulo = 'Cópia restaurada';
+    sessionStorage.setItem(k, JSON.stringify(book));
+    window.dispatchEvent(new StorageEvent('storage', { key: k, storageArea: sessionStorage }));
+  }, history);
+  await expect(page.getByRole('heading', { name: 'Cópia restaurada' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Executar miniapp' })).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(req).toHaveLength(1);
+});
+
+test('uma aparência de interface em prosa não é execução e duas chamadas no mesmo turno são recusadas', async ({
+  page,
+}) => {
+  let native = false,
+    calls = 0;
+  await page.route(origin + '/models', (r) =>
+    r.fulfill({ json: { data: [card(native ? ['tools'] : [])] } }),
+  );
+  await page.route(origin + '/chat/completions', (r) => {
+    calls++;
+    return r.fulfill({
+      json: native
+        ? completion(
+            {
+              tool_calls: [
+                call('calculadora', examples.calculadora.props),
+                { ...call('painel', examples.painel.props), id: 'call_2' },
+              ],
+            },
+            'tool_calls',
+          )
+        : completion({ content: JSON.stringify(examples.calculadora) }),
+    });
+  });
+  await page.goto('/#/assistente');
+  await send(page, 'Como se representa esse objeto em JSON?');
+  await expect(page.locator('.chat-reply')).toContainText('"operacao"');
+  await expect(page.locator('.gen-view')).toHaveCount(0);
+  native = true;
+  await page.reload();
+  await send(page, 'Que tal variar os números agora?');
+  await expect(page.locator('.chat-status')).toContainText('não corresponde');
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  await expect(page.locator('.gen-view')).toHaveCount(0);
+  expect(calls).toBe(2);
 });

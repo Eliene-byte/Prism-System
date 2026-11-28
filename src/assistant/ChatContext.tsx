@@ -1,4 +1,3 @@
-import { kinds } from './generative/kinds';
 import { useEffect, useState } from 'react';
 import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
@@ -228,11 +227,12 @@ export function ChatContext({
           </p>
         )}
       </section>
-      {preview.tool && (
+      {preview.interfaces && (
         <p>
-          <b>Formato solicitado: {kinds[preview.tool].label}.</b> O modelo recebe a descrição da
-          ferramenta, um pedido de JSON ou uma instrução de texto, conforme o suporte disponível. O
-          código e as interações de interfaces anteriores não acompanham o histórico.
+          <b>Interface na conversa.</b> Quando o modelo comporta ferramentas ou JSON, pode criar um
+          recurso interativo aqui ou responder em prosa. O contrato de formato não acrescenta dados
+          da pessoa ao envio. Ajustes, respostas de formulários e código de interfaces anteriores
+          não acompanham a conversa.
         </p>
       )}
       {!stale && (

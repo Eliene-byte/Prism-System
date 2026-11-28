@@ -25,7 +25,7 @@ self.onmessage = async ({ data }) => {
     } else if (vm) {
       deadline = performance.now() + 60;
       const r = vm.evalCode(
-        `atualizar(${JSON.stringify(data.action)},${JSON.stringify(data.fields)})`,
+        `JSON.stringify(atualizar(${JSON.stringify(data.action)},${JSON.stringify(data.fields)}))`,
         'interacao.js',
         { type: 'global' },
       );
@@ -35,9 +35,11 @@ self.onmessage = async ({ data }) => {
       }
       try {
         if (vm.typeof(r.value) !== 'string') throw Error();
-        const text = vm.getString(r.value);
-        if (text.length > 1000) throw Error();
-        self.postMessage({ text });
+        // Serialize inside the limited VM (never recursively dump a model object
+        // into the host). The host validates this packet before drawing.
+        const result = vm.getString(r.value);
+        if (result.length > 4096) throw Error();
+        self.postMessage({ result });
       } finally {
         r.value.dispose();
       }
