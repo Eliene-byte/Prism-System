@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
 
-// A single breathing cursor in the reply position. The live region in the
-// composer announces real provider phases; never invent percentages or tokens.
+// Keep the label mounted across provider updates so its sweep never restarts.
+// The live region in the composer announces the actual stage, not the animation.
 export function WaitingSignal({
   message,
   anchor,
@@ -18,7 +18,7 @@ export function WaitingSignal({
       title={message}
       aria-hidden={example ? undefined : true}
     >
-      <span className="wait-dot" aria-hidden="true" />
+      <span className="thinking-label">Pensando</span>
       {example && <small>{message}</small>}
     </div>
   );
