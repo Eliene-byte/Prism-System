@@ -159,40 +159,22 @@
 .chat-thinking {
   display: flex;
   align-items: center;
-  gap: 13px;
-  width: min(100%, 23rem);
-  margin: 20px 0 6px;
-  padding: 9px 14px 9px 9px;
-  border: 1px solid #d9e5dd;
-  border-radius: 17px;
-  background: linear-gradient(110deg, #f2f7f3, #fbfcfa);
-  color: #294b3b;
+  gap: 12px;
+  min-height: 40px;
+  margin: 18px 0 6px;
+  color: var(--rail-ink, currentColor);
 }
-.wait-optic {
-  display: block;
-  width: 68px;
-  height: auto;
+.wait-dot {
   flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
 }
-.wait-caption {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.wait-caption b,
-.wait-caption span {
-  display: block;
-}
-.wait-caption b {
-  font:
-    650 0.85rem/1.4 'DM Sans',
-    system-ui,
-    sans-serif;
-}
-.wait-caption span {
-  margin-top: 2px;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: #506157;
+@media (forced-colors: active) {
+  .wait-dot {
+    background: CanvasText;
+  }
 }
 .chat-jump {
   position: sticky;
@@ -321,12 +303,13 @@
     transform: none;
   }
 }
-@keyframes prism-light-pass {
-  from {
-    transform: translateX(0);
+@keyframes reply-breathe {
+  0%,
+  100% {
+    transform: scale(0.78);
   }
-  to {
-    transform: translateX(117px);
+  50% {
+    transform: scale(1.12);
   }
 }
 @keyframes prism-marker-in {
@@ -393,8 +376,8 @@
       opacity 0.15s ease;
   }
 
-  .wait-sweep {
-    animation: prism-light-pass 2.25s cubic-bezier(0.34, 0.04, 0.58, 0.98) -0.52s infinite;
+  .wait-dot {
+    animation: reply-breathe 1.25s ease-in-out infinite;
   }
   .chat-user.is-outgoing {
     transform-origin: right bottom;

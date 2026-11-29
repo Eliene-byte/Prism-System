@@ -1,8 +1,10 @@
 import { sectionsOf, type LocalDocument } from './document';
 import { readDelimited } from './table';
+import { readWord } from './word';
 import { readWorkbook } from './workbook';
 
 function parse(ext: string, bytes: Uint8Array): LocalDocument {
+  if (ext === 'docx') return readWord(bytes);
   if (ext === 'xlsx') return readWorkbook(bytes);
   let text: string;
   try {

@@ -1,0 +1,240 @@
+/* Light/dark use the same paper, ink and focus states as the message field. */
+.chat-main:has(.file-drop-hint) {
+  position: relative;
+}
+.file-drop-hint {
+  position: absolute;
+  inset: 8px;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  text-align: center;
+  border: 2px dashed var(--focus);
+  border-radius: 22px;
+  color: var(--rail-ink);
+  background: color-mix(in srgb, var(--prompt) 94%, transparent);
+}
+.file-drop-hint b {
+  font-size: 1.2rem;
+}
+.attachment-draft {
+  grid-column: 1/-1;
+  order: -3;
+  min-width: 0;
+  padding: 4px 6px;
+  display: grid;
+  gap: 6px;
+}
+.attachment-draft ul {
+  display: flex;
+  gap: 6px;
+  padding: 0 0 2px;
+  margin: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+.attachment-draft li {
+  flex: 0 0 auto;
+  max-width: min(100%, 14rem);
+}
+.attach-card {
+  display: flex;
+  align-items: center;
+  padding: 2px 4px;
+  gap: 2px;
+  border: 1px solid var(--outline);
+  border-radius: 15px;
+  background: var(--prompt);
+}
+.attach-card button {
+  color: var(--rail-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border-radius: 10px;
+}
+.attach-card button:first-child {
+  min-width: 0;
+  gap: 8px;
+  padding: 3px;
+  text-align: left;
+}
+.attach-card button:hover:not(:disabled),
+.clip-circle:hover {
+  background: var(--hover);
+}
+.attach-label {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+.attach-label strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.attachment-draft small,
+.clip-controls small {
+  font: 400 0.76rem/1.4 var(--ui-font);
+  color: var(--quiet);
+}
+.attach-symbol {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--subtle);
+  color: var(--rail-ink);
+}
+.attach-symbol[data-kind] {
+  background: #5871b8;
+  color: white;
+}
+.attach-symbol[data-kind='pdf'] {
+  background: #ac4356;
+}
+.attach-symbol[data-kind='table'] {
+  background: #367c64;
+}
+.attach-remove {
+  flex: none;
+  width: 30px;
+}
+.attach-error {
+  display: block;
+  padding: 3px;
+}
+[data-room='conversa'] .chat-composer[data-expanded]:has(.attachment-draft) #chat-draft {
+  grid-row: auto;
+  order: -1;
+}
+[data-room='conversa'] .chat-composer[data-recording] {
+  display: block;
+  border-radius: 24px;
+}
+[data-room='conversa'] .chat-composer[data-recording] > :not(.clip-controls) {
+  display: none;
+}
+.clip-controls {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 3px 6px 6px;
+}
+.clip-controls > small,
+.clip-status {
+  padding-inline: 4px;
+}
+.clip-bar,
+.clip-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.clip-bar strong {
+  font: 600 0.97rem/1.45 var(--ui-font);
+}
+.clip-circle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--rail-ink);
+}
+.clip-circle.confirm,
+.clip-actions .clip-use {
+  background: var(--strong);
+  color: var(--inverse);
+}
+.clip-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--rail-ink);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+}
+.clip-clock i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #df4444;
+}
+.clip-wave {
+  flex: 1;
+  width: 0;
+  height: 30px;
+  color: var(--rail-ink);
+}
+.clip-status {
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+.clip-controls audio {
+  width: 100%;
+  height: 36px;
+}
+.clip-transcript {
+  display: grid;
+  gap: 4px;
+  padding: 3px 4px;
+  color: var(--rail-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+[data-room='conversa'] .chat-composer .clip-transcript textarea {
+  width: 100%;
+  grid-column: 1;
+  grid-row: auto;
+  padding: 7px 10px;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+}
+[data-room='conversa'] .chat-composer .clip-transcript textarea:focus-visible {
+  outline: 2px solid var(--focus);
+}
+.clip-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.clip-actions button,
+.clip-alt {
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  background: var(--subtle);
+  color: var(--rail-ink);
+}
+.clip-alt {
+  justify-self: start;
+}
+.clip-actions button:disabled {
+  background: var(--dim-send);
+  color: var(--dim-arrow);
+}
+@media (max-width: 760px) {
+  .attach-card button,
+  .clip-circle,
+  .clip-actions button,
+  .clip-alt {
+    min-height: 44px;
+  }
+  .clip-circle,
+  .attach-remove {
+    width: 44px;
+  }
+}

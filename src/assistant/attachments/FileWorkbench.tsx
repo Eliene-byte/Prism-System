@@ -21,7 +21,7 @@ export default function FileWorkbench({
   apply: (a: Attachment) => void;
   close: () => void;
 }) {
-  const [source, setSource] = useState<LocalDocument>(),
+  const [source, setSource] = useState<LocalDocument | undefined>(current?.doc),
     [name, setName] = useState(current?.name || ''),
     [quote, edit] = useState(current?.text || ''),
     [active, pick] = useState(0),
@@ -104,7 +104,8 @@ export default function FileWorkbench({
         </label>
         {!name && (
           <small>
-            Ou solte um arquivo aqui. PDF até 8 MiB; XLSX até 2 MiB; TXT, MD, CSV e TSV até 512 KiB.
+            Ou solte um arquivo aqui. PDF até 8 MiB; DOCX e XLSX até 2 MiB; TXT, MD, CSV e TSV até
+            512 KiB.
           </small>
         )}
       </div>
@@ -212,7 +213,7 @@ export default function FileWorkbench({
           className="source-primary"
           type="button"
           disabled={busy || !name || !text || text.length > excerptLimit}
-          onClick={() => apply({ name, text })}
+          onClick={() => apply({ name, text, doc: source })}
         >
           Anexar à próxima mensagem
         </button>

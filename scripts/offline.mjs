@@ -12,6 +12,7 @@ const files = [
   'manifest.webmanifest',
   'licencas/icones-chat.txt',
   'licencas/pdfjs.txt',
+  'licencas/voz.txt',
   'licencas/tabelas.txt',
   'prisma-192.png',
   'prisma-512.png',

@@ -146,10 +146,10 @@ export function needsEvidence(answer: string) {
 }
 export function methodInstruction(plan: Inquiry) {
   return (
-    ` Estratégia: ${approaches[plan.approach][1]} Use o retorno da pessoa para mudar a explicação; se o pedido não estiver claro, faça uma pergunta específica. Não exponha raciocínio interno. ` +
+    ` Estratégia: ${approaches[plan.approach][1]} Adapte-se ao retorno; não exponha raciocínio interno. ` +
     (plan.query
       ? `Se faltar um fato público verificável, em vez de adivinhar responda somente ${lookupSignal}.`
-      : 'Nenhuma pesquisa externa nesta etapa. Diga quando não conseguir confirmar um fato.') +
-    ' Nunca diga que pesquisou sem receber trechos de fontes.'
+      : 'Sem consulta nesta etapa. Admita fatos não confirmados.') +
+    ' Só afirme ter pesquisado se recebeu fontes.'
   );
 }

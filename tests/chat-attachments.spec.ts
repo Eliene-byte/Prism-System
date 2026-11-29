@@ -11,15 +11,18 @@ const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true
 const editor = (p: Page) => p.getByLabel('Trecho a anexar', { exact: true }),
   apply = (p: Page) => btn(p, 'Anexar à próxima mensagem');
 async function open(p: Page) {
-  await selectTool(p, /Anexar arquivo/);
+  await selectTool(p, 'Analisar um arquivo');
   return p.getByRole('dialog', { name: 'Anexar arquivo', exact: true });
 }
 const load = (p: Page, name: string, bytes: string | Uint8Array) =>
-  p.locator('input[type=file]').setInputFiles({
-    name,
-    mimeType: 'application/octet-stream',
-    buffer: typeof bytes === 'string' ? Buffer.from(bytes) : Buffer.from(bytes),
-  });
+  p
+    .getByRole('dialog')
+    .locator('input[type=file]')
+    .setInputFiles({
+      name,
+      mimeType: 'application/octet-stream',
+      buffer: typeof bytes === 'string' ? Buffer.from(bytes) : Buffer.from(bytes),
+    });
 async function net(p: Page, reply?: (n: number) => { content: string; finish?: string }) {
   const posts: { messages: AIMessage[]; tools?: unknown; response_format?: unknown }[] = [],
     destinations: string[] = [],
@@ -214,7 +217,7 @@ test('XLSX no celular: navegar em abas e linhas, mudar decimal, ler a distribui�
   await apply(page).click();
   await expect(page.locator('.attachment-draft')).toContainText('caderno.xlsx');
   await expect(box(page)).toBeFocused();
-  await btn(page, 'Remover trecho de arquivo').click();
+  await page.getByRole('button', { name: /^Remover arquivo:/ }).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect(destinations).toEqual([]);
 });
@@ -248,7 +251,8 @@ test('falhas de arquivo, cancelamento, limite editável e substituição preserv
   await expect(apply(page)).toBeDisabled();
   await editor(page).fill('Medição com régua.');
   await apply(page).click();
-  panel = await open(page);
+  await page.getByRole('button', { name: 'Revisar trecho: nota.md' }).click();
+  panel = page.getByRole('dialog');
   await expect(editor(page)).toHaveValue('Medição com régua.');
   await load(page, 'outro.txt', 'Material substituto.');
   await btn(page, 'Usar trecho visível').click();
@@ -344,7 +348,7 @@ test('com o pacote público instalado, reler PDF, analisar a tabela e descartar 
   await btn(page, 'Usar trecho visível').click();
   await expect(editor(page)).toHaveValue('Leitura sem rede.');
   await apply(page).click();
-  await btn(page, 'Remover trecho de arquivo').click();
+  await page.getByRole('button', { name: /^Remover arquivo:/ }).click();
   const cached = await page.evaluate(async () => {
     const c = await caches.open(
       (await caches.keys()).find((n) => n.startsWith('prisma-estudo-publico-'))!,
@@ -390,4 +394,137 @@ test('pedir busca pública com trecho anexado não transmite nada a provedores d
   await expect(page.locator('.chat-status')).toContainText('envie só o tema público');
   await expect(box(page)).toHaveValue('Pesquise o total de chuva em Angicos.');
   expect(destinations).toEqual([]);
+});
+
+test('seletor nativo múltiplo: dois cartões, revisão independente, contexto real e envio explícito só dos textos', async ({
+  page,
+}) => {
+  const { posts, destinations, other } = await net(page);
+  await page.goto('/#/assistente');
+  const choosing = page.waitForEvent('filechooser');
+  await selectTool(page, 'Adicionar arquivos');
+  const chooser = await choosing;
+  expect(chooser.isMultiple()).toBe(true);
+  await chooser.setFiles([
+    { name: 'reservado-1.txt', mimeType: 'text/plain', buffer: Buffer.from('PRIMEIRO-193') },
+    {
+      name: 'reservado-2.md',
+      mimeType: 'text/markdown',
+      buffer: Buffer.from('Remover esta linha.'),
+    },
+  ]);
+  await expect(page.locator('.attachment-draft')).toContainText('Pronto para enviar');
+  await page.getByRole('button', { name: 'Revisar trecho: reservado-2.md' }).click();
+  await editor(page).fill('SEGUNDO-844');
+  await apply(page).click();
+  await btn(page, 'Estudo').click();
+  await selectTool(page, /Contexto da mensagem/);
+  await page.getByText('Ver as mensagens de base', { exact: true }).click();
+  const preview = JSON.parse(
+    await page.getByRole('region', { name: 'Mensagens do envio à IA' }).innerText(),
+  );
+  const expected = {
+    pergunta: 'Resuma os trechos anexados.',
+    trechos_anexados: ['PRIMEIRO-193', 'SEGUNDO-844'],
+  };
+  expect(JSON.parse(preview.at(-1).content)).toEqual(expected);
+  await btn(page, 'Voltar à mensagem').click();
+  expect(destinations).toEqual([]);
+  await btn(page, 'Enviar mensagem').click();
+  await expect(page.locator('.chat-user p')).toHaveText(expected.pergunta);
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  expect(posts).toHaveLength(1);
+  expect(JSON.parse(posts[0].messages.at(-1)!.content)).toEqual(expected);
+  expect(JSON.stringify(posts[0])).not.toMatch(/reservado-|Remover esta linha/);
+  const raw = await page.evaluate((k) => sessionStorage.getItem(k)!, key);
+  expect(raw).not.toMatch(/PRIMEIRO-|SEGUNDO-|reservado-|Remover esta linha/);
+  await box(page).fill('Explique o que é luz.');
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-reply')).toHaveCount(2);
+  expect(JSON.stringify(posts[1])).not.toMatch(/PRIMEIRO-|SEGUNDO-|trechos_anexados/);
+  expect(other).toEqual([]);
+});
+
+test('soltar documento longo e colar tabela: escolher o trecho é obrigatório; limite, erro e remoção não enviam nem perdem texto', async ({
+  page,
+}) => {
+  const { posts, other } = await net(page);
+  await page.setViewportSize({ width: 320, height: 660 });
+  await page.goto('/#/assistente');
+  await box(page).fill('Compare estas medidas.');
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['não enviar '.repeat(350) + 'FIM'], 'grande.txt'));
+    const el = document.querySelector('.chat-main')!;
+    el.dispatchEvent(
+      new DragEvent('dragover', { dataTransfer: data, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(page.getByText('Solte os arquivos na conversa')).toBeVisible();
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(['não enviar '.repeat(350) + 'FIM'], 'grande.txt'));
+    document
+      .querySelector('.chat-main')!
+      .dispatchEvent(
+        new DragEvent('drop', { dataTransfer: data, bubbles: true, cancelable: true }),
+      );
+    const pasted = new DataTransfer();
+    pasted.items.add(new File(['Coluna;Valor\nA;28'], 'medidas.csv'));
+    document
+      .querySelector('#chat-draft')!
+      .dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData: pasted, bubbles: true, cancelable: true }),
+      );
+  });
+  await expect(page.locator('.attach-card')).toHaveCount(2);
+  await expect(btn(page, 'Enviar mensagem')).toBeDisabled();
+  await box(page).press('Enter');
+  expect(posts).toHaveLength(0);
+  const picker = page.getByLabel('Adicionar arquivos à mensagem');
+  const extra = { name: 'extra.txt', mimeType: 'text/plain', buffer: Buffer.from('Não incluído') };
+  await picker.setInputFiles([extra, extra]);
+  await expect(page.locator('.chat-status')).toContainText('até 3 arquivos');
+  await picker.setInputFiles({ ...extra, name: 'nao-aceito.bin' });
+  await expect(page.locator('.attach-error')).toContainText('Formato não aceito');
+  await btn(page, 'Remover arquivo: nao-aceito.bin').click();
+  await btn(page, 'Remover arquivo: grande.txt').click();
+  await page.getByRole('button', { name: 'Revisar trecho: medidas.csv' }).click();
+  await btn(page, 'Usar estas linhas').click();
+  await apply(page).click();
+  await expect(box(page)).toHaveValue('Compare estas medidas.');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  expect(JSON.stringify(posts)).not.toMatch(/não enviar|grande.txt|medidas.csv|Não incluído/);
+  expect(posts[0].messages.at(-1)!.content).toContain('A;28');
+  expect(other).toEqual([]);
+});
+
+test('nova conversa aborta leitura direta pendente e não reaproveita nem cartão nem arquivo', async ({
+  page,
+}) => {
+  const { posts } = await net(page);
+  await page.addInitScript(() => {
+    const original = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = async function () {
+      if (this.name === 'demorado.txt')
+        await new Promise((res) => window.addEventListener('abrir-arquivo', res, { once: true }));
+      return original.call(this);
+    };
+  });
+  await page.goto('/#/assistente');
+  await page.getByLabel('Adicionar arquivos à mensagem').setInputFiles({
+    name: 'demorado.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('APAGADO'),
+  });
+  await expect(page.locator('.attach-card')).toContainText('Lendo');
+  await btn(page, 'Iniciar conversa').click();
+  await page.evaluate(() => window.dispatchEvent(new Event('abrir-arquivo')));
+  await expect(page.locator('.attach-card')).toHaveCount(0);
+  await box(page).fill('Olá!');
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  expect(JSON.stringify(posts)).not.toMatch(/demorado|APAGADO/);
 });

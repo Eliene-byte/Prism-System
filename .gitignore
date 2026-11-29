@@ -16,3 +16,6 @@ test-results/
 public/livros/expedicoes-prisma.zip
 # Compiled paginated reader; rebuilt locally from the editorial sources.
 public/leitura/
+
+# Public, checksum-verified speech model, fetched at build time.
+public/fala/

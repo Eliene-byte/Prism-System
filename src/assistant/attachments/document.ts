@@ -1,7 +1,8 @@
-// A draft owns only this explicitly reviewed excerpt. The source name is a
+// A draft owns only local material for the next explicit send. The source name is a
 // local label; never serialize this object into history or a provider request.
-export type Attachment = { name: string; text: string };
-export const excerptLimit = 3000;
+export type Attachment = { name: string; text: string; doc?: LocalDocument };
+export const excerptLimit = 3000,
+  maxFiles = 3;
 export const maxRows = 5000,
   maxCols = 40,
   maxCells = 80_000;
@@ -10,7 +11,7 @@ export type Section = { label: string; text: string };
 export type LocalDocument =
   | { kind: 'text'; sections: Section[]; info: string }
   | { kind: 'table'; format: 'delimited' | 'xlsx'; sheets: Sheet[]; info: string };
-export const acceptFiles = '.pdf,.txt,.md,.csv,.tsv,.xlsx';
+export const acceptFiles = '.pdf,.docx,.txt,.md,.csv,.tsv,.xlsx';
 export function localName(s: string) {
   return (
     (s.split(/[\\/]/).at(-1) || '')

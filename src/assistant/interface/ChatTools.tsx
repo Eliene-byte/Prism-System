@@ -9,6 +9,7 @@ import ChatDialog from './ChatDialog';
 import { ChatIcon, type ChatGlyph } from './ChatIcon';
 
 export type ToolPage =
+  | 'ditado'
   | 'arquivo'
   | 'contexto'
   | 'saida'
@@ -94,6 +95,8 @@ export function ChatTools({
   open,
   close,
   toggleWeb,
+  pickFiles,
+  full,
   mode,
   web,
   sources,
@@ -104,6 +107,8 @@ export function ChatTools({
   open: (p: ToolPage) => void;
   close: () => void;
   toggleWeb: () => void;
+  pickFiles: () => void;
+  full: boolean;
   mode: 'direct' | 'content' | 'page';
   web: boolean;
   sources: number;
@@ -128,8 +133,17 @@ export function ChatTools({
       style={style}
       onDismiss={close}
     >
-      <Row icon="attach" action={() => open('arquivo')} detail={file ? 'Revisar' : undefined}>
-        Anexar arquivo
+      <Row
+        icon="attach"
+        action={pickFiles}
+        disabled={full}
+        detail="Até 3"
+        hint="PDF, DOCX, TXT, MD, CSV, TSV ou XLSX"
+      >
+        Adicionar arquivos
+      </Row>
+      <Row icon="grid" action={() => open('arquivo')} disabled={full}>
+        Analisar um arquivo
       </Row>
       <Row
         icon="context"
@@ -169,6 +183,9 @@ export function ChatTools({
       </Row>
       <Row icon="play" action={() => open('amostra')}>
         Ver exemplo de resposta
+      </Row>
+      <Row icon="mic" action={() => open('ditado')}>
+        Ditar pelo aparelho
       </Row>
       <Row icon="book" action={() => open('ficha')}>
         Estudar sem IA

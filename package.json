@@ -12,10 +12,11 @@
     "test:escola": "node --test tests/server/*.test.mjs",
     "livros:pdf": "node scripts/edition-pdf.mjs",
     "livros:zip": "node scripts/edition-zip.mjs",
-    "prebuild": "npm run livros:leitor && npm run livros:zip",
-    "predev": "npm run livros:leitor && npm run livros:zip",
+    "prebuild": "npm run livros:leitor && npm run livros:zip && npm run voz:modelo",
+    "predev": "npm run livros:leitor && npm run livros:zip && npm run voz:modelo",
     "postlivros:pdf": "npm run livros:leitor && npm run livros:zip",
-    "livros:leitor": "node scripts/anuais/compilar.mjs"
+    "livros:leitor": "node scripts/anuais/compilar.mjs",
+    "voz:modelo": "node scripts/voice-model.mjs"
   },
   "dependencies": {
     "@ag-ui/core": "1.0.5",
@@ -26,6 +27,7 @@
     "@fontsource-variable/newsreader": "^5.2.8",
     "@heyputer/puter.js": "2.6.5",
     "@jitl/quickjs-singlefile-browser-release-sync": "0.32.0",
+    "@lichess-org/vosk-browser": "0.0.3",
     "ai": "7.0.184",
     "fflate": "0.8.2",
     "highlight.js": "11.11.2",

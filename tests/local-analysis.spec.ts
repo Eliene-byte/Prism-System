@@ -1,3 +1,4 @@
+import { topics } from '../src/assistant/study';
 import { expect, test } from '@playwright/test';
 import {
   localName,
@@ -114,7 +115,7 @@ test('XLSX: só abas visíveis, células esparsas, rich text e valor salvo; limi
 test('um anexo limita a web e a saída seriada; o texto literal só aparece na mensagem final autorizada', () => {
   const text = 'Há três parcelas de 12,50.',
     ask = 'Como encontro o total?';
-  const policy = { web: true, attached: false, excerpt: text };
+  const policy = { web: true, attached: false, excerpts: [text] };
   for (const output of ['direct', 'content'] as const) {
     const p = chatMessages(
       ask,
@@ -141,7 +142,7 @@ test('um anexo limita a web e a saída seriada; o texto literal só aparece na m
     chatMessages(ask, null, 'base', evidence, false, '', [], true, false, policy, 'auto', 'page'),
     chatMessages(ask, null, 'base', evidence, false, '', [], true, false, {
       ...policy,
-      excerpt: 'x'.repeat(excerptLimit + 1),
+      excerpts: ['x'.repeat(excerptLimit + 1)],
     }),
   ]) {
     expect(p.issue).toBeTruthy();
@@ -192,4 +193,44 @@ test('arquivos continuam sendo barreira na cauda, página, resumo e checkpoint d
   expect(t.memory?.title).not.toBe(t.label);
   const [legacy] = restoreThreads([{ ...t, label: 999, project: 'x'.repeat(41), pinned: 'yes' }]);
   expect(legacy.label || legacy.project || legacy.pinned).toBeFalsy();
+});
+
+test('o comportamento colaborativo do Prisma está na instrução de Chat e Estudo, sem assumir identidade ou ferramentas de um IDE', () => {
+  for (const topic of [null, topics[0]])
+    for (const compact of [false, true]) {
+      const result = chatMessages(
+        'Explique a atividade.',
+        topic,
+        'base',
+        evidence,
+        false,
+        '',
+        [],
+        false,
+        compact,
+      );
+      const system = result.messages[0];
+      expect(system.role).toBe('system');
+      expect(system.content).toMatch(/Assistente Prisma/);
+      expect(system.content).toContain('contexto autorizado');
+      expect(system.content).toContain('pergunte só quando');
+      expect(system.content).toContain('Não alegue ter executado testes');
+      expect(system.content).not.toMatch(/Codex|GPT-6|shell_command/);
+    }
+});
+
+test('DOCX: só parágrafos do corpo, sem comentários, texto excluído ou relações externas', async () => {
+  const { readWord } = await import('../src/assistant/attachments/word');
+  const { zipSync, strToU8 } = await import('fflate');
+  const xml =
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Meu texto.</w:t></w:r><w:del><w:r><w:t>apagado</w:t></w:r></w:del></w:p></w:body></w:document>';
+  const zip = (body: string) =>
+    zipSync({
+      'word/document.xml': strToU8(body),
+      'word/comments.xml': strToU8('comentário privado'),
+      'word/_rels/document.xml.rels': strToU8('relação externa'),
+    });
+  expect(readWord(zip(xml))).toMatchObject({ kind: 'text', sections: [{ text: 'Meu texto.' }] });
+  expect(() => readWord(zip('<!DOCTYPE x>' + xml))).toThrow(/XML/);
+  expect(() => readWord(zip(' '.repeat(2 * 1024 * 1024 + 1)))).toThrow(/limite/);
 });

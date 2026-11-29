@@ -53,7 +53,7 @@ async function provider(p: Page, content = reply) {
   return { deliver: release, counts: () => [catalogue, posts] };
 }
 
-test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento reduzido alterado ao vivo', async ({
+test('amostra local: tinta e espera sem envio, atalho por teclado e movimento reduzido alterado ao vivo', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -122,9 +122,9 @@ test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento re
   );
   await sample.getByRole('button', { name: 'Ver exemplo de espera' }).click();
   await expect(sample.locator('.chat-thinking')).toContainText('Nenhum pedido foi enviado');
-  await expect(sample.locator('.wait-sweep')).toHaveCSS('animation-name', 'none');
+  await expect(sample.locator('.wait-dot')).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(sample.locator('.wait-sweep')).toHaveCSS('animation-name', 'prism-light-pass');
+  await expect(sample.locator('.wait-dot')).toHaveCSS('animation-name', 'reply-breathe');
   await sample.getByRole('button', { name: 'Ver resposta', exact: true }).click();
   await expect(sample.locator('.chat-thinking')).toHaveCount(0);
   await expect(skip).toBeVisible();
@@ -184,7 +184,7 @@ test('Enter deliberado envia uma vez: espaço em branco, quebra de linha, compos
   expect(m.counts()).toEqual([1, 1]);
 });
 
-test('a espera usa o prisma; o aparecimento das palavras só começa no texto aceito e não se repete no histórico', async ({
+test('a espera mostra só um ponto pulsante; o aparecimento das palavras só começa no texto aceito e não se repete no histórico', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -193,10 +193,11 @@ test('a espera usa o prisma; o aparecimento das palavras só começa no texto ac
   const hold = await holdInk(page);
   await submitChat(page, 'Como um prisma separa a luz?');
   await expect.poll(m.counts).toEqual([1, 1]);
-  await expect(page.locator('.chat-thinking')).toContainText('Aguardando resposta');
+  await expect(page.locator('.chat-thinking')).toHaveAttribute('title', /Aguardando resposta/);
+  await expect(page.locator('.chat-thinking')).toHaveText('');
   await expect(page.locator('.chat-thinking')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('.chat-status[role="status"]')).toContainText('Aguardando resposta');
-  await expect(page.locator('.wait-sweep')).toHaveCSS('animation-name', 'prism-light-pass');
+  await expect(page.locator('.wait-dot')).toHaveCSS('animation-name', 'reply-breathe');
   await expect(page.getByRole('button', { name: 'Cancelar espera' })).toHaveClass(/chat-orb/);
   await expect(page.locator('.chat-reply,.ink-token')).toHaveCount(0);
   m.deliver();
@@ -291,7 +292,7 @@ test('com movimento reduzido, voltar para ler o início durante a espera preserv
   await expect(page.locator('body')).not.toContainText('modelo do histórico');
   await submitChat(page, 'Uma última dúvida.');
   await expect.poll(m.counts).toEqual([1, 1]);
-  await expect(page.locator('.wait-sweep')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.wait-dot')).toHaveCSS('animation-name', 'none');
   await expect(page.getByRole('button', { name: 'Excluir esta conversa' })).toBeDisabled();
   await page.getByRole('button', { name: 'Abrir histórico de conversas' }).click();
   await expect(page.getByRole('button', { name: 'Excluir conversa: Observação 0' })).toBeDisabled();

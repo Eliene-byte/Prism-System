@@ -2,12 +2,13 @@ import type { LocalDocument } from './document';
 import ValuesWorker from './values.worker?worker';
 export async function readLocalFile(file: File, signal: AbortSignal): Promise<LocalDocument> {
   const ext = file.name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1];
-  if (!ext || !['txt', 'md', 'pdf', 'csv', 'tsv', 'xlsx'].includes(ext))
-    throw Error('Formato não aceito. Escolha PDF, TXT, MD, CSV, TSV ou XLSX.');
-  const cap = ext === 'pdf' ? 8 * 1024 * 1024 : ext === 'xlsx' ? 2 * 1024 * 1024 : 512 * 1024;
+  if (!ext || !['txt', 'md', 'pdf', 'docx', 'csv', 'tsv', 'xlsx'].includes(ext))
+    throw Error('Formato não aceito. Escolha PDF, DOCX, TXT, MD, CSV, TSV ou XLSX.');
+  const office = ext === 'xlsx' || ext === 'docx';
+  const cap = ext === 'pdf' ? 8 * 1024 * 1024 : office ? 2 * 1024 * 1024 : 512 * 1024;
   if (!file.size || file.size > cap)
     throw Error(
-      `O arquivo está vazio ou ultrapassa ${ext === 'pdf' ? '8 MiB' : ext === 'xlsx' ? '2 MiB' : '512 KiB'}.`,
+      `O arquivo está vazio ou ultrapassa ${ext === 'pdf' ? '8 MiB' : office ? '2 MiB' : '512 KiB'}.`,
     );
   signal.throwIfAborted();
   const bytes = new Uint8Array(await file.arrayBuffer());

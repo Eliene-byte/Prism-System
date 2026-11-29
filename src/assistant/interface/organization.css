@@ -95,45 +95,8 @@
   color: inherit;
   font: inherit;
 }
-[data-room='conversa'] .chat-composer .attachment-draft {
-  grid-column: 1/-1;
-  order: -3;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  max-width: calc(100% - 12px);
-  justify-self: start;
-  margin: 1px 6px;
-  padding: 1px 4px;
-  border: 1px solid var(--rule);
-  border-radius: 14px;
-  background: var(--subtle);
-}
-.attachment-draft button {
-  min-height: 34px;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  min-width: 0;
-  border-radius: 10px;
-  padding-inline: 5px;
-  color: var(--rail-ink);
-  font-size: 0.81rem;
-}
-.attachment-draft button span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-[data-room='conversa'] .chat-composer[data-expanded]:has(.attachment-draft) textarea {
-  grid-row: auto;
-  order: -1;
-}
 @media (max-width: 760px) {
   .thread-organize-trigger {
     height: 44px;
-  }
-  .attachment-draft button {
-    min-height: 40px;
   }
 }

@@ -329,7 +329,7 @@ test('ditado explicitamente local, editável e só inserido por confirmação; f
   await speech(page, 'available');
   const calls = await remote(page);
   await page.goto('/#/assistente');
-  await button(page, 'Ditado da mensagem').click();
+  await selectTool(page, 'Ditar pelo aparelho');
   expect((await audit(page)).queries).toEqual([]);
   await button(page, 'Iniciar ditado local').click();
   await expect(button(page, 'Parar de ouvir')).toBeVisible();
@@ -343,7 +343,7 @@ test('ditado explicitamente local, editável e só inserido por confirmação; f
   await expect(box(page)).toHaveValue('');
   expect((await audit(page)).aborts).toBe(1);
   await box(page).fill('Para medir:');
-  await button(page, 'Ditado da mensagem').click();
+  await selectTool(page, 'Ditar pelo aparelho');
   await button(page, 'Iniciar ditado local').click();
   await page.evaluate(() => window.dispatchEvent(new Event('test-voice-result')));
   await expect(page.getByLabel('Texto ditado')).toHaveValue('Régua e compasso.');
@@ -359,7 +359,7 @@ for (const status of ['unavailable', 'late'] as const)
     await speech(page, status);
     const calls = await remote(page);
     await page.goto('/#/assistente');
-    await button(page, 'Ditado da mensagem').click();
+    await selectTool(page, 'Ditar pelo aparelho');
     await button(page, 'Iniciar ditado local').click();
     if (status === 'unavailable')
       await expect(page.getByRole('dialog')).toContainText('não está disponível');
