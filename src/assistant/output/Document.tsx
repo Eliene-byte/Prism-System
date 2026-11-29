@@ -5,6 +5,8 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import type { Nodes, Root } from 'mdast';
 import type { Source } from '../research';
+import { proseRuns, type Highlight, type Tone } from '../highlights';
+import { HighlightKey, ReplyHighlight } from '../ReplyHighlight';
 import { pageChars } from './limits';
 import './document.css';
 
@@ -69,14 +71,18 @@ export function Document({
   prefix,
   sources,
   omitLead = false,
+  highlights,
 }: {
   doc: ParsedDocument;
   prefix: string;
   omitLead?: boolean;
+  highlights?: Highlight[];
   sources?: Source[];
 }) {
-  const render = (n: Nodes, k: number): ReactNode => {
-    const children = () => ('children' in n ? n.children.map(render) : null);
+  const used = new Set<Tone>();
+  const render = (n: Nodes, k: number, prose = false): ReactNode => {
+    const children = (paint = prose) =>
+      'children' in n ? n.children.map((c, i) => render(c, i, paint)) : null;
     switch (n.type) {
       case 'root':
         return children();
@@ -91,30 +97,44 @@ export function Document({
         );
       }
       case 'paragraph':
-        return <p key={k}>{children()}</p>;
-      case 'text':
-        return sources ? (
+        return <p key={k}>{children(!n.children.some((c) => c.type === 'html'))}</p>;
+      case 'link':
+      case 'linkReference':
+        return <Fragment key={k}>{children(false)}</Fragment>;
+      case 'text': {
+        if (!highlights && !sources) return n.value;
+        const from = n.position?.start.offset,
+          to = n.position?.end.offset;
+        // Markdown may normalize escapes/entities. Prefer leaving those text
+        // nodes unmarked to coloring the wrong occurrence of a phrase.
+        const offset =
+          prose && from !== undefined && doc.literal.slice(from, to) === n.value ? from : -1;
+        return (
           <Fragment key={k}>
-            {n.value.split(/(\[[123]\])/).map((v, i) => {
-              const s = /^\[[123]\]$/.test(v) && sources[Number(v[1]) - 1];
-              return s ? (
-                <a
-                  key={i}
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${v} ${s.title} (abre em outra aba)`}
-                >
-                  {v}
-                </a>
-              ) : (
-                v
+            {proseRuns(n.value, offset, highlights, sources).map(({ value, source, tone }, i) => {
+              if (source)
+                return (
+                  <a
+                    key={i}
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${value} ${source.title} (abre em outra aba)`}
+                  >
+                    {value}
+                  </a>
+                );
+              if (!tone) return value;
+              used.add(tone);
+              return (
+                <ReplyHighlight key={i} tone={tone}>
+                  {value}
+                </ReplyHighlight>
               );
             })}
           </Fragment>
-        ) : (
-          n.value
         );
+      }
       case 'emphasis':
         return <em key={k}>{children()}</em>;
       case 'strong':
@@ -148,10 +168,10 @@ export function Document({
             {r.children.map((c, j) =>
               head ? (
                 <th key={j} scope="col">
-                  {c.children.map(render)}
+                  {c.children.map((n, i) => render(n, i))}
                 </th>
               ) : (
-                <td key={j}>{c.children.map(render)}</td>
+                <td key={j}>{c.children.map((n, i) => render(n, i))}</td>
               ),
             )}
           </tr>
@@ -222,6 +242,7 @@ export function Document({
   return (
     <div className="output-document">
       {doc.tree ? render(doc.tree, 0) : <p className="output-literal">{doc.literal}</p>}
+      <HighlightKey used={used} />
     </div>
   );
 }
@@ -229,10 +250,14 @@ export function Document({
 export const InlineDocument = memo(function InlineDocument({
   text,
   sources,
+  highlights,
 }: {
   text: string;
   sources?: Source[];
+  highlights?: Highlight[];
 }) {
   const doc = useMemo(() => parseDocument(text), [text]);
-  return <Document doc={doc} prefix={useId() + '-section-'} sources={sources} />;
+  return (
+    <Document doc={doc} prefix={useId() + '-section-'} sources={sources} highlights={highlights} />
+  );
 });

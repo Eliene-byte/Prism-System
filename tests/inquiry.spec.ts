@@ -137,7 +137,7 @@ test('uma abstenção dispara busca real no transporte e uma única síntese; re
     answer(
       [
         'Não tenho informações suficientes para confirmar.',
-        'Uma xiloteca guarda amostras de madeira para identificação e estudo [1].',
+        'Uma xiloteca guarda amostras de madeira para identificação e estudo [1].\n\n::grifo ideia: amostras de madeira',
         'Imagine uma biblioteca de madeiras.',
         'Primeiro observe a amostra; depois compare as fibras.',
       ][n - 1] || 'Fim.',
@@ -164,6 +164,8 @@ test('uma abstenção dispara busca real no transporte e uma única síntese; re
   expect(m.sent.every((b) => b.horde.include_reasoning === false)).toBe(true);
   await expect(notes(page).getByRole('link')).toHaveAttribute('href', url);
   await expect(page.locator('.reply-prose a').first()).toHaveAttribute('href', url);
+  await expect(page.locator('.reply-prose mark')).toHaveText('amostras de madeira');
+  await expect(page.locator('.reply-prose mark a, .inline-source mark')).toHaveCount(0);
   await expect(page.locator('.reply-prose .ink-token').first()).toBeVisible();
   await expect(page.locator('.inline-source .ink-token,.ink-token .inline-source')).toHaveCount(0);
   await expect(notes(page).getByRole('link')).toHaveAttribute('rel', /noreferrer/);

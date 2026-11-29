@@ -1,0 +1,83 @@
+/* Fixed editorial palette; model text never supplies a CSS value. */
+:is(.reply-highlight, .highlight-swatch)[data-tone='ideia'] {
+  --wash: #fff0ad;
+  --stroke: #9c7925;
+  --rule-style: solid;
+}
+:is(.reply-highlight, .highlight-swatch)[data-tone='exemplo'] {
+  --wash: #dbedfb;
+  --stroke: #4a7798;
+  --rule-style: dotted;
+}
+:is(.reply-highlight, .highlight-swatch)[data-tone='passo'] {
+  --wash: #dbefd9;
+  --stroke: #537b54;
+  --rule-style: dashed;
+}
+:is(.reply-highlight, .highlight-swatch)[data-tone='alerta'] {
+  --wash: #f9dfd9;
+  --stroke: #9d6156;
+  --rule-style: double;
+}
+.reply-highlight,
+.highlight-swatch {
+  color: #25322c;
+  background-color: var(--wash);
+  border-bottom: 2px var(--rule-style) var(--stroke);
+  border-radius: 0.16em 0.22em 0.12em 0.16em;
+}
+:is(.reply-highlight, .highlight-swatch)[data-tone='alerta'] {
+  border-bottom-width: 3px;
+}
+.reply-highlight {
+  padding-inline: 0.07em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Don't paint an empty strip ahead of words which haven't arrived yet. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .reply-prose[data-ink-flow] .reply-highlight {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
+.reply-highlight-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
+  margin-block: 0.65rem 0.25rem;
+  color: #4d5b52;
+  font:
+    500 0.76rem/1.5 'DM Sans',
+    system-ui,
+    sans-serif;
+}
+.highlight-key-caption {
+  font-weight: 650;
+}
+.highlight-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.highlight-swatch {
+  display: inline-block;
+  width: 0.92rem;
+  height: 0.62rem;
+}
+@media (forced-colors: active) {
+  .reply-highlight,
+  .highlight-swatch {
+    color: CanvasText;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+}
+@media print {
+  .reply-highlight,
+  .highlight-swatch {
+    color: #141a16;
+    border-color: currentColor;
+  }
+}

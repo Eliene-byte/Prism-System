@@ -128,7 +128,13 @@ export default function Reader({
         {literal ? (
           <pre className="output-literal">{t.reply}</pre>
         ) : (
-          <Document doc={doc} omitLead={!!lead} sources={t.readings?.sources} prefix={prefix} />
+          <Document
+            doc={doc}
+            highlights={t.highlights}
+            omitLead={!!lead}
+            sources={t.readings?.sources}
+            prefix={prefix}
+          />
         )}
       </article>
       {t.readings && <SourceNotes pack={t.readings} />}

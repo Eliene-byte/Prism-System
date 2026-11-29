@@ -477,11 +477,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           throw e;
         }
       },
-      ({ aiMode, content, asContent, readings, view }) => {
+      ({ aiMode, content, asContent, highlights, readings, view }) => {
         const folio = page ? finishPart(ask, content, parent) : undefined;
         store(id, {
           ...(folio ? { folio } : {}),
           ...(asContent ? { asContent } : {}),
+          ...(highlights ? { highlights } : {}),
           approach: plan.approach,
           ...(readings ? { readings } : {}),
           ...(view ? { view } : {}),
