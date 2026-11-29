@@ -1,66 +1,9 @@
-/* Match the document canvas (including elastic overscroll and native scrollbars)
-   to the conversation. Leaving the room restores the portal's own canvas. */
-:root:has(.chat-shell[data-room='conversa']),
+/* The palette and native color scheme come from ui/theme.css on every route. */
 .chat-shell[data-room='conversa'] {
-  --chat-page: #fcfcfc;
-  color-scheme: light;
-}
-:root:has(.chat-shell[data-room='conversa']) {
-  background-color: var(--chat-page);
-}
-.chat-shell[data-room='conversa'] {
-  --ui-font:
-    ui-sans-serif, -apple-system, system-ui, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
-  --rail: #f9f9f9;
-  --rail-ink: #0d0d0d;
-  --quiet: #5d5d5d;
-  --hover: #ededed;
-  --rule: #e5e5e5;
-  --bubble: #f3f3f3;
-  --prompt: #fff;
-  --outline: #dedede;
-  --strong: #181818;
-  --inverse: white;
-  --subtle: #f4f4f4;
-  --selected: #fff;
-  --focus: #0073e6;
-  --dim-send: #e5e5e5;
-  --dim-arrow: #686868;
-  --lift: 0 2px 6px #0000000a, 0 6px 24px #00000008;
-  --field-line: var(--rule);
-  --field-muted: var(--quiet);
-  --graphite: var(--rail-ink);
-  --accent: var(--rail-ink);
-  --indigo: var(--rail-ink);
   color: var(--rail-ink);
   background: var(--rail);
   font-family: var(--ui-font);
   grid-template-columns: 260px minmax(0, 1fr);
-}
-@media screen and (prefers-color-scheme: dark) {
-  :root:has(.chat-shell[data-room='conversa']),
-  .chat-shell[data-room='conversa'] {
-    --chat-page: #212121;
-    color-scheme: dark;
-  }
-  .chat-shell[data-room='conversa'] {
-    --rail: #181818;
-    --rail-ink: #f3f3f3;
-    --quiet: #b4b4b4;
-    --hover: #303030;
-    --rule: #393939;
-    --bubble: #303030;
-    --prompt: #303030;
-    --outline: #444;
-    --strong: #f3f3f3;
-    --inverse: #181818;
-    --subtle: #303030;
-    --selected: #454545;
-    --dim-send: #464646;
-    --dim-arrow: #c4c4c4;
-    --focus: #84bbff;
-    --lift: 0 2px 8px #0002, 0 6px 24px #0001;
-  }
 }
 [data-room='conversa'] :is(button, a, input, select, summary, textarea):focus-visible {
   outline: 2px solid var(--focus);
@@ -71,7 +14,7 @@
   color: #111;
 }
 [data-room='conversa'] .chat-main {
-  background: var(--chat-page);
+  background: var(--ui-canvas);
 }
 /* Sidebar: expanded history or a slim, usable rail — never two active sets. */
 [data-room='conversa'] .chat-rail {
@@ -181,7 +124,7 @@
   margin-top: 8px;
 }
 [data-room='conversa'] .chat-avatar {
-  background: #48638a;
+  background: var(--ui-avatar);
   color: white;
 }
 .room-mini-rail {
@@ -548,30 +491,12 @@
   font-weight: 620;
 }
 [data-room='conversa'] .chat-transcript .output-document blockquote {
-  color: #362f20;
+  color: var(--ui-text);
 }
 [data-room='conversa'] .chat-status,
 [data-room='conversa'] .chat-limit,
 [data-room='conversa'] .output-retry {
   color: var(--quiet);
-}
-/* Keep educational cards, the reader and their fairly intricate controls on
-   their own paper surfaces. Do not invert model images, code or mark tones. */
-[data-room='conversa']
-  :is(.dialog:not(.shell-panel, .chat-drawer), .gen-view, .source-notes, .content-delivery) {
-  color-scheme: light;
-  --indigo: #38463f;
-  --field-muted: #565b59;
-  --graphite: #242724;
-  --ink: #242724;
-  --field-line: #dedede;
-  --rail-ink: #212121;
-  --quiet: #585858;
-  --rail: #f9f9f9;
-  --rule: #dedede;
-  --hover: #ededed;
-  --accent: #315c49;
-  color: #252825;
 }
 [data-room='conversa'] .chat-memory {
   border-color: var(--rule);
@@ -582,7 +507,7 @@
 }
 [data-room='conversa'] .memory-pager,
 [data-room='conversa'] .memory-mark {
-  color: #28352d;
+  color: var(--ui-text);
 }
 [data-room='conversa'] .chat-reply .inline-source,
 [data-room='conversa'] .chat-study-links a,

@@ -5,7 +5,7 @@
 .diagnosis-heading h1 {
   margin: 0;
   font-size: clamp(1.86rem, 2.8vw, 2.75rem);
-  color: var(--graphite);
+  color: var(--ui-text);
 }
 .diagnosis-heading .ask-assistant {
   margin-top: 12px;
@@ -13,18 +13,18 @@
 .diagnosis-heading p {
   font-size: 1rem;
   line-height: 1.45;
-  color: var(--field-muted);
+  color: var(--ui-muted);
   margin-top: 5px;
   max-width: 74ch;
 }
 .weekly-desk .campus-back,
 .study-gate .campus-back {
-  color: var(--indigo);
+  color: var(--ui-action);
   margin-bottom: 10px;
 }
 .weekly-desk .campus-back:hover,
 .study-gate .campus-back:hover {
-  color: var(--indigo);
+  color: var(--ui-action);
 }
 .example-list,
 .recommendation-top {
@@ -33,15 +33,15 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
   gap: clamp(20px, 3.3vw, 54px);
   align-items: center;
-  background: #e6eef2;
+  background: var(--ui-soft);
   border-radius: 4px;
 }
 .example-list {
-  background: var(--acetate);
+  background: var(--ui-soft);
 }
 .example-list h2,
 .recommendation h2 {
-  color: var(--graphite);
+  color: var(--ui-text);
   font-size: clamp(1.8rem, 3.05vw, 2.85rem);
 }
 .example-list h2 {
@@ -53,7 +53,7 @@
 }
 .example-list .example-origin,
 .recommendation-chapter {
-  color: var(--indigo);
+  color: var(--ui-action);
   font-size: 0.91rem;
   font-weight: 635;
   margin: 0 0 6px;
@@ -62,10 +62,12 @@
   --plot-ink: #334d75;
   --grid-ink: #798f9f;
   --plot-face: #7ca4bf;
-  color: var(--field-muted);
+  color: var(--ui-muted);
   margin: 0;
 }
 .example-diagram svg {
+  background: var(--ui-figure-paper);
+  border-radius: 10px;
   width: 100%;
   height: auto;
   max-height: 201px;
@@ -82,7 +84,7 @@
 .study-primary,
 .study-secondary {
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: var(--ui-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -95,26 +97,26 @@
   text-align: center;
 }
 .study-primary {
-  color: #fff;
-  background: var(--indigo);
+  color: var(--ui-on-action);
+  background: var(--ui-action);
 }
 .study-primary:hover:not(:disabled) {
-  background: #233a72;
+  background: var(--ui-action-hover);
 }
 .study-secondary {
-  border-color: #8394aa;
-  color: var(--indigo);
+  border-color: var(--ui-stroke);
+  color: var(--ui-action);
   background: transparent;
 }
 .study-secondary:hover {
-  background: #e4edf3;
+  background: var(--ui-hover);
 }
 .school-signin {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px 24px;
-  border-bottom: 1px solid var(--field-line);
+  border-bottom: 1px solid var(--ui-line);
   padding: 23px 0;
 }
 .school-signin h2 {
@@ -122,7 +124,7 @@
 }
 .school-signin p {
   font-size: 0.96rem;
-  color: var(--field-muted);
+  color: var(--ui-muted);
   max-width: 57ch;
   margin-top: 3px;
 }
@@ -141,7 +143,8 @@
   height: auto;
   max-height: 150px;
   object-fit: contain;
-  mix-blend-mode: multiply;
+  background-color: var(--ui-figure-paper);
+  border-radius: 9px;
 }
 .recommendation-chapter {
   display: flex;
@@ -156,11 +159,11 @@
 .recommendation-source {
   font-size: 0.88rem;
   line-height: 1.45;
-  color: var(--field-muted);
+  color: var(--ui-muted);
   margin-top: 8px;
 }
 .recommendation-source a {
-  color: var(--indigo);
+  color: var(--ui-action);
   text-decoration: underline;
   text-underline-offset: 0.16em;
 }
@@ -173,50 +176,50 @@
 }
 .recommendation-action span {
   font-size: 0.86rem;
-  color: var(--field-muted);
+  color: var(--ui-muted);
   max-width: 38ch;
 }
 .weekly-scorecard {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 11px clamp(20px, 4vw, 80px);
-  border-bottom: 1px solid var(--field-line);
+  border-bottom: 1px solid var(--ui-line);
   padding: 18px var(--sheet-inset) 15px;
 }
 .weekly-scorecard > small {
   grid-column: 1/-1;
-  color: var(--field-muted);
+  color: var(--ui-muted);
   font-size: 0.86rem;
   line-height: 1.4;
 }
 .weekly-desk .study-measure strong {
   font-size: 0.87rem;
-  color: #42556b;
+  color: var(--ui-muted);
 }
 .weekly-desk .study-measure strong b {
-  color: var(--indigo);
+  color: var(--ui-action);
 }
 .weekly-desk .study-measure > span {
   font-weight: 500;
-  color: var(--graphite);
+  color: var(--ui-text);
 }
 .weekly-desk .measure-rule {
   height: 5px;
   border-radius: 0;
-  background: #dce4e9;
+  background: var(--ui-soft);
 }
 .weekly-desk .measure-rule i {
-  background: var(--indigo);
+  background: var(--ui-action);
 }
 .weekly-desk .study-measure:nth-of-type(2) .measure-rule i {
-  background: var(--violet);
+  background: var(--ui-muted);
 }
 .weekly-desk .measure-rule.no-data {
   visibility: hidden;
 }
 .weekly-desk .study-muted {
   max-width: 68ch;
-  color: var(--field-muted);
+  color: var(--ui-muted);
 }
 .weekly-desk .study-report-list h2 {
   font-size: 1.42rem;
@@ -224,12 +227,12 @@
 .weekly-desk .chapter-report {
   background: transparent;
   border: 0;
-  border-top: 1px solid var(--field-line);
+  border-top: 1px solid var(--ui-line);
   border-radius: 0;
   margin: 0;
 }
 .weekly-desk .chapter-report:last-child {
-  border-bottom: 1px solid var(--field-line);
+  border-bottom: 1px solid var(--ui-line);
 }
 .weekly-desk .chapter-report summary {
   padding-inline: 2px;
@@ -237,24 +240,24 @@
 .weekly-desk .chapter-tab {
   background: transparent;
   border: 0;
-  color: var(--indigo);
+  color: var(--ui-action);
 }
 .weekly-desk .study-label {
   background: none;
   border: 0;
-  color: var(--field-muted);
+  color: var(--ui-muted);
   padding: 0;
 }
 .weekly-desk .chapter-report-body {
-  background: white;
-  color: var(--graphite);
+  background: var(--ui-card);
+  color: var(--ui-text);
 }
 .weekly-desk .chapter-report-body > p {
   max-width: 74ch;
 }
 .weekly-desk .report-chapter-title small,
 .weekly-desk .study-source-list span {
-  color: var(--field-muted);
+  color: var(--ui-muted);
 }
 .weekly-desk .study-method {
   background: transparent;
@@ -263,19 +266,19 @@
 }
 .weekly-desk .study-method p {
   max-width: 73ch;
-  color: var(--field-muted);
+  color: var(--ui-muted);
 }
 .weekly-desk .study-method summary,
 .weekly-desk .text-link,
 .weekly-desk .text-link:hover {
-  color: var(--indigo);
+  color: var(--ui-action);
 }
 .independent-practice {
   display: flex;
   align-items: start;
   gap: 10px;
   margin-top: 18px;
-  color: var(--indigo);
+  color: var(--ui-action);
 }
 .independent-practice svg {
   margin-top: 2px;
@@ -287,34 +290,34 @@
 }
 .independent-practice p {
   font-size: 0.9rem;
-  color: var(--field-muted);
+  color: var(--ui-muted);
 }
 .weekly-desk .study-archive {
   background: transparent;
-  border-color: var(--field-line);
+  border-color: var(--ui-line);
 }
 .weekly-desk .study-origin select {
   max-width: 100%;
 }
 .campus-page:has(.weekly-desk) .campus-session {
-  background: #edf1f4;
-  border-color: var(--field-line);
+  background: var(--ui-soft);
+  border-color: var(--ui-line);
 }
 .campus-page:has(.weekly-desk) .campus-tabs {
-  background: white;
-  border-color: var(--field-line);
+  background: var(--ui-card);
+  border-color: var(--ui-line);
 }
 .campus-page:has(.weekly-desk) .campus-tabs a {
-  color: var(--field-muted);
+  color: var(--ui-muted);
 }
 .campus-page:has(.weekly-desk) .campus-tabs a:is([aria-current], :hover) {
-  color: var(--indigo);
-  background: #eaf0f6;
-  border-color: var(--indigo);
+  color: var(--ui-action);
+  background: var(--ui-hover);
+  border-color: var(--ui-action);
 }
 .campus-page:has(.weekly-desk) .session-icon {
-  background: #f8fafc;
-  color: var(--indigo);
+  background: var(--ui-card);
+  color: var(--ui-action);
 }
 .demo-selector > span {
   letter-spacing: 0;

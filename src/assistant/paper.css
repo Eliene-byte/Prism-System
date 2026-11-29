@@ -1,4 +1,6 @@
 .piece-paper {
+  /* Authored posters, slide decks and printed pieces have an intentional paper color. */
+  color-scheme: light;
   --ink: #312951;
   --wash: #eae4ff;
   --spot: #c4afff;
@@ -14,6 +16,9 @@
   color: var(--ink);
   overflow-wrap: anywhere;
   text-align: left;
+}
+.piece-paper :is(h2, h3) {
+  color: inherit;
 }
 .piece-paper * {
   box-sizing: border-box;
@@ -185,6 +190,8 @@
 }
 @media print {
   .piece-paper {
+    /* Authored posters, slide decks and printed pieces have an intentional paper color. */
+    color-scheme: light;
     border: 0;
     border-radius: 0;
   }

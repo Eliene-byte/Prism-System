@@ -3,9 +3,9 @@
   box-sizing: border-box;
 }
 html {
-  color: #23382d;
-  background: #f8faf5;
-  font: 16px/1.5 system-ui;
+  color: var(--ui-text);
+  background: var(--ui-canvas);
+  font: 16px/1.5 var(--ui-font);
 }
 body {
   margin: 0;
@@ -31,9 +31,9 @@ button,
 select,
 textarea {
   font: inherit;
-  accent-color: #315c49;
+  accent-color: var(--ui-action);
   max-width: 100%;
-  color: #23382d;
+  color: var(--ui-text);
 }
 label,
 output {
@@ -48,7 +48,7 @@ textarea,
 button,
 output {
   padding: 5px 8px;
-  border: 1px solid #9eb1a2;
+  border: 1px solid var(--ui-outline);
   border-radius: 6px;
 }
 input[type='checkbox'] {
@@ -63,7 +63,7 @@ textarea {
 select,
 button {
   min-height: 34px;
-  background: white;
+  background: var(--ui-input);
 }
 button {
   cursor: pointer;
@@ -72,11 +72,11 @@ button {
 output {
   margin-top: 10px;
   min-height: 34px;
-  color: #244d39;
+  color: var(--ui-text);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 :focus-visible {
-  outline: 3px solid #385f88;
+  outline: 3px solid var(--ui-focus);
   outline-offset: 2px;
 }

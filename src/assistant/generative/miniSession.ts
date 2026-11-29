@@ -3,6 +3,7 @@ import { checkDocument, readFields } from './miniDocument';
 import { readResult, type Panel } from './Scene';
 import type { PropsOf } from './schema';
 import bridge from './miniFrame.js?raw';
+import theme from '../../ui/theme.css?raw';
 import style from './miniFrame.css?raw';
 
 const version = '2026-01-26';
@@ -174,7 +175,7 @@ export function openMiniapp(
     worker.postMessage({ code: app.js });
     // Only the vetted tree, vetted CSS and fixed nonce-bearing bridge. No model JS
     // enters srcdoc, React's DOM or the Worker's own execution realm.
-    el.srcdoc = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Miniapp Prisma</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><style nonce="${nonce}">${style}\n${app.css}</style></head><body><main><fieldset disabled aria-label="Área do miniapp">${html}</fieldset></main><script nonce="${nonce}">${bridge}</script></body></html>`;
+    el.srcdoc = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Miniapp Prisma</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><style nonce="${nonce}">${theme}\n${style}\n${app.css}</style></head><body><main><fieldset disabled aria-label="Área do miniapp">${html}</fieldset></main><script nonce="${nonce}">${bridge}</script></body></html>`;
   } catch (e) {
     close();
     throw e;

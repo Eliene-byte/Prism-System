@@ -1,4 +1,4 @@
-Chat Prisma — ícones de interface e animação do texto de espera
+Sistema Prisma — ícones de interface compartilhados e animação do texto de espera do chat
 OpenAI Apps SDK UI 0.2.2 · MIT
 https://github.com/openai/apps-sdk-ui/tree/0f00143c7a639906f1621fe58e1b6be7b5bea46d/src/components/Icon/svg
 https://github.com/openai/apps-sdk-ui/blob/0f00143c7a639906f1621fe58e1b6be7b5bea46d/src/components/ShimmerText/ShimmerText.module.css

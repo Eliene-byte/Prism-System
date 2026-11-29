@@ -12,6 +12,8 @@ Escolher o ano adapta a mesa, não bloqueia a consulta aos outros livros. Os peq
 
 ## Portal de ensino
 
+Do chat à sala de aula, a interface acompanha o modo claro ou escuro do aparelho. A barra lateral pode ser recolhida para navegar pelos ícones; no celular, o menu abre com os nomes por extenso.
+
 - **Estudar:** a mesa abre um caderno em foco e o **Acervo multimídia**, com 21 entradas filtráveis por área, etapa e formato. Os seis filmes podem ser vistos fora do diagnóstico e também no pacote offline.
 - **Ensinar:** em **Minha escola → Explorar escola de exemplo → Planejar → Explorar modelos**, prepare um roteiro de até seis materiais, publique e reutilize para outra turma. A leitura guiada aceita destaques comentados do docente; a correção aceita feedback por questão.
 - **Acompanhar:** o mural muda conforme o papel, com prioridade e calendário de sete dias. Os relatórios distinguem participação de pontuação liberada; a análise por questão mostra inclusive a distribuição das alternativas objetivas.
@@ -162,7 +164,7 @@ A prévia é para **dados fictícios**; ela não substitui um ambiente homologad
 | `scripts/offline.mjs`, `components/PublicPack.tsx`                                | Pacote optativo de arquivos públicos para consulta sem rede                                     |
 | `docs/guia-do-educador.html`                                                      | Fonte do guia para impressão A4                                                                 |
 
-O assistente retoma a tipografia editorial da mesa (Newsreader e DM Sans), com as respostas do chat em Atkinson. Nos volumes Expedições, a leitura infantil e dos anos iniciais prioriza Atkinson; a investigação dos anos finais e do Médio usa Newsreader. Os seis cadernos anteriores, diagramas e avaliações, ferramentas escolares e o guia usam **Atkinson Hyperlegible Next**, com texto principal dos cadernos em 18 px e entrelinhas de 1,65.
+As cores, os ícones locais e a fonte de sistema da interface vêm de `src/ui/`, a mesma fonte de estilos do Chat Prisma. As páginas de leitura preservam a tipografia editorial: **Atkinson Hyperlegible Next** nos seis cadernos (corpo de 18 px, entrelinha de 1,65) e nas leituras dos pequenos; Newsreader nas passagens de investigação. Fotos, canais RGB, diagramas e marcas pedagógicas não recebem um filtro de tema. Impressões e PDFs continuam em papel claro.
 
 ## Verificar
 

@@ -4,8 +4,8 @@
   flex-wrap: wrap;
   gap: 6px 12px;
   min-width: 0;
-  color: #45445c;
-  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--ui-text);
+  font-family: var(--ui-font);
 }
 .ai-choice label,
 .ai-choice label span {
@@ -21,16 +21,16 @@
 }
 .ai-choice select {
   font: inherit;
-  color: #38345c;
-  background: #faf9ff;
-  border: 1px solid #c7c3d7;
+  color: var(--ui-text);
+  background: var(--ui-input);
+  border: 1px solid var(--ui-outline);
   border-radius: 7px;
   min-height: 38px;
   padding: 5px 6px;
   cursor: pointer;
 }
 .ai-choice select:focus-visible {
-  outline: 2px solid #6458a0;
+  outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
 }
 .ai-choice select:disabled {
@@ -40,7 +40,7 @@
 .ai-choice small {
   font-size: 0.75rem;
   line-height: 1.4;
-  color: #56556a;
+  color: var(--ui-muted);
 }
 .trail-settings > .ai-choice,
 .adapt-page .ai-choice {

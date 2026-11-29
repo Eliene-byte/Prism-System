@@ -142,6 +142,13 @@ test('migra o cache antigo com duas abas abertas; não recarrega o exercício e 
     await expect
       .poll(() => glyph.evaluate((el) => (el as SVGGraphicsElement).getBBox().width))
       .toBeGreaterThan(0);
+    const sprite = (await glyph.getAttribute('href'))!.split('#')[0];
+    await page.goto(site.origin + '/#/anotacoes');
+    const portalGlyph = page.locator('.sidebar .nav-item.active use');
+    await expect(portalGlyph).toHaveAttribute('href', sprite + '#notes');
+    await expect
+      .poll(() => portalGlyph.evaluate((el) => (el as SVGGraphicsElement).getBBox().width))
+      .toBeGreaterThan(0);
     expect(
       await page.evaluate(async () => {
         const keys = await caches.keys();

@@ -71,7 +71,7 @@ export default function TrailRoom({
                 [168, 20],
               ].map(([x, y]) => (
                 <g key={x}>
-                  <circle cx={x} cy={y} r="6" fill="#f0bf54" />
+                  <circle cx={x} cy={y} r="6" fill="currentColor" />
                   <circle cx={x} cy={y + 14} r="3" fill="currentColor" />
                 </g>
               ))}

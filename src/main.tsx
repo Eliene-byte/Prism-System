@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { followPackUpdates } from './publicPack';
+import './ui/theme.css';
 import './styles.css';
 import './study.css';
 import './atlas.css';

@@ -151,12 +151,15 @@ test('conversa longa rola por dentro, sem esconder o cabeçalho nem expor uma fa
   }
 });
 
-test('o fundo da janela segue o tema do chat e volta ao do portal ao sair', async ({ page }) => {
+test('o fundo da janela acompanha o aparelho no chat e se mantém ao voltar ao portal', async ({
+  page,
+}) => {
   const canvas = page.locator('html');
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/#/inicio');
   await expect(page.locator('.app-shell')).toBeVisible();
-  const portal = await canvas.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const portal = 'rgb(33, 33, 33)';
+  await expect(page.locator('.workspace')).toHaveCSS('background-color', portal);
   await page.goto('/#/assistente');
   await expect(box(page)).toBeEditable();
   for (const scheme of ['dark', 'light', 'dark'] as const) {
@@ -168,8 +171,9 @@ test('o fundo da janela segue o tema do chat e volta ao do portal ao sair', asyn
   }
   await page.goBack();
   await expect(page.locator('.app-shell')).toBeVisible();
-  await expect(canvas).toHaveCSS('color-scheme', 'light');
+  await expect(canvas).toHaveCSS('color-scheme', 'dark');
   await expect(canvas).toHaveCSS('background-color', portal);
+  await expect(page.locator('.workspace')).toHaveCSS('background-color', portal);
   expect(
     await page.evaluate(() => {
       window.scrollTo(0, 240);

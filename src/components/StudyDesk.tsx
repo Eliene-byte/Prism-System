@@ -62,7 +62,7 @@ export function BookCard({ lesson, reading }: { lesson: Lesson; reading: Reading
         aria-pressed={saved}
         onClick={() => reading.toggleSaved(lesson.id)}
       >
-        <Icon name="bookmark" size={16} />
+        <Icon name={saved ? 'saved' : 'bookmark'} size={16} />
       </button>
     </article>
   );
@@ -130,11 +130,11 @@ export function Desk({
     <div className="desk landing">
       <header className="page-heading desk-heading">
         <div>
-          <span className="portal-kicker">
-            <i /> PORTAL DE APRENDIZAGEM
-          </span>
           <h1 id="page-title">Mesa de estudos.</h1>
-          {reading.shelf.profile.name && <p>Olá, {reading.shelf.profile.name}!</p>}
+          <p>
+            {reading.shelf.profile.name ? `Olá, ${reading.shelf.profile.name}! ` : ''}O que você
+            quer estudar hoje?
+          </p>
         </div>
         <div className="desk-heading-actions">
           <span className="desk-date">
@@ -149,22 +149,22 @@ export function Desk({
           )}
         </div>
       </header>
+      <DeskOpening reading={reading} user={user} />
       <a className="year-strip" href="#/livros">
         <span className="strip-emblem">
           <Icon name="books" size={25} />
         </span>
         <span>
-          <small>COLEÇÃO EXPEDIÇÕES · 17 VOLUMES</small>
+          <small>Coleção Expedições · 17 volumes</small>
           <strong>Escolha o livro do seu ano</strong>
         </span>
         <span className="strip-detail">Do Nível 1 à 3ª série do Médio</span>
         <Icon name="arrow" size={18} />
       </a>
-      <DeskOpening reading={reading} user={user} />
       <AreaShelf />
       <div className="portal-section-head">
         <div>
-          <span className="portal-kicker">NA BANCADA</span>
+          <span className="portal-kicker">Na bancada</span>
           <h2>Investigação interativa</h2>
         </div>
         <a className="portal-inline" href="#/laboratorios">

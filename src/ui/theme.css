@@ -1,0 +1,43 @@
+/* Shared with Chat Prisma. Resolve colors at paint time so a printed page or a
+   color-critical illustration can have light paper without changing its host. */
+:root {
+  color-scheme: light;
+  --ui-font:
+    ui-sans-serif, -apple-system, system-ui, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  --ui-canvas: light-dark(#fcfcfc, #212121);
+  --ui-rail: light-dark(#f9f9f9, #181818);
+  --ui-card: light-dark(#fff, #262626);
+  --ui-input: light-dark(#fff, #303030);
+  --ui-soft: light-dark(#f4f4f4, #303030);
+  --ui-hover: light-dark(#ededed, #303030);
+  --ui-selected: light-dark(#fff, #454545);
+  --ui-bubble: light-dark(#f3f3f3, #303030);
+  --ui-text: light-dark(#0d0d0d, #f3f3f3);
+  --ui-muted: light-dark(#5d5d5d, #b4b4b4);
+  --ui-line: light-dark(#e5e5e5, #393939);
+  --ui-outline: light-dark(#dedede, #444);
+  --ui-stroke: #858585;
+  --ui-avatar: #48638a;
+  --ui-figure-paper: #f5f5f5;
+  --ui-action: light-dark(#181818, #f3f3f3);
+  --ui-on-action: light-dark(#fff, #181818);
+  --ui-action-hover: light-dark(#363636, #dcdcdc);
+  --ui-focus: light-dark(#0073e6, #84bbff);
+  --ui-disabled: light-dark(#e5e5e5, #464646);
+  --ui-on-disabled: light-dark(#686868, #c4c4c4);
+  --ui-danger: light-dark(#a32937, #ffadb2);
+  --ui-danger-soft: light-dark(#fff1f1, #3b292c);
+  --ui-success: light-dark(#266146, #a7ddbd);
+  --ui-success-soft: light-dark(#eef7f1, #24352b);
+  --ui-warning: light-dark(#72501b, #ecd196);
+  --ui-warning-soft: light-dark(#fbf6e9, #383226);
+  --ui-lift: 0 2px 6px #0000000a, 0 6px 24px #00000008;
+  --ui-round: 16px;
+  --ui-pill: 999px;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ui-lift: 0 2px 8px #0002, 0 6px 24px #0001;
+  }
+}

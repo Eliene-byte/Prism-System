@@ -84,6 +84,8 @@ for (const [role, width] of [
       return r.abort();
     });
     await page.setViewportSize({ width, height: 800 });
+    const scheme = width < 400 || role === 'docente' ? 'dark' : 'light';
+    await page.emulateMedia({ colorScheme: scheme });
     const site = await portalRelease();
     site.state.web = 1;
     const headers = { 'X-Prisma-Escola': '1' };
@@ -98,7 +100,10 @@ for (const [role, width] of [
       expect(chosen.ok()).toBe(true);
       expect((await chosen.json()).me.role).toBe(role);
       await page.goto(site.origin);
-      await expect(page.locator('.mural-focus')).toBeVisible();
+      await expect(page.locator('.mural-focus')).toHaveCSS(
+        'background-color',
+        scheme === 'dark' ? 'rgb(48, 48, 48)' : 'rgb(244, 244, 244)',
+      );
       await page.reload();
       await expect(page.getByLabel('Personagem da demonstração')).toHaveValue(role);
       await expect(entry(page)).toBeInViewport();

@@ -23,7 +23,7 @@
 }
 .adapt-copy small,
 .adapt-hint {
-  color: var(--field-muted);
+  color: var(--ui-muted);
   font-size: 0.86rem;
 }
 .adapt-original {
@@ -37,12 +37,12 @@
   padding-left: 24px;
 }
 .adapt-copy details {
-  border-top: 1px solid var(--field-line);
+  border-top: 1px solid var(--ui-line);
   padding-top: 9px;
 }
 .adapt-copy summary {
   cursor: pointer;
-  color: var(--indigo);
+  color: var(--ui-action);
   font-size: 0.87rem;
 }
 .adapt-copy details p {
@@ -51,8 +51,8 @@
 .adapt-evidence,
 .adapt-feedback {
   padding: 10px 13px;
-  background: #edf1f3;
-  border-left: 3px solid #667ea0;
+  background: var(--ui-soft);
+  border-left: 3px solid var(--ui-stroke);
   font-size: 0.9rem;
   line-height: 1.45;
 }
@@ -62,20 +62,17 @@
   gap: 7px;
 }
 .adapt-review {
-  background: #fffef9;
-  border: 1px solid var(--field-line);
+  background: var(--ui-card);
+  border: 1px solid var(--ui-line);
   border-radius: 6px;
   min-width: 0;
 }
 .adapt-review > div {
   padding: 16px 20px 12px;
-  border-bottom: 1px solid var(--field-line);
+  border-bottom: 1px solid var(--ui-line);
 }
 .adapt-review h2 {
-  font:
-    500 1.65rem/1.2 Newsreader,
-    Georgia,
-    serif;
+  font: 500 1.65rem/1.2 var(--ui-font);
   margin: 7px 0;
 }
 .adapt-review p {
@@ -92,7 +89,7 @@
 }
 .bank-detail .adapt-bank-link {
   margin-top: 9px;
-  color: var(--indigo);
+  color: var(--ui-action);
 }
 @media (max-width: 900px) {
   .adapt-layout {
