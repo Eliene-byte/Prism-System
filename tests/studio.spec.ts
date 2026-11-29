@@ -36,7 +36,7 @@ async function horde(
             owned_by: 'aihorde',
             context_length: 8192,
             top_provider: { max_completion_tokens: 512 },
-            supported_parameters: ['response_format'],
+            supported_parameters: ['response_format', 'tools'],
             x_horde: { workers: 1 },
           },
         ],

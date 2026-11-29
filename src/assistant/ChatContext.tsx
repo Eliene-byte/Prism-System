@@ -3,6 +3,7 @@ import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
 import type { Evidence, SchoolEvidence } from '../trail/evidence';
 import { stamp, type chatMessages } from './chat';
+import { chatTasks } from './chatTask';
 import type { AIMessage } from './provider';
 import './review.css';
 
@@ -12,8 +13,14 @@ export type ChatSources = {
   device: Omit<Evidence, 'escola'> | null;
   school: { record: SchoolEvidence; key: string } | null;
   history: boolean;
+  recall: boolean;
 };
-export const conversationOnly: ChatSources = { device: null, school: null, history: true };
+export const conversationOnly: ChatSources = {
+  device: null,
+  school: null,
+  history: true,
+  recall: true,
+};
 
 export function ChatContext({
   sources,
@@ -25,6 +32,8 @@ export function ChatContext({
   stale,
   preview,
   shortPreview,
+  contentPreview,
+  example,
   close,
 }: {
   sources: ChatSources;
@@ -36,6 +45,8 @@ export function ChatContext({
   stale: boolean;
   preview: ReturnType<typeof chatMessages>;
   shortPreview?: AIMessage[];
+  contentPreview?: AIMessage[];
+  example: () => void;
   close: () => void;
 }) {
   const [signed, setSigned] = useState<{ record: SchoolEvidence; key: string } | null>(null);
@@ -61,9 +72,9 @@ export function ChatContext({
       </p>
       <h2>O que acompanha a sua pergunta?</h2>
       <p>
-        Ao enviar, sua mensagem vai à AI Horde, uma rede de computadores voluntários que também
-        recebe seu endereço de internet. Evite nomes, contatos e material sigiloso. Abrir estas
-        opções não envia nada.
+        Quando você envia uma mensagem, a AI Horde recebe o texto e seu endereço de internet. Essa
+        rede usa computadores de voluntários. Evite nomes, contatos e informações sigilosas. Abrir
+        estas opções não envia nada.
       </p>
       <fieldset>
         <legend>Registros só para o próximo envio</legend>
@@ -114,7 +125,7 @@ export function ChatContext({
       </fieldset>
       {hasPrior && (
         <fieldset>
-          <legend>Continuidade da conversa</legend>
+          <legend>Continuidade só para o próximo envio</legend>
           <label className="ai-check">
             <input
               type="checkbox"
@@ -123,17 +134,67 @@ export function ChatContext({
             />{' '}
             Incluir mensagens recentes desta conversa.
           </label>
-          <p>
-            {preview.pairs === 0
-              ? 'Nenhuma troca anterior no envio.'
-              : preview.pairs === 1
-                ? 'Uma troca anterior no envio.'
-                : `${preview.pairs} trocas anteriores no envio.`}{' '}
-            Até três trocas compatíveis; respostas que dependem de uma fonte desmarcada ficam de
-            fora.
-          </p>
+          <label className="ai-check">
+            <input
+              type="checkbox"
+              disabled={!sources.history}
+              checked={sources.history && sources.recall}
+              onChange={(e) => change({ ...sources, recall: e.target.checked })}
+            />{' '}
+            Recuperar trechos de trocas mais antigas.
+          </label>
+          {preview.issue ? (
+            <p role="status">{preview.issue}</p>
+          ) : preview.parent ? (
+            <p>
+              <b>Retomada da parte {preview.parent.folio.part}.</b> Vão o pedido inicial, até seis
+              títulos e os últimos 720 caracteres da parte anterior, além da sua orientação. Veja o
+              conteúdo em “Ver as mensagens de base”. O restante do caderno não será enviado.
+            </p>
+          ) : (
+            <p>
+              {preview.pairs === 0
+                ? preview.recalled.length
+                  ? 'Nenhuma troca recente completa.'
+                  : 'Nenhuma troca anterior no envio.'
+                : preview.pairs === 1
+                  ? 'Uma troca anterior no envio.'
+                  : `${preview.pairs} trocas anteriores no envio.`}{' '}
+              {preview.recalled.length
+                ? `Memória selecionada: ${preview.recalled.map((n) => `troca ${n}`).join(', ')}.`
+                : 'Nenhum trecho antigo selecionado.'}
+            </p>
+          )}
+          {!stale && preview.selected.length > 0 && (
+            <details className="ai-inspect">
+              <summary>Ler os trechos recuperados</summary>
+              {preview.selected.map((p) => (
+                <div className="memory-entry" key={p.n}>
+                  <b>Troca {p.n}</b>
+                  <p>Você: {p.ask}</p>
+                  <p>Prisma: {p.reply}</p>
+                </div>
+              ))}
+            </details>
+          )}
+          {preview.page && (preview.parent || preview.issue) ? (
+            <p>
+              O ponto de retomada é necessário para continuar este caderno. Para escrever sem ele,
+              escolha outra saída.
+            </p>
+          ) : (
+            <p>
+              A busca é feita nesta aba, só nesta conversa. Desmarque a primeira opção para enviar
+              sem histórico. Respostas que dependem de uma fonte desmarcada ficam de fora. Se o
+              modelo tiver pouco espaço, pode receber menos trocas que as da prévia.
+              {preview.page && ' No caderno, parte da janela é reservada para a resposta longa.'}
+            </p>
+          )}
         </fieldset>
       )}
+      <button type="button" className="text-link" onClick={example}>
+        Experimentar a memória com um exemplo fictício <Icon name="arrow" size={14} />
+      </button>
       <section className="web-disclosure" aria-label="Consulta a fontes públicas">
         <h3>
           <Icon name="globe" size={16} /> Pesquisa na web
@@ -169,6 +230,26 @@ export function ChatContext({
           </p>
         )}
       </section>
+      {preview.task && (
+        <p>
+          <b>Seleção para esta pergunta:</b> {chatTasks[preview.task].label}. Ao enviar, o Prisma
+          compara os modelos disponíveis pelo espaço e pelos recursos que o pedido exige.
+        </p>
+      )}
+      {preview.contentOnly && (
+        <p>
+          <b>Texto ou arquivo.</b> O modelo recebe o pedido sem ferramentas. O conteúdo pode ser
+          lido, copiado e baixado; código recebido não roda no Prisma.
+        </p>
+      )}
+      {preview.interfaces && (
+        <p>
+          <b>Interface na conversa.</b> Quando o modelo comporta ferramentas ou JSON, pode criar um
+          recurso interativo aqui ou responder em prosa. O contrato de formato não acrescenta dados
+          da pessoa ao envio. Ajustes, respostas de formulários e código de interfaces anteriores
+          não acompanham a conversa.
+        </p>
+      )}
       {!stale && (
         <>
           <details className="ai-inspect">
@@ -177,6 +258,14 @@ export function ChatContext({
               {JSON.stringify(preview.messages, null, 2)}
             </pre>
           </details>
+          {contentPreview && (
+            <details className="ai-inspect">
+              <summary>Ver a base de Gerar como texto ou arquivo</summary>
+              <pre tabIndex={0} role="region" aria-label="Mensagens da tentativa sem interface">
+                {JSON.stringify(contentPreview, null, 2)}
+              </pre>
+            </details>
+          )}
           {shortPreview && (
             <details className="ai-inspect">
               <summary>Ver a base da tentativa curta</summary>

@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Conheça o Caderno de Ideias da Oficina Margem. Página de vendas demonstrativa em HTML, com amostra para imprimir."
+    />
+    <title>Caderno de Ideias — Oficina Margem</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f7f4eb;
+        --ink: #242b24;
+        --muted: #525b4e;
+        --rust: #983d26;
+        --line: #b9b9a8;
+        --pine: #243f35;
+        --light: #fffdf6;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 1rem;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      a {
+        color: inherit;
+      }
+      button,
+      summary {
+        font: inherit;
+        cursor: pointer;
+      }
+      a:focus-visible,
+      summary:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #367aa3;
+        outline-offset: 4px;
+      }
+      .wrap {
+        width: min(1160px, calc(100% - 72px));
+        margin: auto;
+      }
+      .skip {
+        position: absolute;
+        left: 0.5rem;
+        top: -8rem;
+        z-index: 2;
+        background: white;
+        padding: 0.7rem;
+      }
+      .skip:focus {
+        top: 0.4rem;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font:
+          700 1.55rem Georgia,
+          serif;
+        text-decoration: none;
+        letter-spacing: -0.045em;
+      }
+      .brand svg {
+        width: 35px;
+        height: 37px;
+      }
+      .brand span {
+        display: block;
+      }
+      .brand small {
+        font:
+          650 0.59rem/1.1 system-ui,
+          sans-serif;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        display: block;
+      }
+      .bar nav {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+      .bar nav a:not(.pill) {
+        text-underline-offset: 4px;
+        text-decoration: none;
+      }
+      .bar nav a:hover {
+        text-decoration: underline;
+      }
+      .pill,
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75em;
+        border-radius: 99px;
+        padding: 0.72em 1.3em;
+        text-decoration: none;
+        font-weight: 650;
+        border: 1px solid var(--ink);
+      }
+      .button {
+        background: var(--pine);
+        color: #fff;
+        border-color: var(--pine);
+        padding: 0.86em 1.45em;
+      }
+      .button:hover {
+        background: #182f25;
+      }
+      .under {
+        text-underline-offset: 0.28em;
+        font-weight: 620;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1.02fr;
+        gap: clamp(32px, 5vw, 80px);
+        align-items: center;
+        padding: clamp(36px, 5.7vw, 78px) 0;
+      }
+      .kicker,
+      .number,
+      .caption,
+      .facts,
+      .tag {
+        font:
+          650 0.71rem/1.5 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .kicker {
+        color: var(--rust);
+        margin: 0 0 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .kicker:before {
+        content: '';
+        width: 25px;
+        height: 2px;
+        background: currentColor;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      .offer h3 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: 500;
+        letter-spacing: -0.055em;
+      }
+      h1 {
+        font-size: clamp(3.25rem, 6.3vw, 6rem);
+        line-height: 0.97;
+        max-width: 10em;
+      }
+      h1 em {
+        color: var(--rust);
+        font-weight: 400;
+      }
+      .lead {
+        max-width: 35em;
+        color: var(--muted);
+        font-size: clamp(1rem, 1.4vw, 1.15rem);
+        margin: 22px 0;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 14px 21px;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5em 1.6em;
+        padding: 17px 0 0;
+        border-top: 1px solid var(--line);
+        margin-top: 28px;
+        color: var(--muted);
+        font-size: 0.65rem;
+      }
+      .photo {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
+      .photo > svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #d6af82;
+        border-radius: 3px;
+      }
+      .caption {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        margin-top: 9px;
+        font-size: 0.62rem;
+      }
+      .section {
+        padding: clamp(38px, 5vw, 70px) 0;
+        border-top: 1px solid var(--line);
+      }
+      h2 {
+        font-size: clamp(2.3rem, 4.5vw, 4rem);
+        line-height: 1.06;
+      }
+      .inside {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 34px;
+      }
+      .inside article {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+      }
+      .number {
+        color: var(--rust);
+        display: block;
+        margin-bottom: 14px;
+      }
+      .inside h3,
+      .sheet h3 {
+        font:
+          500 1.6rem/1.18 Georgia,
+          serif;
+        letter-spacing: -0.03em;
+      }
+      .inside p,
+      .sample-intro p:not(.kicker) {
+        color: var(--muted);
+        margin-top: 10px;
+        max-width: 36em;
+      }
+      .sample {
+        display: grid;
+        grid-template-columns: 1fr 1.04fr;
+        align-items: center;
+        gap: clamp(24px, 6vw, 90px);
+      }
+      .sample-intro .under {
+        display: inline-block;
+        margin-top: 15px;
+      }
+      .sheet {
+        background: var(--light);
+        border: 1px solid var(--line);
+        padding: clamp(20px, 3vw, 38px);
+        box-shadow: 5px 5px 0 #e5dfce;
+      }
+      .sheet header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--rust);
+        margin-bottom: 14px;
+      }
+      .sheet label {
+        display: block;
+        font-size: 0.88rem;
+        font-weight: 620;
+        margin-top: 17px;
+      }
+      .sheet input {
+        width: 100%;
+        font:
+          1rem/1.5 Georgia,
+          serif;
+        color: var(--ink);
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid #979d8a;
+        border-radius: 0;
+        padding: 5px 2px;
+      }
+      .sheet small {
+        display: block;
+        color: var(--muted);
+        margin-top: 11px;
+      }
+      .print {
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--paper);
+        padding: 8px 14px;
+        color: var(--ink);
+      }
+      .offer {
+        background: var(--pine);
+        color: var(--light);
+      }
+      .offer .wrap {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: clamp(25px, 6vw, 85px);
+        padding-block: clamp(35px, 5vw, 70px);
+        align-items: center;
+      }
+      .offer .kicker {
+        color: #f3bc91;
+      }
+      .offer .info {
+        color: #d8e2d5;
+        margin-top: 14px;
+        max-width: 36em;
+      }
+      .order {
+        border-left: 1px solid #8a9e8c;
+        padding: 5px 0 5px clamp(20px, 3vw, 42px);
+      }
+      .price {
+        font:
+          500 clamp(2.35rem, 4vw, 4rem) / 1.2 Georgia,
+          serif;
+      }
+      .order small {
+        display: block;
+        color: #d8e2d5;
+      }
+      .order summary,
+      .faq summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .order summary {
+        display: list-item;
+        background: #f6e4b7;
+        color: #263a2b;
+        border-radius: 4px;
+        margin: 13px 0 8px;
+        padding: 11px 16px;
+        list-style-position: inside;
+      }
+      .order p {
+        margin: 12px 0;
+      }
+      .order a {
+        text-underline-offset: 4px;
+      }
+      .faq {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .faq h2 {
+        margin-bottom: 22px;
+      }
+      .faq details {
+        border-top: 1px solid var(--line);
+        padding: 14px 0;
+      }
+      .faq summary {
+        list-style-position: inside;
+      }
+      .faq details p {
+        padding-top: 9px;
+        color: var(--muted);
+      }
+      footer .wrap {
+        border-top: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 20px;
+        padding-block: 22px;
+        font-size: 0.81rem;
+        color: var(--muted);
+      }
+      footer b {
+        color: var(--ink);
+      }
+      @media (max-width: 760px) {
+        .wrap {
+          width: min(620px, calc(100% - 36px));
+        }
+        .bar {
+          padding-block: 13px;
+        }
+        .bar nav > a:not(.pill) {
+          display: none;
+        }
+        .hero,
+        .sample,
+        .offer .wrap {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          gap: 27px;
+        }
+        h1 {
+          font-size: clamp(3.1rem, 10vw, 4.8rem);
+        }
+        .photo {
+          width: min(100%, 540px);
+        }
+        .inside {
+          gap: 19px;
+        }
+        .inside h3 {
+          font-size: 1.4rem;
+        }
+        .order {
+          border-left: 0;
+          border-top: 1px solid #8a9e8c;
+          padding: 16px 0 0;
+        }
+      }
+      @media (max-width: 520px) {
+        .bar {
+          gap: 9px;
+          flex-wrap: wrap;
+        }
+        .brand small,
+        .pill {
+          white-space: nowrap;
+        }
+        .inside {
+          grid-template-columns: 1fr;
+        }
+        .inside article {
+          display: grid;
+          grid-template-columns: 2.4em 1fr;
+          gap: 2px 8px;
+        }
+        .number {
+          margin: 3px 0;
+        }
+        .inside p {
+          grid-column: 2;
+          margin-top: 3px;
+        }
+        .bar nav {
+          gap: 0;
+        }
+        .pill {
+          gap: 0.36em;
+          padding: 0.6em 0.72em;
+          font-size: 0.82rem;
+        }
+        .brand {
+          font-size: 1.35rem;
+          gap: 7px;
+        }
+        .brand small {
+          letter-spacing: 0.065em;
+        }
+        .brand svg {
+          width: 30px;
+          height: 32px;
+        }
+        .actions {
+          gap: 14px;
+        }
+        footer .wrap {
+          display: block;
+        }
+        footer a {
+          display: inline-block;
+          margin-top: 8px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 16mm;
+      }
+      @media print {
+        body {
+          background: white;
+          color: black;
+        }
+        .bar,
+        .hero,
+        #por-dentro,
+        .sample-intro,
+        .offer,
+        #duvidas,
+        footer,
+        .print,
+        .skip {
+          display: none !important;
+        }
+        .wrap {
+          width: 100%;
+        }
+        .sample,
+        .section {
+          display: block;
+          border: 0;
+          padding: 0;
+        }
+        .sheet {
+          border: 0;
+          box-shadow: none;
+          background: white;
+        }
+        .sheet input {
+          height: 3em;
+        }
+        .sheet h3 {
+          font-size: 2.4rem;
+        }
+        .sheet label {
+          margin-top: 2.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body id="topo">
+    <a class="skip" href="#principal">Pular para o conteúdo</a>
+    <header class="wrap bar">
+      <a class="brand" href="#topo"
+        ><svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="4" fill="#243f35" />
+          <path d="M7 29V12h6l7 11 7-11h6v17h-5V19l-8 11-8-11v10Z" fill="#f5e8c7" /></svg
+        ><span>Margem<small>Oficina de papel</small></span></a
+      >
+      <nav aria-label="Seções">
+        <a href="#por-dentro">Por dentro</a><a href="#amostra">Amostra</a
+        ><a class="pill" href="#oferta">Ver oferta <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main id="principal">
+      <section class="wrap hero" aria-labelledby="titulo">
+        <div>
+          <p class="kicker">Papelaria · Edição 01</p>
+          <h1 id="titulo">Mais espaço<br />para <em>suas ideias.</em></h1>
+          <p class="lead">
+            Um caderno para tirar um projeto da cabeça e colocá-lo no papel. Três folhas guiadas, da
+            primeira faísca ao próximo passo.
+          </p>
+          <div class="actions">
+            <a class="button" href="#oferta">Conhecer a oferta <span aria-hidden="true">→</span></a
+            ><a class="under" href="#amostra">Testar uma folha</a>
+          </div>
+          <div class="facts">
+            <span>Formato A4</span><span>Sem datas</span><span>Para imprimir</span>
+          </div>
+        </div>
+        <figure class="photo">
+          <svg viewBox="0 0 540 460" role="img" aria-labelledby="arte">
+            <title id="arte">
+              Capa verde do Caderno de Ideias com um sol cor de cobre, sobre folhas de desenho
+            </title>
+            <defs>
+              <pattern id="grade" width="23" height="23" patternUnits="userSpaceOnUse">
+                <path d="M23 0H0V23" fill="none" stroke="#ae835b" stroke-width=".6" />
+              </pattern>
+              <pattern id="linhas" width="5" height="6" patternUnits="userSpaceOnUse">
+                <path d="M0 5h5" stroke="#c4cdac" opacity=".45" stroke-width=".8" />
+              </pattern>
+              <linearGradient id="mesa" x2="1" y2=".85" gradientUnits="objectBoundingBox">
+                <stop stop-color="#edcda0" />
+                <stop offset="1" stop-color="#c99d74" />
+              </linearGradient>
+            </defs>
+            <rect width="540" height="460" fill="url(#mesa)" />
+            <rect width="540" height="460" fill="url(#grade)" opacity=".55" />
+            <g transform="translate(276 71) rotate(14 100 158)">
+              <path d="M4 8h205v309H4z" fill="#ad865f" />
+              <rect width="205" height="313" fill="#f1e7c9" />
+              <rect x="17" y="20" width="171" height="274" fill="none" stroke="#ada587" />
+              <path
+                d="M31 50h95m-95 14h145m-145 16h145M32 219h142m-142 18h142m-142 18h142"
+                stroke="#b3a78a"
+              />
+              <circle cx="105" cy="151" r="49" fill="none" stroke="#b77a59" />
+              <path d="M56 152h98m-48-50v98" stroke="#b77a59" />
+            </g>
+            <g transform="translate(84 39) rotate(-10 138 181)">
+              <rect x="9" y="16" width="278" height="366" rx="6" fill="#9d7957" opacity=".55" />
+              <rect x="4" y="6" width="276" height="366" rx="4" fill="#ece2c7" />
+              <path d="M9 369h268m-262-3h261" stroke="#b1a58b" />
+              <rect width="277" height="364" rx="4" fill="#254638" />
+              <path d="M15 0v364" stroke="#8da485" stroke-width="1.4" />
+              <path d="M19 0v364" stroke="#132d23" />
+              <text
+                x="36"
+                y="32"
+                fill="#e5e3c4"
+                font-size="10"
+                letter-spacing="2.3"
+                font-family="sans-serif"
+              >
+                OFICINA MARGEM
+              </text>
+              <text
+                x="245"
+                y="32"
+                fill="#e5e3c4"
+                text-anchor="end"
+                font-size="10"
+                font-family="monospace"
+              >
+                01
+              </text>
+              <path d="M36 45h209" stroke="#94aa8e" />
+              <rect x="36" y="62" width="209" height="152" fill="#d9d6ad" />
+              <circle cx="155" cy="121" r="45" fill="#b65234" />
+              <path d="M36 188q53-89 111-39t98-12v77H36z" fill="#59725c" />
+              <path d="M36 202q66-52 122-21t87-10v43H36z" fill="#304c3b" />
+              <rect x="36" y="62" width="209" height="152" fill="url(#linhas)" />
+              <text x="36" y="260" fill="#f2e9c9" font-family="Georgia,serif" font-size="37">
+                Caderno
+              </text>
+              <text
+                x="36"
+                y="298"
+                fill="#f2e9c9"
+                font-family="Georgia,serif"
+                font-size="37"
+                font-style="italic"
+              >
+                de Ideias.
+              </text>
+              <path d="M36 320h209" stroke="#94aa8e" />
+              <text
+                x="36"
+                y="341"
+                fill="#e5e3c4"
+                font-size="9"
+                letter-spacing="1.8"
+                font-family="sans-serif"
+              >
+                COLEÇÃO DE PERCURSOS
+              </text>
+            </g>
+            <path d="M16 16h12m-12 0v12m508 416h-12m12 0v-12" fill="none" stroke="#735d47" />
+          </svg>
+          <figcaption class="caption">
+            <span>Fig. 01 / Caderno de Ideias</span><span>Oficina Margem</span>
+          </figcaption>
+        </figure>
+      </section>
+      <section id="por-dentro" class="wrap section">
+        <p class="kicker">Por dentro da edição</p>
+        <h2>Três folhas. Um percurso.</h2>
+        <div class="inside">
+          <article>
+            <span class="number">01 /</span>
+            <h3>Capturar</h3>
+            <p>Dê um nome à ideia e registre o problema que vale a pena resolver.</p>
+          </article>
+          <article>
+            <span class="number">02 /</span>
+            <h3>Explorar</h3>
+            <p>Compare duas direções e desenhe uma experiência pequena para cada uma.</p>
+          </article>
+          <article>
+            <span class="number">03 /</span>
+            <h3>Escolher</h3>
+            <p>Defina uma ação realizável e uma pergunta para conferir depois.</p>
+          </article>
+        </div>
+      </section>
+      <section id="amostra" class="wrap section sample">
+        <div class="sample-intro">
+          <p class="kicker">Amostra aberta</p>
+          <h2>Experimente antes de imprimir.</h2>
+          <p>
+            Preencha a folha ao lado ou deixe as linhas em branco para usar a lápis. O que você
+            escrever fica só nesta página: não há cadastro, envio nem salvamento.
+          </p>
+        </div>
+        <article class="sheet" aria-label="Folha de amostra">
+          <header class="tag"><span>Margem / Folha de projeto</span><span>01</span></header>
+          <h3>A primeira faísca</h3>
+          <label for="nome">Qual é a sua ideia?</label
+          ><input id="nome" maxlength="100" autocomplete="off" /><label for="motivo"
+            >Para quem ela faria diferença?</label
+          ><input id="motivo" maxlength="100" autocomplete="off" /><label for="passo"
+            >O que você pode testar primeiro?</label
+          ><input id="passo" maxlength="100" autocomplete="off" /><button
+            type="button"
+            class="print"
+            id="imprimir"
+            hidden
+          >
+            Imprimir esta folha</button
+          ><noscript><p>Use a opção Imprimir do navegador para levar a folha.</p></noscript>
+        </article>
+      </section>
+      <!-- Para vender de verdade, substitua marca, conteúdo, preço e resumo demonstrativos pela sua oferta e seu checkout. -->
+      <section id="oferta" class="offer">
+        <div class="wrap">
+          <div>
+            <p class="kicker">Coleção de percursos / Nº 01</p>
+            <h2>Caderno de Ideias</h2>
+            <p class="info">
+              Uma edição digital com três folhas A4 sem datas. Imprima apenas a folha que fizer
+              sentido para o seu momento.
+            </p>
+          </div>
+          <div class="order">
+            <div class="price">R$ 29<span style="font-size: 0.55em">,00</span></div>
+            <small>Preço ilustrativo · Edição demonstrativa</small>
+            <details>
+              <summary>Conferir o pedido</summary>
+              <p><strong>1 × Caderno de Ideias</strong><br />Total demonstrativo: R$ 29,00.</p>
+              <p>
+                Este modelo não processa pagamentos. Você pode
+                <a href="#amostra">experimentar e imprimir a amostra</a> sem informar dados
+                pessoais.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="duvidas" class="wrap section">
+        <div class="faq">
+          <p class="kicker">Antes de começar</p>
+          <h2>Perguntas frequentes</h2>
+          <details>
+            <summary>Preciso instalar um aplicativo?</summary>
+            <p>
+              Não. A amostra funciona no navegador e pode ser impressa em A4 ou salva em PDF na
+              janela de impressão.
+            </p>
+          </details>
+          <details>
+            <summary>Posso usar a folha mais de uma vez?</summary>
+            <p>
+              Sim. Imprima em branco quantas vezes precisar, ou mude as respostas e prepare outra
+              cópia.
+            </p>
+          </details>
+          <details>
+            <summary>Esta página faz uma cobrança?</summary>
+            <p>
+              Não. Esta é uma página de vendas de exemplo. Não há checkout, rastreamento ou coleta
+              de contatos.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span><b>Oficina Margem</b> · Modelo editável de página de vendas</span
+        ><a href="#topo">Voltar ao início ↑</a>
+      </div>
+    </footer>
+    <script>
+      const printButton = document.getElementById('imprimir');
+      printButton.hidden = false;
+      printButton.addEventListener('click', () => window.print());
+    </script>
+  </body>
+</html>

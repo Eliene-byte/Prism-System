@@ -42,7 +42,7 @@ export const pageNames: Record<View, string> = {
   salvos: 'Cadernos salvos',
   aula: 'Caderno de estudo',
   'prisma-online': 'Prisma Online',
-  assistente: 'Assistente Prisma',
+  assistente: 'Chat Prisma',
   trilha: 'Trilha e tarefas',
   percurso: 'Meu percurso',
   laboratorios: 'Laboratórios',

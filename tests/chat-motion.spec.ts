@@ -14,6 +14,13 @@ const reply =
   'Um prisma pode **separar as cores** da luz. Observe como cada faixa segue uma direção diferente ao sair do vidro. 🌈\n\n- Luz branca: várias cores.\n- Lente limpa: observação nítida.\n\n3. Compare dois pontos.\n4. Descreva o que mudou.';
 const draft = (p: Page) => p.getByLabel('Sua mensagem ao assistente');
 const send = (p: Page) => p.getByRole('button', { name: 'Enviar mensagem', exact: true });
+// Hold only the local ink animation so tests can inspect a frame or use its
+// shortcut even on a slow CI worker. Removing the style lets the real CSS finish.
+const holdInk = (p: Page) =>
+  p.addStyleTag({
+    content: '.ink-token, .ink-row::marker { animation-play-state: paused !important; }',
+  });
+
 async function submitChat(p: Page, ask: string) {
   await draft(p).fill(ask);
   await send(p).click();
@@ -45,7 +52,7 @@ async function provider(p: Page, content = reply) {
   return { deliver: release, counts: () => [catalogue, posts] };
 }
 
-test('seta circular sem texto, amostra local em pulsos, pulo pelo teclado e preferência de movimento alterada ao vivo', async ({
+test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento reduzido alterado ao vivo', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -56,6 +63,7 @@ test('seta circular sem texto, amostra local em pulsos, pulo pelo teclado e pref
     return r.abort();
   });
   await page.goto('/#/assistente');
+  await holdInk(page);
   const action = send(page);
   await expect(action).toBeDisabled();
   expect((await action.textContent())?.trim()).toBe('');
@@ -70,37 +78,76 @@ test('seta circular sem texto, amostra local em pulsos, pulo pelo teclado e pref
   await trigger.click();
   const sample = page.getByRole('dialog', { name: 'Exemplo de resposta' });
   await expect(sample).toContainText('SEM IA');
-  await expect
-    .poll(() =>
-      sample
-        .locator('.ink-token')
-        .evaluateAll(
-          (nodes) =>
-            nodes.length > 1 &&
-            Number(getComputedStyle(nodes[0]).opacity) >
-              Number(getComputedStyle(nodes[nodes.length - 1]).opacity),
-        ),
-    )
-    .toBe(true);
+  const frames = await sample.locator('.ink-token').evaluateAll((nodes) => {
+    // Seek the actual CSS animations, not a JS approximation or a timed screenshot.
+    const frame = (ms: number) => {
+      for (const n of nodes) for (const a of n.getAnimations()) a.currentTime = ms;
+      return nodes.map((n) => Number(getComputedStyle(n).opacity));
+    };
+    return {
+      words: nodes.map((n) => n.textContent!.trim()),
+      start: frame(0),
+      early: frame(110),
+      later: frame(230),
+      middle: frame(550),
+    };
+  });
+  expect(frames.words.length).toBeGreaterThan(1);
+  expect(frames.words.every((w) => /^\S+$/u.test(w))).toBe(true);
+  expect(frames.start.every((v) => v === 0)).toBe(true);
+  expect(frames.early[0]).toBeGreaterThan(0);
+  expect(frames.later[0]).toBeGreaterThan(frames.early[0]);
+  expect(frames.later[0]).toBeLessThan(1);
+  expect(frames.middle[0]).toBe(1);
+  expect(frames.middle.filter((v) => v > 0 && v < 1).length).toBeGreaterThan(1);
+  expect(frames.middle.at(-1)).toBe(0);
+  expect(frames.middle).toEqual([...frames.middle].sort((a, b) => b - a));
   const skip = sample.getByRole('button', { name: 'Mostrar tudo' });
   await skip.focus();
   await skip.press('Enter');
-  await expect(sample.locator('.ink-token')).toHaveCount(0);
+  await expect(sample.locator('[data-ink-flow]')).toHaveCount(0);
   await expect(sample.getByRole('article')).toBeFocused();
+  await expect(sample.locator('.ink-token').last()).toHaveCSS('animation-name', 'none');
+  await expect(sample.locator('.ink-token').last()).toHaveCSS('opacity', '1');
   await expect(sample.locator('strong')).toHaveText('vermelho, verde e azul');
   await sample.getByRole('button', { name: 'Rever efeito' }).click();
   await expect(skip).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(skip).toHaveCount(0);
-  await expect(sample.locator('.ink-token')).toHaveCount(0);
+  await expect(sample.locator('[data-ink-flow]')).toHaveCount(0);
   await expect(sample.locator('.reply-prose').last()).toContainText(
     'A foto original continua igual.',
   );
+  await sample.getByRole('button', { name: 'Ver exemplo de espera' }).click();
+  await expect(sample.locator('.chat-thinking')).toContainText('Nenhum pedido foi enviado');
+  await expect(sample.locator('.wait-sweep')).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(sample.locator('.wait-sweep')).toHaveCSS('animation-name', 'prism-light-pass');
+  await sample.getByRole('button', { name: 'Ver resposta', exact: true }).click();
+  await expect(sample.locator('.chat-thinking')).toHaveCount(0);
+  await expect(skip).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   expect(external).toBe(0);
   expect(await page.evaluate((k) => sessionStorage.getItem(k), key)).toBeNull();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('o link de demonstração abre o exemplo diretamente e volta ao chat sem enviar uma pergunta', async ({
+  page,
+}) => {
+  const m = await provider(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#/assistente/exemplo');
+  const sample = page.getByRole('dialog', { name: 'Exemplo de resposta' });
+  await expect(sample).toContainText('SEM IA');
+  await expect(sample.getByRole('button', { name: 'Rever efeito' })).toBeVisible();
+  await sample.getByRole('button', { name: 'Fechar janela' }).click();
+  await expect(page).toHaveURL(/#\/assistente$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(draft(page)).toBeEditable();
+  expect(await page.evaluate((k) => sessionStorage.getItem(k), key)).toBeNull();
+  expect(m.counts()).toEqual([0, 0]);
 });
 
 test('Enter deliberado envia uma vez: espaço em branco, quebra de linha, composição e tecla mantida não iniciam geração', async ({
@@ -135,35 +182,44 @@ test('Enter deliberado envia uma vez: espaço em branco, quebra de linha, compos
   expect(m.counts()).toEqual([1, 1]);
 });
 
-test('a espera acompanha a solicitação; só a resposta aceita ganha tokens e o histórico reabre inteiro e sem repetir a animação', async ({
+test('a espera usa o prisma; o aparecimento das palavras só começa no texto aceito e não se repete no histórico', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const m = await provider(page);
   await page.goto('/#/assistente');
+  const hold = await holdInk(page);
   await submitChat(page, 'Como um prisma separa a luz?');
   await expect.poll(m.counts).toEqual([1, 1]);
   await expect(page.locator('.chat-thinking')).toContainText('Aguardando resposta');
-  await expect(page.locator('.token-pulse i')).toHaveCount(3);
-  expect(
-    await page
-      .locator('.token-pulse i')
-      .first()
-      .evaluate((el) => getComputedStyle(el).animationName),
-  ).toBe('prism-pulse');
+  await expect(page.locator('.chat-thinking')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.chat-status[role="status"]')).toContainText('Aguardando resposta');
+  await expect(page.locator('.wait-sweep')).toHaveCSS('animation-name', 'prism-light-pass');
   await expect(page.getByRole('button', { name: 'Cancelar espera' })).toHaveClass(/chat-orb/);
   await expect(page.locator('.chat-reply,.ink-token')).toHaveCount(0);
   m.deliver();
   await expect(page.locator('.chat-thinking')).toHaveCount(0);
   const turn = page.locator('.chat-reply');
   await expect(turn.getByRole('button', { name: 'Mostrar tudo' })).toBeVisible();
+  await expect(draft(page)).toBeEditable();
   await expect(turn.locator('strong')).toHaveText('separar as cores');
   await expect(turn.locator('ol')).toHaveAttribute('start', '3');
   await expect(turn.locator('ul li')).toHaveCount(2);
   expect(
     JSON.parse((await page.evaluate((k) => sessionStorage.getItem(k), key))!)[0].turns[0].reply,
   ).toBe(reply);
-  await expect(turn.locator('.ink-token')).toHaveCount(0, { timeout: 4000 });
+  await expect(turn.locator('.ink-token').last()).toHaveCSS('opacity', '0');
+  expect(await turn.locator('ol').ariaSnapshot()).toContain('Descreva o que mudou.');
+  const markerColor = () =>
+    turn
+      .locator('ol li')
+      .last()
+      .evaluate((el) => getComputedStyle(el, '::marker').color);
+  expect(await markerColor()).toBe('rgba(0, 0, 0, 0)');
+  await hold.evaluate((el) => (el as HTMLStyleElement).remove());
+  await expect(turn.locator('.ink-skip,[data-ink-flow]')).toHaveCount(0);
+  await expect(turn.locator('.ink-token').last()).toHaveCSS('opacity', '1');
+  expect(await markerColor()).not.toBe('rgba(0, 0, 0, 0)');
   await expect(turn.locator('p')).toContainText('sair do vidro. 🌈');
   expect(
     await turn.locator('p').evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
@@ -179,7 +235,7 @@ test('a espera acompanha a solicitação; só a resposta aceita ganha tokens e o
   expect(m.counts()).toEqual([1, 1]);
 });
 
-test('cancelar na própria seta preserva o rascunho; uma resposta tardia não deixa cursor nem grava uma troca', async ({
+test('cancelar na própria seta preserva o rascunho; uma resposta tardia não exibe texto nem grava uma troca', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -232,12 +288,7 @@ test('com movimento reduzido, voltar para ler o início durante a espera preserv
   await expect(page.locator('body')).not.toContainText('modelo do histórico');
   await submitChat(page, 'Uma última dúvida.');
   await expect.poll(m.counts).toEqual([1, 1]);
-  expect(
-    await page
-      .locator('.token-pulse i')
-      .first()
-      .evaluate((e) => getComputedStyle(e).animationName),
-  ).toBe('none');
+  await expect(page.locator('.wait-sweep')).toHaveCSS('animation-name', 'none');
   await expect(page.getByRole('button', { name: 'Excluir esta conversa' })).toBeDisabled();
   await page.getByRole('button', { name: 'Abrir histórico de conversas' }).click();
   await expect(page.getByRole('button', { name: 'Excluir conversa: Observação 0' })).toBeDisabled();
@@ -260,9 +311,11 @@ test('com movimento reduzido, voltar para ler o início durante a espera preserv
   await expect(page.locator('.chat-reply').last().locator('ol li').last()).toHaveText(
     'Descreva o que mudou.',
   );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.ink-skip,.ink-token')).toHaveCount(0);
 });
 
-test('resposta extensa mantém largura, duração limitada e o texto exato; palavras, emoji e ênfase não são cortados', async ({
+test('onda curta mesmo em resposta extensa: orçamento de grupos, seleção, largura, emoji e ênfase preservados', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -272,24 +325,113 @@ test('resposta extensa mantém largura, duração limitada e o texto exato; pala
     message = first + '\n\n**' + last + '**';
   const m = await provider(page, message);
   await page.goto('/#/assistente');
+  const hold = await holdInk(page);
   await submitChat(page, 'Investigar por partes.');
   m.deliver();
-  await page.getByRole('button', { name: 'Mostrar tudo' }).waitFor();
-  const pulses = page.locator('.ink-token');
-  const { n, ms, limit, width } = await pulses.evaluateAll((nodes) => ({
-    n: nodes.length,
-    ms: Math.max(
-      ...nodes.map((n) => parseFloat((n as HTMLElement).style.getPropertyValue('--ink-at'))),
-    ),
-    limit: document.querySelector('.chat-transcript')!.clientWidth,
-    width: document.querySelector('.chat-transcript')!.scrollWidth,
-  }));
-  expect(n).toBeGreaterThan(1);
-  expect(n).toBeLessThanOrEqual(96);
-  expect(ms).toBeLessThanOrEqual(2600);
-  expect(width).toBe(limit);
-  await expect(pulses).toHaveCount(0, { timeout: 4000 });
-  expect(await page.locator('.chat-reply .reply-prose').allTextContents()).toEqual([first, last]);
   await expect(page.locator('.chat-reply strong')).toHaveText(last);
+  const runs = page.locator('.reply-prose .ink-token');
+  const timings = await runs.evaluateAll((els) =>
+    els.map((el) => el.getAnimations()[0].effect!.getComputedTiming()),
+  );
+  expect(timings.length).toBeGreaterThan(1);
+  expect(timings.length).toBeLessThanOrEqual(64);
+  expect(timings[0].delay).toBe(0);
+  expect(timings.at(-1)!.delay).toBeGreaterThan(0);
+  // The CSS values are integer milliseconds; Chromium converts via seconds.
+  expect(Math.round(Math.max(...timings.map((t) => Number(t.endTime))))).toBeLessThanOrEqual(1400);
+  const frame = () =>
+    page
+      .locator('.reply-prose')
+      .evaluateAll((els) => els.map((el) => [el.clientWidth, el.clientHeight]));
+  const boxes = await frame();
+  const selected = await runs.first().evaluate((el) => {
+    const selection = getSelection()!,
+      range = document.createRange();
+    range.selectNodeContents(el);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return selection.toString();
+  });
+  expect(selected).toContain('👩🏽‍🔬');
+  await hold.evaluate((el) => (el as HTMLStyleElement).remove());
+  await expect(page.locator('[data-ink-flow]')).toHaveCount(0);
+  expect(await frame()).toEqual(boxes);
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe(selected);
+  expect(
+    await page.locator('.chat-transcript').evaluate((el) => el.scrollWidth === el.clientWidth),
+  ).toBe(true);
+  expect(await page.locator('.chat-reply .reply-prose').allTextContents()).toEqual([first, last]);
   expect(m.counts()).toEqual([1, 1]);
+});
+
+test('sair da aba encerra a onda; uma resposta entregue com a aba oculta não anima ao voltar', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const m = await provider(page);
+  await page.goto('/#/assistente');
+  await holdInk(page);
+  // Headless tabs remain visible. Deliver the same Page Visibility signal that
+  // a background/foreground transition would send, independently of timing.
+  const hide = (hidden: boolean) =>
+    page.evaluate((value) => {
+      if (value) Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      else Reflect.deleteProperty(document, 'hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await submitChat(page, 'Qual é a cor?');
+  await expect.poll(m.counts).toEqual([1, 1]);
+  await hide(true);
+  m.deliver();
+  const turns = page.locator('.chat-reply');
+  await expect(turns).toHaveCount(1);
+  await hide(false);
+  await expect(turns.locator('.ink-token,.ink-skip')).toHaveCount(0);
+  await submitChat(page, 'Pode dar outro exemplo?');
+  await expect(turns).toHaveCount(2);
+  await expect(turns.last().locator('.ink-skip')).toBeVisible();
+  await hide(true);
+  await expect(turns.locator('[data-ink-flow],.ink-skip')).toHaveCount(0);
+  await hide(false);
+  await expect(turns.last().locator('.ink-token').last()).toHaveCSS('animation-name', 'none');
+  expect(m.counts()).toEqual([1, 2]);
+});
+
+test('muitos blocos curtos conservam a formatação sem multiplicar animações', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const lines = Array.from({ length: 80 }, (_, i) => `${i + 1}. **Ponto ${i + 1}**: observe.`);
+  const m = await provider(page, lines.join('\n'));
+  await page.goto('/#/assistente');
+  await submitChat(page, 'Liste as observações.');
+  m.deliver();
+  const turn = page.locator('.chat-reply');
+  await expect(turn.locator('ol li')).toHaveCount(lines.length);
+  await expect(turn.locator('ol li').last()).toHaveText('Ponto 80: observe.');
+  await expect(turn.locator('.ink-token,.ink-skip,[data-ink-flow]')).toHaveCount(0);
+  expect(m.counts()).toEqual([1, 1]);
+});
+
+test('a impressão não congela palavras invisíveis; as cores forçadas dão acesso imediato ao texto', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const m = await provider(page, 'Observe.');
+  await page.goto('/#/assistente');
+  await holdInk(page);
+  await submitChat(page, 'Uma palavra?');
+  m.deliver();
+  const token = page.locator('.chat-reply .ink-token');
+  await expect(token).toHaveCount(1);
+  await expect(token).toHaveCSS('opacity', '0');
+  await page.emulateMedia({ media: 'print' });
+  await expect(token).toHaveCSS('opacity', '1');
+  await expect(page.locator('.ink-skip,[data-ink-flow]')).toHaveCount(0);
+  await page.emulateMedia({ media: 'screen', forcedColors: 'active' });
+  await submitChat(page, 'E agora?');
+  const replies = page.locator('.chat-reply');
+  await expect(replies).toHaveCount(2);
+  await expect(replies.last().locator('.reply-prose')).toHaveText('Observe.');
+  await page.emulateMedia({ forcedColors: 'none' });
+  await expect(replies.last().locator('.ink-skip,.ink-token')).toHaveCount(0);
+  expect(m.counts()).toEqual([1, 2]);
 });

@@ -17,13 +17,11 @@ export function ModeSwitch({
   teacher: boolean;
 }) {
   return (
-    <div
-      className={'studio-modes' + (teacher ? '' : ' studio-two-modes')}
-      role="group"
-      aria-label="Modo do assistente"
-    >
+    <div className="chat-spaces" role="group" aria-label="Modo do assistente">
       {modes
-        .filter((m) => teacher || m.id !== 'criar')
+        .filter(
+          (m) => (teacher || m.id !== 'criar') && (mode !== 'conversa' || m.id !== 'conversa'),
+        )
         .map((m) => (
           <button
             key={m.id}
@@ -43,28 +41,59 @@ export function StudioHero({
   mode,
   linked,
   example,
-  preview,
 }: {
   mode: Mode;
   linked?: boolean;
   example?: () => void;
-  preview?: () => void;
 }) {
-  const isChat = mode === 'conversa',
-    isPlan = mode === 'plano';
+  if (mode === 'conversa')
+    return (
+      <header className="conversation-intro">
+        <svg className="conversation-prism" viewBox="0 0 120 74" fill="none" aria-hidden="true">
+          <path d="M7 48 50 35" stroke="#9cafa6" strokeWidth="2" strokeLinecap="round" />
+          <path d="M1 51 24 44" stroke="#d6e0d9" strokeLinecap="round" />
+          <path
+            d="m54 6 28 48-33 11-24-10z"
+            fill="#e3f0e8"
+            stroke="#375c4d"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="m54 6-5 59 33-11z"
+            fill="#8eafa0"
+            fillOpacity=".78"
+            stroke="#375c4d"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d="m39 32 33 5m-35 0 36 2m-39 3 41-1" stroke="white" strokeWidth="1.2" />
+          <g strokeWidth="2" strokeLinecap="round">
+            <path d="m72 36 40-11" stroke="#ad8b62" />
+            <path d="m74 39 42-2" stroke="#79a78c" />
+            <path d="m75 42 39 7" stroke="#879eb3" />
+            <path d="m77 45 29 12" stroke="#ae9cbf" />
+          </g>
+        </svg>
+        <span className="gen-eyebrow gen-hero-label">Chat Prisma</span>
+        <h1>O que vamos explorar hoje?</h1>
+        <p>
+          {linked
+            ? 'Seu capítulo está vinculado. Por onde você quer começar?'
+            : 'Descreva o que você quer fazer. A IA pode criar um miniapp com as suas regras, usar um dos 70 prontos ou responder em texto.'}
+        </p>
+      </header>
+    );
+  const isPlan = mode === 'plano';
   return (
     <div className={'studio-hero hero-' + mode}>
       <div className="studio-hero-copy">
         <p className="studio-overline">
           <i aria-hidden="true" />
-          {isChat ? 'ESPAÇO DE CONVERSA' : isPlan ? 'PLANEJAMENTO PESSOAL' : 'OFICINA DE ARTEFATOS'}
+          {isPlan ? 'PLANEJAMENTO PESSOAL' : 'OFICINA DE ARTEFATOS'}
         </p>
         <h1>
-          {isChat ? (
-            <>
-              Qual ideia vamos <em>explorar?</em>
-            </>
-          ) : isPlan ? (
+          {isPlan ? (
             <>
               Sua semana, <em>do seu jeito.</em>
             </>
@@ -75,20 +104,10 @@ export function StudioHero({
           )}
         </h1>
         <p>
-          {isChat
-            ? linked
-              ? 'Traga uma dúvida. Seu capítulo está vinculado; você pode mudar para tema livre.'
-              : 'Traga uma dúvida. Posso mudar o jeito de explicar e consultar fontes quando faltar uma informação.'
-            : isPlan
-              ? 'Peça um ajuste de ritmo ou uma atividade nova. A IA prepara; você decide o que entra na semana.'
-              : 'Conte a ideia. A IA escolhe o formato e entrega a peça pronta para abrir, usar e baixar.'}
+          {isPlan
+            ? 'Peça um ajuste de ritmo ou uma atividade nova. A IA prepara; você decide o que entra na semana.'
+            : 'Conte a ideia. A IA escolhe o formato e entrega a peça pronta para abrir, usar e baixar.'}
         </p>
-        {preview && (
-          <button type="button" onClick={preview} className="hero-example">
-            <Icon name="play" size={14} />
-            Ver exemplo de resposta
-          </button>
-        )}
         {example && (
           <button onClick={example} className="hero-example">
             <Icon name="book" size={15} /> Abrir um exemplo <Icon name="diagonal" size={13} />

@@ -85,6 +85,60 @@
   color: #fff;
   background: var(--portal-violet);
 }
+.chat-load-notice {
+  max-width: 34rem;
+  margin: 10vh auto;
+  padding: 1.5rem;
+}
+.chat-load-notice h1 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.65rem;
+}
+.chat-load-notice > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.portal-chat-access {
+  white-space: nowrap;
+}
+.portal-chat-access:hover {
+  background: #35346f;
+}
+/* Keep Chat a named, one-tap destination, even next to the school account and search. */
+@media (min-width: 521px) and (max-width: 750px), (min-width: 981px) and (max-width: 1180px) {
+  .ensino-shell .global-search {
+    width: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+  .ensino-shell .global-search :is(span, kbd) {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .portal-chat-access {
+    min-height: 34px;
+    padding: 5px 9px;
+    gap: 5px;
+    font-size: 0.8rem;
+  }
+  .chat-access-name {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  .ensino-shell .mobile-brand .brand-type,
+  .ensino-shell .topbar .utility-divider {
+    display: none;
+  }
+  .ensino-shell .topbar {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+}
 .portal-top-access:hover {
   background: #e6e5f9;
 }

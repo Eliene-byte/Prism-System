@@ -1,5 +1,4 @@
-/* The prism is a quiet signal: one entrance, a pulse only while waiting,
-   then a finite wave of ink. No ambient loops on a page at rest. */
+/* An optical signal while waiting, then one finite wash of ink on accepted text. */
 .chat-shell {
   --motion-out: cubic-bezier(0.18, 0.78, 0.22, 1);
   --motion-spring: cubic-bezier(0.23, 1.25, 0.4, 1);
@@ -44,15 +43,6 @@
   color: #523f83;
   border-color: #d9d0e8;
   box-shadow: none;
-}
-.chat-orb.is-waiting::before {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  border-top-color: #8670b6;
-  border-right-color: #c3b7d8;
 }
 .orb-stop {
   opacity: 0;
@@ -169,52 +159,40 @@
 .chat-thinking {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
+  width: min(100%, 23rem);
   margin: 20px 0 6px;
-  padding: 11px 15px 11px 12px;
-  width: fit-content;
-  max-width: 100%;
-  border-radius: 16px 16px 16px 4px;
-  border: 1px solid #e2dcea;
-  background: linear-gradient(110deg, #f2eef9, #fcfbfd 75%);
-  color: #40384f;
+  padding: 9px 14px 9px 9px;
+  border: 1px solid #d9e5dd;
+  border-radius: 17px;
+  background: linear-gradient(110deg, #f2f7f3, #fbfcfa);
+  color: #294b3b;
 }
-.chat-thinking b,
-.chat-thinking div > span {
+.wait-optic {
   display: block;
+  width: 68px;
+  height: auto;
+  flex: none;
+}
+.wait-caption {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.chat-thinking b {
+.wait-caption b,
+.wait-caption span {
+  display: block;
+}
+.wait-caption b {
   font:
-    620 0.82rem/1.4 'DM Sans',
+    650 0.85rem/1.4 'DM Sans',
     system-ui,
     sans-serif;
 }
-.chat-thinking div > span {
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: #655b70;
-}
-.token-pulse {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  flex: none;
-  min-height: 33px;
-  padding: 0 4px;
-}
-.token-pulse i {
-  width: 8px;
-  height: 15px;
-  border-radius: 4px;
-  background: #705291;
-  transform: skew(-13deg);
-}
-.token-pulse i:nth-child(2) {
-  background: #9b81be;
-}
-.token-pulse i:nth-child(3) {
-  background: #63968c;
+.wait-caption span {
+  margin-top: 2px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #506157;
 }
 .chat-jump {
   position: sticky;
@@ -291,6 +269,9 @@
     font-size: 0.7rem;
     padding-inline: 6px;
   }
+  .ink-sample .ink-skip svg {
+    display: none;
+  }
   .chat-reply .reply-signature {
     gap: 6px;
   }
@@ -340,44 +321,23 @@
     transform: none;
   }
 }
-@keyframes prism-pulse {
-  0%,
-  65%,
-  100% {
-    transform: translateY(0) skew(-13deg) scaleY(0.8);
-    opacity: 0.7;
-  }
-  32% {
-    transform: translateY(-3px) skew(-13deg) scaleY(1.14);
-    opacity: 1;
-  }
-}
-@keyframes prism-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes prism-settle {
+@keyframes prism-light-pass {
   from {
-    opacity: 0;
-    transform: translateY(0.14em) scale(0.98);
+    transform: translateX(0);
   }
   to {
-    opacity: 1;
-    transform: none;
+    transform: translateX(117px);
   }
 }
-@keyframes prism-nib {
+@keyframes prism-marker-in {
   from {
-    opacity: 0.9;
-  }
-  to {
-    opacity: 0;
+    color: transparent;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .chat-welcome .studio-hero,
-  .chat-shell .dialog[open] {
+  .chat-shell .dialog[open]:not(.ink-sample) {
+    /* Don't compound the ink's opacity with a second fade in the demo. */
     animation: prism-surface 0.32s var(--motion-out) backwards;
   }
   .chat-welcome .studio-hero-copy > :is(h1, p:not(.studio-overline), button) {
@@ -433,8 +393,8 @@
       opacity 0.15s ease;
   }
 
-  .chat-orb.is-waiting::before {
-    animation: prism-orbit 1.75s linear infinite;
+  .wait-sweep {
+    animation: prism-light-pass 2.25s cubic-bezier(0.34, 0.04, 0.58, 0.98) -0.52s infinite;
   }
   .chat-user.is-outgoing {
     transform-origin: right bottom;
@@ -447,45 +407,18 @@
   .chat-status[data-tone] {
     animation: prism-rise 0.28s var(--motion-out) backwards;
   }
-  .token-pulse i {
-    animation: prism-pulse 1.45s ease-in-out infinite;
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .reply-prose[data-ink-flow] {
+    --ink-entrance: 320ms cubic-bezier(0.22, 0, 0.24, 1);
   }
-  .token-pulse i:nth-child(2) {
-    animation-delay: 0.13s;
+  /* Backwards fill keeps each not-yet-started run transparent, in its final
+     line box. Overlapping fades, not a cursor, blur or per-frame text edits. */
+  .reply-prose[data-ink-flow] .ink-token {
+    animation: prism-fade var(--ink-entrance) var(--ink-at) backwards;
   }
-  .token-pulse i:nth-child(3) {
-    animation-delay: 0.26s;
-  }
-  .ink-item {
-    animation: prism-fade 0.14s ease-out var(--row-at) backwards;
-  }
-  .chat-reply > .reply-source {
-    transition: opacity 0.18s ease;
-  }
-  .chat-reply:has(> .ink-skip) > .reply-source {
-    opacity: 0;
-  }
-  .ink-token {
-    animation: prism-fade var(--ink-settle) var(--motion-out) var(--ink-at) backwards;
-  }
-  .ink-word {
-    display: inline-block;
-    max-width: 100%;
-    vertical-align: baseline;
-    transform-origin: left 75%;
-    animation: prism-settle var(--ink-settle) var(--motion-out) var(--ink-at) backwards;
-  }
-  .ink-token::after {
-    content: '';
-    display: inline-block;
-    width: 2px;
-    margin-right: -2px;
-    height: 0.77em;
-    border-radius: 2px;
-    vertical-align: -0.03em;
-    background: #8163a6;
-    opacity: 0;
-    animation: prism-nib var(--ink-hold) ease-out var(--ink-at);
+  .reply-prose[data-ink-flow] > .ink-row::marker {
+    animation: prism-marker-in var(--ink-entrance) var(--ink-at) backwards;
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -500,7 +433,7 @@
     transform: translateY(-1px);
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media print, (prefers-reduced-motion: reduce), (forced-colors: active) {
   .sample-replay {
     display: none;
   }

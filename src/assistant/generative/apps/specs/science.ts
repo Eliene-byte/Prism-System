@@ -1,0 +1,71 @@
+import { app, n, range } from '../fields';
+export const science = {
+  gangorra: app(
+    'Equilíbrio da gangorra',
+    'Compare os momentos das duas cargas em torno do apoio. Despreze a massa da tábua.',
+    n('massaE', 'Massa esquerda (kg)', 30, 0.1, 200),
+    n('bracoE', 'Braço esquerdo (m)', 2, 0.1, 5),
+    n('massaD', 'Massa direita (kg)', 40, 0.1, 200),
+    n('bracoD', 'Braço direito (m)', 1.5, 0.1, 5),
+  ),
+  onda: app(
+    'Perfil de uma onda',
+    'Mude a amplitude, o comprimento de onda e a fase em um trecho de dez metros.',
+    n('amplitude', 'Amplitude (m)', 1, 0.1, 5),
+    n('comprimento', 'Comprimento de onda (m)', 2.5, 0.5, 10),
+    range('fase', 'Fase (°)', 0, 0, 360),
+  ),
+  refracao: app(
+    'Luz entre dois meios',
+    'Mova o ângulo em relação à normal e aplique a lei de Snell.',
+    n('n1', 'Índice do meio de origem', 1, 1, 2.5),
+    n('n2', 'Índice do segundo meio', 1.5, 1, 2.5),
+    range('incidencia', 'Incidência (°)', 40, 0, 89),
+  ),
+  eco: app(
+    'Distância pelo eco',
+    'O tempo medido inclui ida e volta do som no ar. A velocidade é aproximada.',
+    n('atrasoMs', 'Atraso do eco (ms)', 200, 0, 10000),
+    range('grausC', 'Temperatura do ar (°C)', 20, -20, 45),
+  ),
+  mistura_agua: app(
+    'Equilíbrio de temperaturas',
+    'Misture duas quantidades de água líquida. O modelo não perde calor para o ambiente.',
+    n('litrosA', 'Água A (L)', 1, 0.01, 100),
+    range('tempA', 'Temperatura A (°C)', 20, 1, 99),
+    n('litrosB', 'Água B (L)', 1, 0.01, 100),
+    range('tempB', 'Temperatura B (°C)', 60, 1, 99),
+  ),
+  flutuacao: app(
+    'Flutua ou afunda?',
+    'Compare a densidade média do objeto com água idealizada a 1 g/cm³.',
+    n('massaG', 'Massa (g)', 80, 0.01, 10000),
+    n('volumeCm3', 'Volume (cm³)', 100, 0.01, 10000),
+  ),
+  fase_lunar: app(
+    'Luz na Lua',
+    'Avance por uma lunação média a partir da Lua nova. Não é uma efeméride.',
+    range('idadeDias', 'Dias desde a Lua nova', 7, 0, 29),
+  ),
+  cisterna: app(
+    'Chuva no telhado',
+    'Estime a água recolhida com a cisterna inicialmente vazia.',
+    n('areaM2', 'Área de captação (m²)', 50, 0.1, 10000),
+    n('chuvaMm', 'Chuva (mm)', 20, 0, 1000),
+    range('eficiencia', 'Aproveitamento (%)', 80, 0, 100),
+    n('capacidadeL', 'Capacidade (L)', 1000, 1, 1e7),
+  ),
+  energia_solar: app(
+    'Sol em quilowatts-hora',
+    'Estime a geração diária, sem dimensionar instalações. Use horas de sol pleno equivalente.',
+    n('areaM2', 'Área de painéis (m²)', 10, 0.1, 1000),
+    n('horasSol', 'Horas equivalentes de sol', 5, 0, 24),
+    range('rendimento', 'Eficiência dos painéis (%)', 20, 1, 40),
+  ),
+  sombra_solar: app(
+    'Relógio de sombras',
+    'Uma haste vertical sobre terreno plano projeta a sombra desenhada.',
+    n('alturaM', 'Altura da haste (m)', 1, 0.01, 100),
+    range('elevacao', 'Elevação do Sol (°)', 45, 1, 89),
+  ),
+};

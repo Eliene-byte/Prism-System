@@ -34,18 +34,25 @@ export function useAIChoice() {
   if (!choice) throw Error('Preferência de IA fora do perfil atual.');
   return choice;
 }
-export function AIChooser({ disabled = false }: { disabled?: boolean }) {
+export function AIChooser({
+  disabled = false,
+  compact = false,
+}: {
+  disabled?: boolean;
+  compact?: boolean;
+}) {
   const { mode, choose, persistent } = useAIChoice(),
     help = useId();
   return (
-    <div className="ai-choice">
+    <div className={'ai-choice' + (compact ? ' ai-choice-compact' : '')}>
       <label>
-        <span>
+        <span className={compact ? 'sr-only' : undefined}>
           <Icon name="spark" size={14} /> Modo de IA
         </span>
         <select
           value={mode}
           onChange={(e) => choose(readAIMode(e.target.value))}
+          title={compact ? `Modo de IA: ${aiModes[mode].label}. ${aiModes[mode].hint}` : undefined}
           aria-describedby={help}
           disabled={disabled}
         >
@@ -55,8 +62,9 @@ export function AIChooser({ disabled = false }: { disabled?: boolean }) {
             </option>
           ))}
         </select>
+        {compact && <Icon name="down" size={13} />}
       </label>
-      <small id={help}>
+      <small id={help} className={compact ? 'sr-only' : undefined}>
         {aiModes[mode].hint}
         {!persistent && ' Escolha válida só nesta sessão.'}
       </small>

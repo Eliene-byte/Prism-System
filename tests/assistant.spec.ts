@@ -13,7 +13,7 @@ const origin = 'https://oai.aihorde.net/v1',
     x_horde: { workers: 1 },
     context_length: 8192,
     top_provider: { max_completion_tokens: 512 },
-    supported_parameters: ['response_format'],
+    supported_parameters: ['response_format', 'tools'],
   };
 const reply = (content: string) => ({
   model: card.id,
@@ -146,7 +146,7 @@ test('área própria, teclado, conversa com contexto, nova conversa, voltar e ex
   await page.goto('/#/inicio');
   await page
     .getByRole('navigation', { name: 'Menu do estudante' })
-    .getByRole('link', { name: 'Assistente Prisma' })
+    .getByRole('link', { name: 'Chat Prisma', exact: true })
     .click();
   await page.getByRole('button', { name: 'Entender uma ideia' }).click();
   await expect(question(page)).toBeFocused();
@@ -190,7 +190,8 @@ test('área própria, teclado, conversa com contexto, nova conversa, voltar e ex
   await send(page);
   await expect(page.locator('.chat-thread-open')).toHaveCount(2);
   expect(m.requests[3].messages).toHaveLength(2);
-  expect(m.calls()).toBe(4);
+  expect(m.calls()).toBe(1);
+  expect(m.requests).toHaveLength(4);
   await page.reload();
   await expect(page.locator('.chat-user')).toContainText('Quero estudar luz.');
   await page.locator('.chat-thread-open').filter({ hasText: 'O que é o contorno?' }).click();

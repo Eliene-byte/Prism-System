@@ -1,3 +1,11 @@
+import { pageChars } from './output/limits';
+import { contentFiles } from './output/content';
+import type { View } from './generative/schema';
+import type { ToolName } from './generative/kinds';
+import type { ToolProgress } from './generative/stream';
+import type { ChatCatalogue } from './modelRoute';
+import { usefulRoom, type ChatTask } from './chatTask';
+import { reviewPortuguese } from './portuguese';
 import type { AIMode } from './aiMode';
 import { lookupSignal, needsEvidence, type Inquiry } from './inquiry';
 import { complete, ProviderUnavailable, OutputBudgetError, type AIMessage } from './provider';
@@ -47,20 +55,42 @@ export function citesReadings(text: string, count: number) {
     text.replace(/\[\d+\]/g, '').trim().length >= 10
   );
 }
-type Answer = { aiMode: AIMode; content: string; readings?: Readings };
+type Answer = {
+  aiMode: AIMode;
+  content: string;
+  asContent?: true;
+  view?: View;
+  readings?: Readings;
+};
 export async function answerInquiry({
   messages,
+  priorities,
+  catalogue,
+  interfaces,
+  retryTool,
+  onShape,
   aiMode,
   plan,
+  task,
   compact,
+  page = false,
+  contentOnly = false,
   signal,
   verify,
   progress,
 }: {
   messages: AIMessage[];
+  priorities?: number[];
+  catalogue: ChatCatalogue;
+  interfaces: boolean;
+  retryTool?: ToolName;
+  onShape?: (shape: ToolProgress) => void;
   aiMode: AIMode;
   plan: Inquiry;
+  task?: ChatTask;
   compact: boolean;
+  page?: boolean;
+  contentOnly?: boolean;
   signal: AbortSignal;
   verify: () => Promise<void>;
   progress: (label: string) => void;
@@ -76,24 +106,78 @@ export async function answerInquiry({
     }
     signal.throwIfAborted();
   }
-  const generate = async (input: AIMessage[], grounded: boolean) => {
+  const generate = async (input: AIMessage[], grounded: boolean): Promise<Answer> => {
     const answer = await complete(input, signal, {
+      chat: { catalogue, priorities, progress },
+      page,
+      contentOnly,
+      task: grounded && task ? 'analysis' : task,
+      interfaces: interfaces && !page && !compact && !grounded,
+      retryTool: grounded ? undefined : retryTool,
+      onShape,
       aiMode,
       budget: compact ? 'compact' : 'standard',
       verify: check,
       effort:
         grounded || ['comparar', 'etapas', 'desafio'].includes(plan.approach) ? 'low' : 'none',
-      onDispatch: () =>
+      onDispatch: ({ tokens, target }) =>
         progress(
-          grounded ? 'Preparando a síntese com as fontes…' : 'Aguardando resposta da AI Horde…',
+          grounded
+            ? 'Preparando a síntese com as fontes…'
+            : task && tokens < usefulRoom(target)
+              ? 'Aguardando a IA. O modelo selecionado tem espaço limitado para esta resposta.'
+              : 'Aguardando resposta da AI Horde…',
         ),
+    }).catch((error) => {
+      catalogue.clear();
+      throw error;
     });
     if (/<\/?(?:think|reasoning|analysis)(?:\s|>)/i.test(answer.content))
       throw new Error(
         'O modelo não separou a resposta das anotações internas. Seu texto foi preservado.',
       );
-    return answer;
+    // Literal deliverables are not prose to proofread. Even a worker that chose
+    // code without a hint can return a useful, inert file instead of a tool.
+    if (
+      !grounded &&
+      !page &&
+      !answer.view &&
+      (contentOnly || contentFiles(answer.content).files.length)
+    )
+      return { ...answer, asContent: true as const };
+    return {
+      ...answer,
+      content: reviewPortuguese(
+        answer.content,
+        messages.at(-1)!.content,
+        page ? pageChars : undefined,
+      ),
+    };
   };
+  // Serial writing is one accepted unit per explicit send. No lookup, tools,
+  // background continuation or recovery from an incomplete stream in this mode.
+  if (contentOnly) {
+    const answer = await generate(messages, false);
+    await check();
+    if (answer.content.trim() === lookupSignal)
+      throw Error(
+        'O modelo pediu uma pesquisa em vez de entregar o conteúdo. Seu pedido continua no campo de mensagem.',
+      );
+    return answer;
+  }
+  if (page) {
+    if (plan.searchFirst)
+      throw Error(
+        'Para consultar fontes atuais, escolha Resposta direta em Saída e ative a Web. Seu rascunho continua aqui.',
+      );
+    const answer = await generate(messages, false);
+    await check();
+    if (answer.content.includes(lookupSignal))
+      throw Error(
+        'O modelo precisa consultar fontes. Escolha Resposta direta com Web ou reformule a pergunta.',
+      );
+    return answer;
+  }
   if (plan.requested && plan.pause === 'desligada')
     throw Error(
       'A pesquisa na web está desligada. Ative-a para consultar fontes ou faça uma pergunta sem pedir pesquisa.',
@@ -110,7 +194,7 @@ export async function answerInquiry({
   if (!searchedFirst) {
     const first = await generate(messages, false);
     await check();
-    if (!needsEvidence(first.content)) return first;
+    if (first.view || first.asContent || !needsEvidence(first.content)) return first;
     if (!plan.query) {
       if (!first.content.toUpperCase().includes(lookupSignal)) return first;
       throw Error(

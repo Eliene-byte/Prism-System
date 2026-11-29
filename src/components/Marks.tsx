@@ -1,6 +1,31 @@
 import type { CSSProperties } from 'react';
 
 const paths = {
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="13" rx="2" />
+      <path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2" />
+    </>
+  ),
+  sidebar: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M9 4v16" />
+    </>
+  ),
+  compose: (
+    <>
+      <path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+      <path d="m11 11 7.5-7.5a1.8 1.8 0 0 1 2.5 2.5L13.5 13.5l-3.4 1z" />
+    </>
+  ),
+  tune: (
+    <>
+      <path d="M3 7h5m4 0h9M3 17h10m4 0h4" />
+      <circle cx="10" cy="7" r="2" />
+      <circle cx="15" cy="17" r="2" />
+    </>
+  ),
   voice: (
     <>
       <path d="M3 9h4l5-4v14l-5-4H3zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />

@@ -1,30 +1,80 @@
+import type { View } from './generative/schema';
+import { ViewCard } from './generative/ViewCard';
+import type { ToolProgress } from './generative/stream';
 import { aiModes } from './aiMode';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, PrismMark } from '../components/Marks';
 import type { Thread } from './chat';
+import { MemoryShelf } from './memory/MemoryShelf';
 import { topics } from './study';
 import { ArtifactTile } from './ArtifactTile';
 import { StudyLinks } from './StudyControls';
-import { ReplyText, motionQuery } from './ReplyText';
+import { motionQuery } from './ReplyText';
 import { approaches } from './inquiry';
+import { WaitingSignal } from './WaitingSignal';
+import type { ChatTurn } from './turn';
+import { isLeaf, type Leaf } from './output/folio';
+import { OutputBody } from './output/OutputBody';
 import { SourceNotes } from './SourceNotes';
+import type { Readings } from './research';
+
+const PendingShape = lazy(() => import('./generative/PendingShape'));
+
+function CopyReply({ text, readings }: { text: string; readings?: Readings }) {
+  const [notice, setNotice] = useState('');
+  async function copy() {
+    try {
+      const links = readings?.sources.map(
+        (source, i) => `[${i + 1}] ${source.title}: ${source.url}`,
+      );
+      await navigator.clipboard.writeText(
+        links?.length ? [text, 'Fontes:', ...links].join('\n') : text,
+      );
+      setNotice('Resposta copiada.');
+    } catch {
+      setNotice('Selecione o texto para copiar a resposta.');
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="reply-copy"
+        aria-label="Copiar resposta"
+        title="Copiar resposta"
+        onClick={copy}
+      >
+        <Icon name={notice === 'Resposta copiada.' ? 'check' : 'copy'} />
+      </button>
+      <span className="reply-copy-feedback" role="status">
+        {notice}
+      </span>
+    </>
+  );
+}
 
 export function Transcript({
   thread,
   pending,
+  shape,
   busy,
   arrival,
+  liveMiniapp,
   pupil,
   openPiece,
-  remove,
+  read,
+  prepare,
 }: {
   thread?: Thread;
   pending: string;
+  shape?: ToolProgress;
   busy: string;
   arrival: string | null;
+  liveMiniapp?: View;
   pupil: boolean;
+  read: (t: ChatTurn) => void;
+  prepare?: (t: Leaf) => void;
   openPiece: (i: number) => void;
-  remove: (id: string) => void;
 }) {
   const transcript = useRef<HTMLElement>(null),
     current = useRef<HTMLElement>(null),
@@ -33,6 +83,7 @@ export function Transcript({
   const prev = useRef<{ id?: string; pending: boolean } | null>(null);
   const [unseen, setUnseen] = useState(false);
   const count = thread?.turns.length ?? 0,
+    folded = thread?.memory?.folded ?? 0,
     id = thread?.id,
     isPending = !!busy;
   function showReply(smooth: boolean, focus: boolean) {
@@ -67,7 +118,7 @@ export function Transcript({
         follow.current = true;
         waiting.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       }
-    } else if (old?.pending && arrival === `${id}:${count - 1}`) {
+    } else if (old?.pending && arrival === `${id}:${folded + count - 1}`) {
       if (follow.current) {
         const focus = document.activeElement;
         showReply(
@@ -84,23 +135,10 @@ export function Transcript({
       follow.current = true;
       showReply(false, false);
     }
-  }, [id, count, isPending, arrival]);
+  }, [id, count, folded, isPending, arrival]);
   return (
     <>
-      <header className="chat-session-line chat-measure">
-        <h1>Conversa atual</h1>
-        {thread && (
-          <button
-            className="chat-erase"
-            disabled={isPending}
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => remove(thread.id)}
-          >
-            <Icon name="trash" size={15} /> Excluir esta conversa
-          </button>
-        )}
-      </header>
+      <h1 className="sr-only">Conversa atual</h1>
       <section
         className="chat-transcript"
         aria-label="Mensagens da conversa"
@@ -108,15 +146,20 @@ export function Transcript({
         ref={transcript}
       >
         <div className="chat-measure">
+          {thread?.memory && <MemoryShelf key={thread.id} memory={thread.memory} read={read} />}
           {/* Keep the outgoing bubble in place as its pending row becomes a reply. */}
           {Array.from({ length: count + Number(isPending) }, (_, i) => {
             const t = thread?.turns[i],
-              token = `${id}:${i}`,
+              token = `${id}:${folded + i}`,
               fresh = arrival === token && !isPending;
             return (
-              <section className="chat-exchange" aria-label={'Troca ' + (i + 1)} key={i}>
+              <section
+                className="chat-exchange"
+                aria-label={'Troca ' + (folded + i + 1)}
+                key={folded + i}
+              >
                 <div className={'chat-user' + (t ? '' : ' is-outgoing')}>
-                  <span>Você</span>
+                  <span className="sr-only">Você</span>
                   <p>{t ? t.ask : pending}</p>
                 </div>
                 {t ? (
@@ -134,21 +177,47 @@ export function Transcript({
                     {t.kind === 'artefato' ? (
                       <ArtifactTile art={t.artifact} open={() => openPiece(i)} />
                     ) : (
-                      <ReplyText
+                      <OutputBody key={token} turn={t} fresh={fresh} past={i < count - 1} />
+                    )}
+                    {t.kind !== 'artefato' && t.view && (
+                      <ViewCard
                         key={token}
-                        text={t.reply}
-                        arrive={fresh}
-                        sources={t.readings?.sources}
+                        view={t.view}
+                        autoStart={fresh && t.view === liveMiniapp}
                       />
                     )}
-                    <small className="reply-source">
-                      {t.kind !== 'artefato' && t.readings
-                        ? 'Síntese com fontes · '
-                        : t.kind !== 'artefato' && t.approach
-                          ? `${approaches[t.approach][0]} · `
-                          : ''}
-                      IA · {aiModes[t.aiMode].label}
-                    </small>
+                    <div className="reply-tools">
+                      <small className="reply-source">
+                        {t.kind !== 'artefato' && t.readings
+                          ? 'Síntese com fontes · '
+                          : t.kind !== 'artefato' && t.approach
+                            ? `${approaches[t.approach][0]} · `
+                            : ''}
+                        IA · {aiModes[t.aiMode].label}
+                      </small>
+                      {t.kind !== 'artefato' && (
+                        <button
+                          type="button"
+                          className="output-action"
+                          disabled={isPending}
+                          onClick={() => read(t)}
+                        >
+                          <Icon name="book" size={15} /> Abrir leitor
+                        </button>
+                      )}
+                      {prepare && i === count - 1 && !isPending && isLeaf(t) && (
+                        <button
+                          type="button"
+                          className="output-action continue"
+                          onClick={() => prepare(t)}
+                        >
+                          Preparar próxima parte <Icon name="arrow" size={15} />
+                        </button>
+                      )}
+                      {t.kind !== 'artefato' && (
+                        <CopyReply key={token} text={t.reply} readings={t.readings} />
+                      )}
+                    </div>
                     {t.kind !== 'artefato' && t.readings && <SourceNotes pack={t.readings} />}
                     {i === count - 1 &&
                       !isPending &&
@@ -162,17 +231,14 @@ export function Transcript({
                       )}
                   </article>
                 ) : (
-                  <div className="chat-thinking" ref={waiting} aria-hidden="true">
-                    <span className="token-pulse">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <div>
-                      <b>Assistente Prisma</b>
-                      <span>{busy}</span>
-                    </div>
-                  </div>
+                  <>
+                    <WaitingSignal anchor={waiting} message={busy} />
+                    {shape && (
+                      <Suspense fallback={null}>
+                        <PendingShape shape={shape} />
+                      </Suspense>
+                    )}
+                  </>
                 )}
               </section>
             );
