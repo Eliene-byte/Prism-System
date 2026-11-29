@@ -1,5 +1,6 @@
 import type { AIMessage } from './provider';
 import type { AIMode } from './aiMode';
+import { chatTasks, usefulRoom, type ChatTask } from './chatTask';
 
 type Card = {
   id: string;
@@ -18,6 +19,15 @@ export type Policy = {
   json?: boolean;
   page?: boolean;
   contentOnly?: boolean;
+  task?: ChatTask;
+};
+type Route = {
+  ids: string[];
+  target: number;
+  tokens: number;
+  tools: boolean;
+  json: boolean;
+  effort?: 'none' | 'low';
 };
 // Keep only public routing metadata in memory in the mounted conversation room.
 // No prompts, credentials, school records or answers belong in this cache.
@@ -41,6 +51,7 @@ export function readCards(raw: unknown): Card[] {
       c?.owned_by !== 'aihorde' ||
       typeof c.id !== 'string' ||
       !c.id.trim() ||
+      c.id.includes(':') || // The chat front rejects variant IDs, even in a list.
       c.id.length > 180 ||
       seen.has(c.id) ||
       !Number.isFinite(c.context_length) ||
@@ -68,6 +79,75 @@ export function readCards(raw: unknown): Card[] {
     ];
   });
 }
+const room = (c: Card, input: number, extraChars: number) =>
+  Math.floor(Math.min(c.output, c.context - input - Math.ceil(extraChars / 2)));
+const wait = (a: Card, b: Card) => a.pressure - b.pressure || b.workers - a.workers;
+
+// A card can fit the answer in text or JSON even when its native tool schema
+// would consume too much of the window. Rank (model, wire format) together.
+function matchTask(
+  cards: Card[],
+  input: number,
+  mode: 'rapido' | 'pro',
+  task: ChatTask,
+  compact: boolean,
+  toolChars: number,
+  jsonChars: number,
+): Route | null {
+  const target = compact ? (mode === 'rapido' ? 200 : 256) : chatTasks[task][mode];
+  const wantsInterface = !compact && task === 'interface';
+  type Option = { card: Card; tier: number; tokens: number; effort: Route['effort'] };
+  const options: Option[] = [];
+  for (const card of cards) {
+    const offer = (tier: number, cost: number) => {
+      const tokens = Math.min(target, room(card, input, cost));
+      if (tokens < 200) return;
+      // Reasoning shares max_tokens with the visible answer. Only request it
+      // for analysis and with room left for the explanation or citations.
+      const think = !compact && task === 'analysis' && tokens >= Math.max(768, target / 2);
+      options.push({
+        card,
+        tier,
+        tokens,
+        effort: card.reasoning ? (think ? 'low' : 'none') : undefined,
+      });
+    };
+    offer(0, 0);
+    if (!compact && card.json && jsonChars) offer(1, jsonChars);
+    if (!compact && card.tools && toolChars) offer(2, toolChars);
+  }
+  const compare = (a: Option, b: Option) => {
+    const channel = wantsInterface ? Number(b.tier > 0) - Number(a.tier > 0) : 0;
+    const space = b.tokens - a.tokens;
+    const analysis = Number(b.effort === 'low') - Number(a.effort === 'low');
+    // Don't send a schema just to return a definition. In open conversation,
+    // retain the option of a tool when it fits just as well.
+    const format = task === 'brief' ? a.tier - b.tier : b.tier - a.tier;
+    // Rápido needn't wait for the last few tokens. But when neither option
+    // reaches the useful range, take the strongest fallback, not the first idle one.
+    const enough = mode === 'rapido' && Math.min(a.tokens, b.tokens) >= usefulRoom(target);
+    if (channel) return channel;
+    if (enough) return analysis || wait(a.card, b.card) || space || format;
+    return (
+      (mode === 'pro' ? analysis || space : space || analysis) || wait(a.card, b.card) || format
+    );
+  };
+  options.sort(compare);
+  const first = options[0];
+  if (!first) return null;
+  // Any listed model may serve. No near-misses and no mixed effort settings:
+  // e.g. don't silently lose `none` by including a card without that control.
+  const peers = options.filter((o) => compare(first, o) === 0 && o.effort === first.effort);
+  return {
+    ids: peers.slice(0, 3).map((o) => o.card.id),
+    target,
+    tokens: first.tokens,
+    tools: first.tier === 2,
+    json: first.tier === 1,
+    effort: first.effort,
+  };
+}
+
 export function selectRoute(
   cards: Card[],
   input: number,
@@ -75,25 +155,32 @@ export function selectRoute(
   chat: boolean,
   toolChars = 0,
   jsonChars = 0,
-) {
+): Route | null {
+  if (chat && p.aiMode !== 'auto') {
+    const task =
+      p.task ??
+      (p.page
+        ? 'page'
+        : p.contentOnly
+          ? 'document'
+          : p.effort === 'low'
+            ? 'analysis'
+            : 'conversation');
+    return matchTask(cards, input, p.aiMode, task, p.budget === 'compact', toolChars, jsonChars);
+  }
+  // Auto and non-conversational tools keep their original budgets and policy.
   const fast = p.aiMode === 'rapido',
     pro = p.aiMode === 'pro';
   function outputTarget(structured: boolean) {
     if (!chat) return p.budget === 'standard' && !fast ? 1024 : 512;
-    // Before the answer we cannot know which interface will be chosen. Only
-    // Pro asks for the extra output room for a larger authored program.
-    if (structured) return fast ? 512 : pro ? 2560 : 1024;
-    if (fast && p.budget === 'compact') return 200;
-    if ((p.page || p.contentOnly) && p.budget !== 'compact') return fast ? 768 : pro ? 3072 : 2048;
-    if (fast || p.budget === 'compact') return 256; // One complete idea, up to 45 words.
-    if (pro) return 1024;
-    return p.effort === 'low' ? 768 : 512; // Room for analysis or source citations when needed.
+    if (structured) return 1024;
+    if (p.budget === 'compact') return 256;
+    if (p.page || p.contentOnly) return 2048;
+    return p.effort === 'low' ? 768 : 512;
   }
-  const room = (c: Card, chars: number) =>
-    Math.min(c.output, c.context - input - Math.ceil(chars / 2));
   const formatTier = (c: Card) => {
-    if (toolChars && c.tools && room(c, toolChars) >= 200) return 2;
-    if ((jsonChars || p.json) && c.json && room(c, jsonChars) >= 200) return 1;
+    if (toolChars && c.tools && room(c, input, toolChars) >= 200) return 2;
+    if ((jsonChars || p.json) && c.json && room(c, input, jsonChars) >= 200) return 1;
     return 0;
   };
   const budget = (c: Card) => {
@@ -101,22 +188,20 @@ export function selectRoute(
     return Math.floor(
       Math.min(
         outputTarget(!!tier && chat),
-        room(c, tier === 2 ? toolChars : tier === 1 ? jsonChars : 0),
+        room(c, input, tier === 2 ? toolChars : tier === 1 ? jsonChars : 0),
       ),
     );
   };
-  // Beyond this tier, a still bigger context need not mean a longer wait for Pro.
-  const contextTier = (c: Card) => (chat ? Math.min(c.context, 32768) : c.context);
   const ranked = cards
     .filter((c) => budget(c) >= 200)
     .sort((a, b) => {
       const format = formatTier(b) - formatTier(a),
         capacity = budget(b) - budget(a),
         reason = Number(b.reasoning) - Number(a.reasoning),
-        queue = a.pressure - b.pressure || b.workers - a.workers;
+        queue = wait(a, b);
       if (format) return format;
       if (fast) return queue || capacity;
-      if (pro) return capacity || contextTier(b) - contextTier(a) || reason || queue;
+      if (pro) return capacity || b.context - a.context || reason || queue;
       if (chat) return capacity || (p.effort === 'low' ? reason : 0) || queue || reason;
       return (p.budget ? reason || capacity : 0) || queue;
     });
@@ -131,14 +216,13 @@ export function selectRoute(
           (c) =>
             budget(c) >= tokens &&
             formatTier(c) === formatTier(first) &&
-            (!pro || contextTier(c) >= contextTier(first)) &&
-            (!(first.reasoning && (pro || p.effort === 'low')) || c.reasoning) &&
-            (!fast || c.pressure <= first.pressure + 1),
+            (!(first.reasoning && p.effort === 'low') || c.reasoning),
         )
         .slice(0, 3)
     : [first];
   return {
     ids: compatible.map((c) => c.id),
+    target: outputTarget(!!formatTier(first) && chat),
     tokens,
     tools: formatTier(first) === 2,
     json: formatTier(first) === 1,
@@ -180,8 +264,9 @@ export function fitRoute(
     return route && { route, input };
   };
   const full = attempt(messages);
+  const adaptive = chat && p.aiMode !== 'auto';
   if (
-    (full && !p.page && !p.contentOnly && !toolChars && !jsonChars) ||
+    (full && !adaptive && !p.page && !p.contentOnly && !toolChars && !jsonChars) ||
     !chat ||
     !priorities?.length ||
     messages.length !== 2 + priorities.length * 2 ||
@@ -203,10 +288,22 @@ export function fitRoute(
   // Optional history must not displace a feasible interface contract, or
   // consume nearly the entire budget for a page / structured answer.
   // Folio checkpoints have no priorities and never enter this pruning path.
-  const visual = !!(toolChars || jsonChars) && (best.route.tools || best.route.json);
-  const reserve = p.page || p.contentOnly || visual ? Math.ceil(best.route.tokens * 0.75) : 0;
+  const base = best.route;
+  const visual = (base.tools || base.json) && (!adaptive || p.task === 'interface');
+  // For a per-question route, keep the output and useful analysis capability
+  // attainable without optional turns. Surplus context and queue differences
+  // alone aren't reasons to discard a relevant exchange.
+  const reserve = adaptive
+    ? p.aiMode === 'rapido'
+      ? Math.min(base.tokens, usefulRoom(base.target))
+      : base.tokens
+    : p.page || p.contentOnly || visual
+      ? Math.ceil(base.tokens * 0.75)
+      : 0;
   const fits = ({ route }: NonNullable<typeof best>) =>
-    route.tokens >= reserve && (!visual || route.tools || route.json);
+    route.tokens >= reserve &&
+    (!visual || route.tools || route.json) &&
+    (!adaptive || base.effort !== 'low' || route.effort === 'low');
   if (full && fits(full)) return full;
   for (const { i } of priorities
     .map((weight, i) => ({ weight, i }))

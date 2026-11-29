@@ -1,8 +1,14 @@
 // These are study preferences, not provider IDs or paid subscriptions.
 export const aiModes = {
   auto: { label: 'Auto', hint: 'Equilibra os recursos do pedido e a fila.' },
-  rapido: { label: 'Rápido', hint: 'Prioriza menor espera e respostas curtas.' },
-  pro: { label: 'Pro', hint: 'Prioriza capacidade de análise; pode levar mais tempo.' },
+  rapido: {
+    label: 'Rápido',
+    hint: 'No chat, busca a menor fila entre os modelos que comportam a pergunta.',
+  },
+  pro: {
+    label: 'Pro',
+    hint: 'No chat, prioriza os recursos úteis à pergunta: análise, ferramentas ou espaço para escrever.',
+  },
 };
 export type AIMode = keyof typeof aiModes;
 export const isAIMode = (v: unknown): v is AIMode =>

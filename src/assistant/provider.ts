@@ -19,6 +19,7 @@ import type { AIMode } from './aiMode';
 import { ChatCatalogue, readCards, fitRoute, maxInputChars, type Policy } from './modelRoute';
 import { readChatStream } from './chatStream';
 import { ordinaryChars, pageChars } from './output/limits';
+import { usefulRoom } from './chatTask';
 const base = 'https://oai.aihorde.net/v1';
 export type AIMessage = { role: 'user' | 'assistant' | 'system'; content: string };
 // Only a definite output limit/empty visible completion or an explicit anonymous
@@ -45,7 +46,7 @@ export async function complete(
     retryTool?: ToolName;
     onShape?: (shape: ToolProgress) => void;
     completeAtLimit?: (content: string) => boolean;
-    onDispatch?: () => void;
+    onDispatch?: (space: { tokens: number; target: number }) => void;
     verify?: () => Promise<void>;
   },
 ): Promise<{ aiMode: AIMode; content: string; view?: View }> {
@@ -133,30 +134,46 @@ export async function complete(
     const catalogue = interfaces && cards.some((c) => c.tools) ? await descriptors() : undefined;
     const full = plan(catalogue?.chars ?? 0, jsonGuide);
     if (!full) return null;
-    if (
-      interfaces &&
-      !full.route.tools &&
-      !full.route.json &&
-      cards.some((c) => c.json || c.tools)
-    ) {
-      for (const [scope, cost, guide, definitions] of [
-        ['base', catalogue?.baseChars, baseJsonGuide, catalogue?.base],
-        ['author', catalogue?.authorChars, authorJsonGuide, catalogue?.author],
-      ] as const) {
-        const small = plan(cost ?? 0, guide);
-        if (small && (small.route.tools || small.route.json))
-          return { ...small, scope, guide, definitions };
-      }
-    }
-    return {
+    let best = {
       ...full,
       scope: 'full' as Offer,
       guide: jsonGuide,
       definitions: catalogue?.definitions,
     };
+    const wantsInterface = options.task === 'interface';
+    if (
+      interfaces &&
+      cards.some((c) => c.json || c.tools) &&
+      ((!full.route.tools && !full.route.json) ||
+        (wantsInterface && full.route.tokens < usefulRoom(full.route.target)))
+    ) {
+      // Compare smaller offers locally, never by submitting trial jobs. Prefer
+      // the full catalog on a tie; don't spend the program's space on schemas.
+      for (const [scope, cost, guide, definitions] of [
+        ['base', catalogue?.baseChars, baseJsonGuide, catalogue?.base],
+        ['author', catalogue?.authorChars, authorJsonGuide, catalogue?.author],
+      ] as const) {
+        const small = plan(cost ?? 0, guide);
+        if (!small || !(small.route.tools || small.route.json)) continue;
+        if ((!best.route.tools && !best.route.json) || small.route.tokens > best.route.tokens)
+          best = { ...small, scope, guide, definitions };
+        if (!wantsInterface || best.route.tokens >= usefulRoom(best.route.target)) break;
+      }
+    }
+    return best;
   };
   let envelope = cached && (await fit(cached));
-  if (!envelope) {
+  // A cached catalog that suited a short reply might have no useful route for
+  // the next question. Recheck public metadata once, BEFORE sending any text.
+  if (
+    !envelope ||
+    (options.task &&
+      options.budget !== 'compact' &&
+      (envelope.route.tokens < usefulRoom(envelope.route.target) ||
+        (options.task === 'interface' &&
+          interfaces &&
+          !(envelope.route.tools || envelope.route.json))))
+  ) {
     await options.verify?.();
     signal.throwIfAborted();
     const cards = readCards((await json(await request('/models')))?.data);
@@ -176,7 +193,7 @@ export async function complete(
   signal.throwIfAborted();
   await options.verify?.();
   signal.throwIfAborted();
-  options.onDispatch?.();
+  options.onDispatch?.(envelope.route);
   const { route, input, scope, guide, definitions } = envelope;
   const ids = route.ids;
   const structuredJson = interfaces && route.json;

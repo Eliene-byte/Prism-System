@@ -143,7 +143,9 @@ test('contrato de autoria: novos controles têm opções e tamanhos limitados ta
       x_horde: { workers: 1 },
     },
   ]);
-  expect(selectRoute(cards, 1200, { aiMode: 'pro' }, true, chars)?.tokens).toBe(2560);
+  expect(selectRoute(cards, 1200, { aiMode: 'pro', task: 'interface' }, true, chars)?.tokens).toBe(
+    3072,
+  );
   expect(selectRoute(cards, 1200, { aiMode: 'pro' }, true)?.tokens).toBe(1024);
 });
 

@@ -3,6 +3,7 @@ import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
 import type { Evidence, SchoolEvidence } from '../trail/evidence';
 import { stamp, type chatMessages } from './chat';
+import { chatTasks } from './chatTask';
 import type { AIMessage } from './provider';
 import './review.css';
 
@@ -229,6 +230,12 @@ export function ChatContext({
           </p>
         )}
       </section>
+      {preview.task && (
+        <p>
+          <b>Seleção para esta pergunta:</b> {chatTasks[preview.task].label}. Ao enviar, o Prisma
+          compara os modelos disponíveis pelo espaço e pelos recursos que o pedido exige.
+        </p>
+      )}
       {preview.contentOnly && (
         <p>
           <b>Texto ou arquivo.</b> O modelo recebe o pedido sem ferramentas. O conteúdo pode ser

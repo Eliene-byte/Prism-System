@@ -4,6 +4,7 @@ import type { View } from './generative/schema';
 import type { ToolName } from './generative/kinds';
 import type { ToolProgress } from './generative/stream';
 import type { ChatCatalogue } from './modelRoute';
+import { usefulRoom, type ChatTask } from './chatTask';
 import { reviewPortuguese } from './portuguese';
 import type { AIMode } from './aiMode';
 import { lookupSignal, needsEvidence, type Inquiry } from './inquiry';
@@ -70,6 +71,7 @@ export async function answerInquiry({
   onShape,
   aiMode,
   plan,
+  task,
   compact,
   page = false,
   contentOnly = false,
@@ -85,6 +87,7 @@ export async function answerInquiry({
   onShape?: (shape: ToolProgress) => void;
   aiMode: AIMode;
   plan: Inquiry;
+  task?: ChatTask;
   compact: boolean;
   page?: boolean;
   contentOnly?: boolean;
@@ -108,6 +111,7 @@ export async function answerInquiry({
       chat: { catalogue, priorities, progress },
       page,
       contentOnly,
+      task: grounded && task ? 'analysis' : task,
       interfaces: interfaces && !page && !compact && !grounded,
       retryTool: grounded ? undefined : retryTool,
       onShape,
@@ -116,9 +120,13 @@ export async function answerInquiry({
       verify: check,
       effort:
         grounded || ['comparar', 'etapas', 'desafio'].includes(plan.approach) ? 'low' : 'none',
-      onDispatch: () =>
+      onDispatch: ({ tokens, target }) =>
         progress(
-          grounded ? 'Preparando a síntese com as fontes…' : 'Aguardando resposta da AI Horde…',
+          grounded
+            ? 'Preparando a síntese com as fontes…'
+            : task && tokens < usefulRoom(target)
+              ? 'Aguardando a IA. O modelo selecionado tem espaço limitado para esta resposta.'
+              : 'Aguardando resposta da AI Horde…',
         ),
     }).catch((error) => {
       catalogue.clear();

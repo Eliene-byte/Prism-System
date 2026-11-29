@@ -5,13 +5,13 @@ import type { ChatTurn, Turn } from '../turn';
 import type { AIMessage } from '../provider';
 import type { AIMode } from '../aiMode';
 import { goalChars } from './limits';
-import { asksForContent } from './content';
+import { requestedContent } from './content';
 const keepTitles = 6;
 export type Folio = { v: 1; series: string; part: number; goal: string; titles: string[] };
 export type OutputChoice = 'direct' | 'content' | 'page' | Pick<Folio, 'series' | 'part'>;
 export function outputMode(choice: OutputChoice, ask: string) {
   if (typeof choice === 'object' || choice === 'page') return 'page';
-  return choice === 'content' || asksForContent(ask) ? 'content' : 'direct';
+  return choice === 'content' || requestedContent(ask) ? 'content' : 'direct';
 }
 export type Leaf = ChatTurn & { folio: Folio };
 export function readFolio(x: unknown): Folio | undefined {

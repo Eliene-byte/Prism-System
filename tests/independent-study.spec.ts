@@ -167,12 +167,10 @@ test('Auto, Rápido e Pro escolhem trabalhadores compatíveis sem expor identifi
     await page.getByRole('button', { name: 'Enviar mensagem' }).click();
     await expect(page.locator('.reply-source')).toHaveCount(i + 1);
     await expect(page.locator('.reply-source').last()).toContainText('IA · ' + label);
-    expect(sends[i].models).toEqual(
-      i === 0 ? [ids[1], ids[0], ids[2]] : i === 1 ? [ids[1], ids[0]] : undefined,
-    );
-    expect(sends[i].model).toBe(i === 2 ? ids[2] : undefined);
-    expect(sends[i].max_tokens).toBe([512, 256, 1024][i]);
-    expect(sends[i].reasoning_effort).toBe(i === 2 ? 'low' : 'none');
+    expect(sends[i].models).toEqual(i === 0 ? [ids[1], ids[0], ids[2]] : undefined);
+    expect(sends[i].model).toBe(i === 0 ? undefined : ids[1]);
+    expect(sends[i].max_tokens).toBe([512, 256, 512][i]);
+    expect(sends[i].reasoning_effort).toBe('none');
     expect(await page.locator('body').textContent()).not.toMatch(/internal-free-/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }

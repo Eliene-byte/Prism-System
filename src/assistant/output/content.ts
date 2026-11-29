@@ -3,26 +3,31 @@
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const formatInRequest =
   /\b(?:em (?:(?:formato|forma) (?:de )?)?|no formato (?:de )?|como (?:um )?arquivo )\.?(html5?|css|js|javascript|ts|typescript|py|python|markdown|md|svg|xml|json|csv|tsv|ya?ml|sql|txt|texto|codigo|pdf|docx|xlsx|pptx)\b/;
-export function asksForContent(ask: string) {
+export function requestedContent(ask: string): 'text' | 'document' | undefined {
   const q = fold(ask);
-  if (/\b(?:apenas|somente|so) (?:o |em )?(?:texto|codigo)\b/.test(q)) return true;
+  const only = /\b(?:apenas|somente|so) (?:o |em )?(texto|codigo)\b/.exec(q)?.[1];
   if (
+    !only &&
     /\b(?:crie|gere|monte|faca|quero) (?:um |uma )?(?:miniapp|interface interativa)\b/.test(q) &&
     !/\b(?:sem|nao quero) (?:um )?miniapp\b/.test(q)
   )
-    return false;
-  return (
-    formatInRequest.test(q) ||
+    return;
+  const format = formatInRequest.exec(q)?.[1];
+  if (
+    only === 'codigo' ||
+    (format && format !== 'texto') ||
     /\b(?:crie|criar|gere|gerar|escreva|escrever|monte|faca|produza|desenvolva|quero|preciso de|entregue|mostre|envie|exporte|salve)\s+(?:(?:o|a|um|uma|meu|minha|seu|sua)\s+)?(?:site|website|landing[ -]page|pagina (?:de vendas?|para vender|web|html)|html5?|json|csv|svg|xml|yaml|markdown|arquivo|codigo(?:-fonte)?|script|texto|poema|conto|roteiro|carta|redacao)\b/.test(
       q,
     )
-  );
+  )
+    return 'document';
+  if (only || format) return 'text';
 }
 export const salesSampleUrl = '/materiais/pagina-de-vendas.html';
 export const asksForSalesPage = (ask: string) =>
   /\b(?:pagina (?:de vendas?|para vender)|site de vendas?|landing[ -]page)\b/.test(fold(ask));
 export const contentInstruction =
-  ' Entregue o conteúdo pedido, não um plano de como fazê-lo. Para um site, entregue o arquivo HTML completo com CSS incorporado, salvo pedido diferente. Para código ou dados, use um bloco cercado com a linguagem por arquivo. Para texto, escreva o próprio texto no formato pedido. Se um formato não puder ser produzido, entregue uma alternativa útil em texto, sem simular anexos, links ou publicações. Sem ferramentas, miniapps ou pesquisa externa. Não afirme ter consultado fontes. Use exemplos identificados como tais quando faltarem detalhes; não invente fatos.';
+  ' Entregue o conteúdo pedido, não um plano de como fazê-lo. Para um site, entregue o arquivo HTML completo com CSS incorporado, salvo pedido diferente. Se faltar espaço, simplifique a apresentação para fechar o documento antes de acrescentar detalhes. Para código ou dados, use um bloco cercado com a linguagem por arquivo. Para texto, escreva o próprio texto no formato pedido. Se um formato não puder ser produzido, entregue uma alternativa útil em texto, sem simular anexos, links ou publicações. Sem ferramentas, miniapps ou pesquisa externa. Não afirme ter consultado fontes. Use exemplos identificados como tais quando faltarem detalhes; não invente fatos.';
 
 // Only local filenames/extensions. A language label or a filename supplied by
 // a worker is never used as a download path or a browser content type.

@@ -4,6 +4,7 @@ import { getStage } from '../content';
 import type { Evidence } from '../trail/evidence';
 import type { AIMessage } from './provider';
 import { maxInputChars } from './modelRoute';
+import { replyInstruction, taskForQuestion } from './chatTask';
 import { methodInstruction, planInquiry } from './inquiry';
 import { levels, type Level, type Topic } from './study';
 import { compatible, type Thread, type Scope } from './memory/archive';
@@ -72,6 +73,8 @@ export function chatMessages(
     policy.attached || device || !!schoolStamp,
     previous?.kind === 'artefato' ? undefined : previous?.approach,
   );
+  const task =
+    aiMode === 'auto' || !ask.trim() ? undefined : taskForQuestion(ask, mode, plan, !!retryTool);
   const interfaces = mode === 'direct' && !plan.searchFirst && !compact;
   const context = {
     ...(topic
@@ -100,10 +103,10 @@ export function chatMessages(
             ? contentInstruction + (compact ? ' Faça uma versão menor, mas completa.' : '')
             : compact && aiMode === 'rapido'
               ? ' Responda em até 30 palavras. Complete uma ideia sem preâmbulo.'
-              : compact || aiMode === 'rapido'
+              : compact
                 ? ' Resposta curta: em até 45 palavras, entregue uma ideia completa e um exemplo. Sem preâmbulo.'
-                : aiMode === 'pro'
-                  ? ' Desenvolva a explicação com um exemplo, hipóteses ou comparação quando forem úteis. Até 180 palavras, respeitando o apoio e a idade.'
+                : task
+                  ? replyInstruction(task, aiMode === 'rapido')
                   : ' Responda diretamente, em até 100 palavras e frases completas. Para um assunto amplo, desenvolva uma ideia inteira por vez.') +
         (contentOnly ? ' Não exponha anotações internas.' : methodInstruction(plan)) +
         (interfaces && retryTool
@@ -145,5 +148,6 @@ export function chatMessages(
     ],
     interfaces,
     plan,
+    task,
   };
 }

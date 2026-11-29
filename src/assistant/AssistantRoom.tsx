@@ -413,10 +413,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   function sendChat(ask: string, id: string, attempt?: Attempt) {
     // Materialize the request before clearing the one-send choices. Retries
     // must not reuse attachments or a fragment of an incomplete answer.
-    const { messages, plan, interfaces, priorities, page, contentOnly, parent, issue } = payload(
-        ask,
-        attempt,
-      ),
+    const { messages, plan, task, interfaces, priorities, page, contentOnly, parent, issue } =
+        payload(ask, attempt),
       selectedSchool = sources.school,
       device = !!sources.device;
     if (issue) {
@@ -453,6 +451,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             catalogue,
             aiMode,
             plan,
+            task,
             compact: attempt === 'short',
             retryTool: attemptTool(attempt),
             contentOnly,

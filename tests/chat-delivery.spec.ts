@@ -67,7 +67,12 @@ test('orçamentos e rotas: um conjunto compatível, com até três modelos; Pro 
     })),
   ]);
   const route = (aiMode: 'auto' | 'rapido' | 'pro', effort: 'none' | 'low' = 'none') =>
-    selectRoute(cards, 1024, { aiMode, effort, budget: 'standard' }, true)!;
+    selectRoute(
+      cards,
+      1024,
+      { aiMode, effort, budget: 'standard', task: effort === 'low' ? 'analysis' : 'brief' },
+      true,
+    )!;
   expect(route('auto').ids).toEqual(['m0', 'm1', 'm2']);
   expect(route('auto').effort).toBeUndefined(); // Do not require a feature missing on the fastest card.
   expect(route('auto', 'low')).toMatchObject({
@@ -75,9 +80,10 @@ test('orçamentos e rotas: um conjunto compatível, com até três modelos; Pro 
     tokens: 768,
     effort: 'low',
   });
-  expect(route('rapido')).toMatchObject({ ids: ['m0', 'm1'], tokens: 256 });
+  expect(route('rapido')).toMatchObject({ ids: ['m0'], tokens: 256 });
   expect(selectRoute(cards, 1024, { aiMode: 'rapido', budget: 'compact' }, true)?.tokens).toBe(200);
-  expect(route('pro')).toMatchObject({ ids: ['m2', 'm3'], tokens: 1024, effort: 'low' });
+  expect(route('pro')).toMatchObject({ ids: ['m0'], tokens: 512, effort: undefined });
+  expect(route('pro', 'low')).toMatchObject({ ids: ['m1'], tokens: 1536, effort: 'low' });
   expect(selectRoute(cards, 300000, { aiMode: 'auto' }, true)).toBeNull();
 });
 
