@@ -1,9 +1,16 @@
-/* Chat surface only. Theme and geometry are local: the school portal, paper
-   reader, printouts and generated instruments have their own visual systems. */
+/* Match the document canvas (including elastic overscroll and native scrollbars)
+   to the conversation. Leaving the room restores the portal's own canvas. */
+:root:has(.chat-shell[data-room='conversa']),
+.chat-shell[data-room='conversa'] {
+  --chat-page: #fcfcfc;
+  color-scheme: light;
+}
+:root:has(.chat-shell[data-room='conversa']) {
+  background-color: var(--chat-page);
+}
 .chat-shell[data-room='conversa'] {
   --ui-font:
     ui-sans-serif, -apple-system, system-ui, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
-  --chat-page: #fcfcfc;
   --rail: #f9f9f9;
   --rail-ink: #0d0d0d;
   --quiet: #5d5d5d;
@@ -25,16 +32,18 @@
   --graphite: var(--rail-ink);
   --accent: var(--rail-ink);
   --indigo: var(--rail-ink);
-  color-scheme: light;
   color: var(--rail-ink);
   background: var(--rail);
   font-family: var(--ui-font);
   grid-template-columns: 260px minmax(0, 1fr);
 }
 @media screen and (prefers-color-scheme: dark) {
+  :root:has(.chat-shell[data-room='conversa']),
   .chat-shell[data-room='conversa'] {
-    color-scheme: dark;
     --chat-page: #212121;
+    color-scheme: dark;
+  }
+  .chat-shell[data-room='conversa'] {
     --rail: #181818;
     --rail-ink: #f3f3f3;
     --quiet: #b4b4b4;

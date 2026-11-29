@@ -25,11 +25,13 @@ const make = (...questions: string[]): Thread => ({
     schoolStamp: '',
   })),
 });
-async function seed(p: Page) {
-  const threads = [
+async function seed(
+  p: Page,
+  threads = [
     make('Primeiro percurso.'),
     make('Um segundo projeto.', 'Qual é a idade de uma árvore?'),
-  ];
+  ],
+) {
   await p.goto('/#/inicio');
   await p.evaluate(
     ({ threads, other, local }) => {
@@ -104,6 +106,78 @@ for (const [width, scheme] of [
     expect(calls).toEqual([]);
   });
 }
+test('conversa longa rola por dentro, sem esconder o cabeçalho nem expor uma faixa após o rodapé', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 1366, height: 641 });
+  await seed(page, [make(...Array.from({ length: 10 }, (_, i) => `Pergunta de estudo ${i + 1}`))]);
+  const log = page.getByRole('region', { name: 'Mensagens da conversa' });
+  await expect(log.getByRole('article')).toHaveCount(10);
+  for (const [width, height] of [
+    [1366, 641],
+    [390, 740],
+    [760, 360],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('.chat-main')).toHaveCSS('height', `${height}px`);
+    // In short landscape windows the transcript and prompt scroll together inside the body.
+    const scroller = height <= 500 ? page.locator('.chat-body') : log;
+    expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    for (const end of [false, true]) {
+      await scroller.evaluate((el, end) => {
+        el.scrollTop = end ? el.scrollHeight : 0;
+      }, end);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const geometry = await page.evaluate(() => ({
+        outerScroll: window.scrollY,
+        extraHeight: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+        atBottom: !!document
+          .elementFromPoint(document.documentElement.clientWidth / 2, innerHeight - 1)
+          ?.closest('.chat-main'),
+      }));
+      expect(geometry, `${width}×${height}`).toEqual({
+        outerScroll: 0,
+        extraHeight: 0,
+        atBottom: true,
+      });
+      await expect(button(page, 'Estudo')).toBeInViewport();
+      await expect(page.locator('.conversation-note')).toBeInViewport();
+      if (end) {
+        await expect(log.getByRole('article').last()).toBeInViewport();
+        await expect(box(page)).toBeInViewport();
+      } else await expect(log.getByText('Pergunta de estudo 1', { exact: true })).toBeInViewport();
+    }
+  }
+});
+
+test('o fundo da janela segue o tema do chat e volta ao do portal ao sair', async ({ page }) => {
+  const canvas = page.locator('html');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/#/inicio');
+  await expect(page.locator('.app-shell')).toBeVisible();
+  const portal = await canvas.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.goto('/#/assistente');
+  await expect(box(page)).toBeEditable();
+  for (const scheme of ['dark', 'light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const color = scheme === 'dark' ? 'rgb(33, 33, 33)' : 'rgb(252, 252, 252)';
+    await expect(canvas).toHaveCSS('color-scheme', scheme);
+    await expect(canvas).toHaveCSS('background-color', color);
+    await expect(page.locator('.chat-main')).toHaveCSS('background-color', color);
+  }
+  await page.goBack();
+  await expect(page.locator('.app-shell')).toBeVisible();
+  await expect(canvas).toHaveCSS('color-scheme', 'light');
+  await expect(canvas).toHaveCSS('background-color', portal);
+  expect(
+    await page.evaluate(() => {
+      window.scrollTo(0, 240);
+      return window.scrollY;
+    }),
+  ).toBeGreaterThan(0);
+});
+
 for (const width of [320, 1280]) {
   test(`busca local a ${width}px: título e pergunta recente desta aba, restauração de foco e nenhum envio`, async ({
     page,

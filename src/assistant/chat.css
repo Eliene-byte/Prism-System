@@ -184,6 +184,12 @@
 .chat-mobile-history {
   display: none;
 }
+/* Anchor absolutely positioned labels inside whichever pane scrolls. Otherwise
+   offscreen turns can enlarge the document and scroll the whole chat away. */
+.chat-body,
+.chat-transcript {
+  position: relative;
+}
 .chat-body {
   flex: 1 1 auto;
   min-height: 0;
