@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { followPackUpdates } from './publicPack';
 import './styles.css';
 import './study.css';
 import './atlas.css';
@@ -12,3 +13,5 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>,
 );
+
+followPackUpdates();

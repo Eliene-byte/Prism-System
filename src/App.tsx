@@ -24,7 +24,32 @@ const ResourceLibrary = lazy(() =>
 );
 const FilmRoom = lazy(() => import('./portal/Film').then((m) => ({ default: m.FilmRoom })));
 const PrismaOnline = lazy(() => import('./material/PrismaOnline'));
-const AssistantRoom = lazy(() => import('./assistant/AssistantRoom'));
+// An old tab without a pack may request a chunk retired by a deployment. Do
+// not leave a blank page or reload in a loop. Recovery is a deliberate reload
+// of the same URL, not a redirect or a replay of anything the person typed.
+const AssistantRoom = lazy(() =>
+  import('./assistant/AssistantRoom').catch(() => ({ default: ChatLoadNotice })),
+);
+function ChatLoadNotice() {
+  return (
+    <main className="chat-load-notice">
+      <Brand />
+      <h1>O Chat Prisma não carregou.</h1>
+      <p>
+        Isso pode acontecer após uma atualização ou se a conexão cair. Com internet, recarregue para
+        abrir o chat desta versão da plataforma.
+      </p>
+      <div>
+        <button type="button" className="btn btn-green" onClick={() => window.location.reload()}>
+          Recarregar o chat
+        </button>
+        <a className="text-link" href={areaHref('inicio')}>
+          Voltar ao portal
+        </a>
+      </div>
+    </main>
+  );
+}
 const TrailRoom = lazy(() => import('./trail/TrailRoom'));
 const SchoolRoom = lazy(() => import('./school/SchoolRoom'));
 
@@ -44,7 +69,7 @@ const destinations: {
   { view: 'atividades', label: 'Atividades', icon: 'practice' },
   { view: 'percurso', label: 'Meu percurso', icon: 'compass' },
   { view: 'trilha', label: 'Trilha e tarefas', icon: 'map' },
-  { view: 'assistente', label: 'Assistente Prisma', icon: 'spark' },
+  { view: 'assistente', label: 'Chat Prisma', icon: 'spark' },
   { view: 'anotacoes', label: 'Minhas anotações', icon: 'notes' },
   { view: 'salvos', label: 'Cadernos salvos', icon: 'bookmark' },
 ];
@@ -92,7 +117,9 @@ function Navigation({
         >
           {destinations
             .filter(
-              (d) => !simple || ['inicio', 'estudo-livre', 'escola', 'livros'].includes(d.view),
+              (d) =>
+                !simple ||
+                ['inicio', 'estudo-livre', 'escola', 'livros', 'assistente'].includes(d.view),
             )
             .map((d) => {
               const current =
@@ -413,7 +440,11 @@ function Workspace({
             >
               <Icon name="menu" />
             </button>
-            <a className="mobile-brand" href={areaHref('inicio')}>
+            <a
+              className="mobile-brand"
+              href={areaHref('inicio')}
+              aria-label="Sistema Prisma — início"
+            >
               <Brand />
             </a>
             <div className="breadcrumb">
@@ -435,6 +466,16 @@ function Workspace({
               <span>Buscar no material</span>
               <kbd>/</kbd>
             </button>
+            <a
+              className="portal-button portal-chat-access"
+              href={areaHref('assistente')}
+              aria-label="Abrir Chat Prisma"
+            >
+              <Icon name="talk" size={16} />
+              <span>
+                Chat<span className="chat-access-name"> Prisma</span>
+              </span>
+            </a>
             <a className="portal-top-access" href={schoolHref(user ? '' : 'entrar')}>
               <Icon name="school" size={15} />
               <span className="school-access-wide">

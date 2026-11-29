@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from './Marks';
-const prefix = 'prisma-estudo-publico-';
+import { packScript, packPrefix, ownsPack, isEditionCache } from '../publicPack';
 export default function PublicPack() {
   const supported =
     import.meta.env.PROD &&
@@ -15,11 +15,7 @@ export default function PublicPack() {
     if (supported)
       void Promise.all([navigator.serviceWorker.getRegistration('/'), caches.keys()])
         .then(([r, names]) => {
-          if (active)
-            setReady(
-              !!r?.active?.scriptURL.endsWith('/estudo-worker.js') &&
-                names.some((k) => k.startsWith(prefix)),
-            );
+          if (active) setReady(ownsPack(r) && names.some(isEditionCache));
         })
         .catch(() => {});
     return () => {
@@ -30,12 +26,16 @@ export default function PublicPack() {
     setLoading(true);
     setMessage('Preparando os arquivos públicos…');
     try {
-      const r = await navigator.serviceWorker.register('/estudo-worker.js', { scope: '/' });
-      const worker = r.installing;
-      if (worker && worker.state !== 'activated')
+      const r = await navigator.serviceWorker.register(packScript, {
+        scope: '/',
+        updateViaCache: 'none',
+      });
+      const worker = r.installing || r.waiting || r.active;
+      if (!worker) throw Error();
+      if (worker.state !== 'activated')
         await new Promise<void>((resolve, reject) => {
           const done = () => {
-            if (worker.state === 'activated' || (worker.state === 'installed' && r.active)) {
+            if (worker.state === 'activated') {
               worker.removeEventListener('statechange', done);
               resolve();
             } else if (worker.state === 'redundant') {
@@ -46,7 +46,8 @@ export default function PublicPack() {
           worker.addEventListener('statechange', done);
           done();
         });
-      await navigator.serviceWorker.ready;
+      // A registered worker alone is not proof that the device kept the files.
+      if (!(await caches.keys()).some(isEditionCache)) throw Error();
       setReady(true);
       setMessage('Material pronto para reabrir neste navegador, mesmo sem internet.');
     } catch {
@@ -61,8 +62,8 @@ export default function PublicPack() {
     setLoading(true);
     try {
       const r = await navigator.serviceWorker.getRegistration('/');
-      if (r?.active?.scriptURL.endsWith('/estudo-worker.js')) await r.unregister();
-      for (const k of await caches.keys()) if (k.startsWith(prefix)) await caches.delete(k);
+      if (r && ownsPack(r)) await r.unregister();
+      for (const k of await caches.keys()) if (k.startsWith(packPrefix)) await caches.delete(k);
       setReady(false);
       setMessage('Pacote removido. Suas anotações não foram apagadas.');
     } catch {

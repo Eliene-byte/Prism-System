@@ -146,7 +146,7 @@ test('área própria, teclado, conversa com contexto, nova conversa, voltar e ex
   await page.goto('/#/inicio');
   await page
     .getByRole('navigation', { name: 'Menu do estudante' })
-    .getByRole('link', { name: 'Assistente Prisma' })
+    .getByRole('link', { name: 'Chat Prisma', exact: true })
     .click();
   await page.getByRole('button', { name: 'Entender uma ideia' }).click();
   await expect(question(page)).toBeFocused();

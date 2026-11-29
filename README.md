@@ -30,6 +30,8 @@ Abra **Prisma Online** no menu ou `#/prisma-online`. O primeiro material aberto 
 
 ## Estúdio do Assistente Prisma
 
+Abra a plataforma de ensino e toque em **Chat Prisma** no topo (**Chat** nas telas menores) ou no menu. Não é preciso entrar em uma conta nem usar outro endereço. Com internet, recarregar a página abre a edição publicada; a atualização do material offline não interrompe uma aula nem envia mensagens. [Acesso, app instalado e primeira atualização de um pacote antigo](docs/assistente-prisma.md#abrir-o-chat-na-plataforma).
+
 No **Chat Prisma** (`#/assistente`), a seta ou **Enter** envia a pergunta; **Shift+Enter** insere uma nova linha. Enquanto a AI Horde responde, um feixe de luz atravessa um prisma. A legenda mostra a etapa do pedido e só indica o tempo de fila se o serviço o informar. Você pode cancelar sem perder o rascunho.
 
 **Texto, código ou arquivo:** peça, por exemplo, “Crie um site de página de vendas em HTML”. O chat pede o conteúdo sem ferramentas, mostra o código para conferir e permite baixar `index.html`. Para preferir conteúdo em qualquer pergunta, escolha **Saída → Texto ou arquivo**. [Página de vendas de exemplo em HTML](public/materiais/pagina-de-vendas.html) · [Como copiar, baixar e lidar com outros formatos](docs/assistente-prisma.md#texto-ou-arquivo).
@@ -113,6 +115,8 @@ npm start                 # servidor HTTP da distribuição + API SQLite; pare o
 ```
 
 `npm run preview` também atende a API na porta 4173. Para publicar **a escola conectada**, rode o servidor Node e forneça armazenamento persistente; hospedar apenas `dist/` não fornece autenticação nem sincronização escolar. Nenhum segredo de provedor é necessário. O Atlas e os planos escolares continuam baseados em regras; o chat, a adaptação docente e a geração opcional da trilha usam a API anônima da AI Horde diretamente do navegador. Só o armazenamento opcional de tarefas no Puter exige uma conta externa.
+
+Ao publicar, entregue `index.html`, `estudo-worker.js` e os arquivos de `dist/` **da mesma compilação** no domínio da plataforma. O documento inicial e o worker devem ser revalidados; não use cache imutável para eles. `vercel.json` configura esses cabeçalhos na hospedagem estática e `npm start` já os fornece. Uma prévia de branch não atualiza o endereço de produção por si só.
 
 | Variável                 | Uso                                                                                                                                                                                                        |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

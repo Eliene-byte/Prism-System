@@ -1,5 +1,5 @@
 // Freeze only the public distribution. No runtime request, API response, answer or credential is added.
-import { createHash } from 'node:crypto';
+import { compilePublicPack } from './pack-source.mjs';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import manifest from '../shared/acervo.json' with { type: 'json' };
@@ -27,12 +27,9 @@ const files = [
   ),
 ];
 const runtime = readFileSync(new URL('./public-worker.js', import.meta.url), 'utf8');
-const hash = createHash('sha256').update(runtime);
-for (const f of files) hash.update(f).update(readFileSync('dist/' + f));
-const version = hash.digest('hex').slice(0, 16);
-const urls = files.map((f) => (f === 'index.html' ? '/' : '/' + f));
-writeFileSync(
-  'dist/estudo-worker.js',
-  `const prefix='prisma-estudo-publico-',nameOfPack=prefix+${JSON.stringify(version)},paths=new Set(${JSON.stringify(urls)});\n${runtime}`,
-);
+function* contents() {
+  for (const f of files) yield [f === 'index.html' ? '/' : '/' + f, readFileSync('dist/' + f)];
+}
+const { script, version } = compilePublicPack(runtime, contents());
+writeFileSync('dist/estudo-worker.js', script);
 console.log(`Pacote de estudo: ${files.length} arquivos públicos, ${version}.`);
