@@ -427,17 +427,14 @@
   grid-row: 1;
   padding: 7px 10px;
 }
-[data-room='conversa'] .chat-composer[data-expanded]:has(:is(.output-draft, .room-topic)) textarea {
+[data-room='conversa'] .chat-composer[data-expanded]:has(.output-draft) textarea {
   grid-row: auto;
   order: -1;
 }
-[data-room='conversa']
-  .chat-composer:is([data-expanded], :has(.output-draft), :has(.room-topic))
-  :is(.output-draft, .room-topic) {
+[data-room='conversa'] .chat-composer .output-draft {
   grid-column: 1/-1;
   order: -2;
 }
-.room-topic,
 .chat-composer .output-draft {
   justify-self: start;
   max-width: calc(100% - 12px);
@@ -666,10 +663,11 @@
   font-size: 0.76rem;
 }
 .chat-search-dialog,
-.chat-dictation {
+.chat-dictation,
+.study-options {
   width: min(490px, calc(100% - 24px));
 }
-[data-room='conversa'] :is(.chat-search-dialog, .chat-dictation) .dialog-inner {
+[data-room='conversa'] :is(.chat-search-dialog, .chat-dictation, .study-options) .dialog-inner {
   padding: 12px 16px 17px;
 }
 .chat-search-field {
@@ -697,7 +695,8 @@
 .chat-search-count,
 .chat-search-empty,
 .chat-search-dialog p,
-.chat-dictation p {
+.chat-dictation p,
+.study-options p:not(.ai-label) {
   margin: 12px 4px;
   color: var(--quiet);
   font-size: 0.88rem;
@@ -735,7 +734,8 @@
 }
 .room-voice-controls button,
 .dictate-start,
-.dictate-close {
+.dictate-close,
+.study-done {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -745,13 +745,58 @@
   font-size: 0.86rem;
 }
 .room-voice-controls button,
-.dictate-start {
+.dictate-start,
+.study-done {
   background: var(--strong);
   color: var(--inverse);
 }
 .dictate-close {
   color: var(--rail-ink);
   text-decoration: underline;
+}
+/* Study preferences are opt-in tools; neither the mode switch nor these
+   controls replace the composer, transcript or their theme. */
+.study-options .chat-fields,
+.study-options .chat-fields label {
+  display: grid;
+  gap: 5px;
+}
+.study-options .chat-fields {
+  gap: 10px;
+  margin: 14px 0 6px;
+  font: 550 0.85rem/1.45 var(--ui-font);
+}
+.study-options .chat-fields select {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  font: 400 0.9rem/1.45 var(--ui-font);
+  border: 1px solid var(--outline);
+  background: var(--prompt);
+  color: var(--rail-ink);
+  border-radius: 9px;
+  padding: 7px 9px;
+}
+.study-options details {
+  margin-block: 10px;
+  border-block: 1px solid var(--rule);
+  padding: 5px 0;
+}
+.study-options summary,
+.study-reset {
+  padding: 7px 3px;
+  font: 500 0.85rem/1.5 var(--ui-font);
+  cursor: pointer;
+}
+.study-reset {
+  color: var(--rail-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.study-options h2 {
+  color: var(--rail-ink);
+  margin: 12px 4px 4px;
+  font: 600 1.22rem/1.35 var(--ui-font);
 }
 [data-room='conversa'] .chat-drawer {
   position: fixed;

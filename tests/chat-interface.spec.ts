@@ -140,28 +140,65 @@ for (const width of [320, 1280]) {
   });
 }
 
-test('Chat e Estudo usam o vínculo real; inspecionar ferramentas ou mudar o foco não envia nada', async ({
-  page,
-}) => {
-  const calls = await remote(page);
-  await page.goto('/#/assistente');
-  await box(page).fill('Minha pergunta');
-  await button(page, 'Personalizar estudo').click();
-  await page.getByLabel('Vincular este capítulo e o apoio à conversa').check();
-  await button(page, 'Voltar à conversa').click();
-  await expect(button(page, 'Personalizar estudo')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.room-topic')).toBeVisible();
-  await button(page, 'Chat').click();
-  await expect(page.locator('.room-topic')).toHaveCount(0);
-  await expect(button(page, 'Chat')).toHaveAttribute('aria-pressed', 'true');
-  await expect(box(page)).toHaveValue('Minha pergunta');
-  await selectTool(page, /Pesquisa na web/);
-  await expect(
-    (await tools(page)).getByRole('button', { name: /Pesquisa na web/ }),
-  ).toHaveAttribute('aria-pressed', 'false');
-  await page.keyboard.press('Escape');
-  expect(calls).toEqual([]);
-});
+for (const width of [1280, 320]) {
+  test(`Estudo é a mesma conversa a ${width}px, inclusive ao ajustar o apoio pelo +`, async ({
+    page,
+  }) => {
+    const calls = await remote(page);
+    await page.setViewportSize({ width, height: 720 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+    await seed(page);
+    const study = button(page, 'Estudo'),
+      chat = button(page, 'Chat'),
+      draft = box(page);
+    const url = page.url(),
+      saved = await page.evaluate((k) => sessionStorage.getItem(k), local);
+    await selectTool(page, /Pesquisa na web/); // A study adjustment must not re-enable it.
+    await draft.fill('Minha pergunta sobre a medida.');
+    const original = await draft.elementHandle();
+    await draft.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(6, 14));
+    const composerHeight = (await page.locator('.chat-composer').boundingBox())!.height;
+    await study.press('Enter');
+    await expect(study).toHaveAttribute('aria-pressed', 'true');
+    await expect(chat).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(draft).toBeFocused();
+    expect(
+      await original!.evaluate((el: HTMLTextAreaElement) => [
+        el === document.activeElement,
+        el.selectionStart,
+        el.selectionEnd,
+      ]),
+    ).toEqual([true, 6, 14]);
+    expect((await page.locator('.chat-composer').boundingBox())!.height).toBe(composerHeight);
+    await expect(page.locator('.chat-user')).toContainText('Primeiro percurso.');
+    await study.click(); // Reselecting never opens preferences either.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await selectTool(page, 'Ajustar estudo');
+    await expect(page.getByRole('dialog', { name: 'Ajustar estudo' })).toBeVisible();
+    await page.getByLabel('Capítulo de estudo').selectOption('medidas');
+    await page.getByLabel('Foco que quero trabalhar').selectOption('superficie');
+    await page.getByLabel('Ajuda que quero receber').selectOption('desafio');
+    await page.keyboard.press('Escape');
+    await expect(draft).toBeFocused();
+    await expect(page.locator('#chat-send-hint')).toContainText('Comparar superfícies');
+    await chat.click();
+    await expect(chat).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(draft).toHaveValue('Minha pergunta sobre a medida.');
+    await expect(page.locator('#chat-send-hint')).not.toContainText('Comparar superfícies');
+    const menu = await tools(page);
+    await expect(menu.getByRole('button', { name: 'Ajustar estudo' })).toHaveCount(0);
+    await expect(menu.getByRole('button', { name: /Pesquisa na web/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await page.keyboard.press('Escape');
+    expect(page.url()).toBe(url);
+    expect(await page.evaluate((k) => sessionStorage.getItem(k), local)).toBe(saved);
+    expect(calls).toEqual([]);
+  });
+}
 
 // Stub only the local browser speech adapter. Do not open a real microphone.
 async function speech(p: Page, status: 'available' | 'unavailable' | 'late') {

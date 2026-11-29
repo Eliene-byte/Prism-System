@@ -268,7 +268,7 @@
     border: 0;
     padding: 6px;
   }
-  .chat-input-options :is(.web-setting, .chat-focus, .chat-context-chip, .output-chip) {
+  .chat-input-options :is(.web-setting, .chat-context-chip, .output-chip) {
     min-height: 40px;
   }
   [data-room='conversa'] .chat-orb {
@@ -426,13 +426,6 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 380px) {
-  .chat-input-options .chat-focus span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .output-action {
     min-height: 40px;
   }

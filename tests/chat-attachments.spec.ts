@@ -131,6 +131,58 @@ test('PDF real de duas páginas: abrir, trocar página e revisar não enviam; s�
   expect(other).toEqual([]);
 });
 
+test('ativar Estudo mantém a troca aberta, o rascunho e o anexo para um único envio', async ({
+  page,
+}) => {
+  const { posts, destinations, other } = await net(page);
+  await page.goto('/#/assistente');
+  await box(page).fill('Como posso fazer uma medição?');
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-reply')).toHaveCount(1);
+  const threadId = await page.evaluate((k) => JSON.parse(sessionStorage.getItem(k)!)[0].id, key);
+  const ask = 'Como verifico o valor deste trecho?';
+  await box(page).fill(ask);
+  await attachText(page);
+  const before = destinations.length;
+  for (const label of ['Estudo', 'Chat', 'Estudo']) {
+    await btn(page, label).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(box(page)).toHaveValue(ask);
+    await expect(page.locator('.attachment-draft')).toContainText('nome-local.txt');
+  }
+  expect(destinations).toHaveLength(before);
+  expect(posts).toHaveLength(1);
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-reply')).toHaveCount(2);
+  expect(posts).toHaveLength(2);
+  expect(JSON.parse(posts[1].messages.at(-1)!.content)).toEqual({
+    pergunta: ask,
+    trecho_anexado: 'Só a parte PINGO-51 está autorizada.',
+  });
+  expect(posts[1].messages[0].content).toContain('"apoio":');
+  expect(JSON.stringify(posts[1])).not.toMatch(/nome-local|historico_escolar|estudo_no_aparelho/);
+  const threads = await page.evaluate((k) => JSON.parse(sessionStorage.getItem(k)!), key);
+  expect(threads).toHaveLength(1);
+  expect(threads[0]).toMatchObject({
+    id: threadId,
+    turns: [{ kind: 'livre' }, { kind: 'estudo', ask, fromFile: true }],
+  });
+  await page.reload();
+  await expect(btn(page, 'Estudo')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.chat-reply')).toHaveCount(2);
+  await expect(page.locator('.attachment-draft')).toHaveCount(0);
+  expect(posts).toHaveLength(2);
+  await btn(page, 'Chat').click();
+  await box(page).fill('Como funciona um relógio?');
+  await box(page).press('Enter');
+  await expect(page.locator('.chat-reply')).toHaveCount(3);
+  expect(posts).toHaveLength(3);
+  expect(JSON.stringify(posts[2].messages)).not.toMatch(/PINGO-51|nome-local/);
+  expect(posts[2].messages[0].content).not.toContain('"apoio":');
+  expect(other).toEqual([]);
+});
+
 test('XLSX no celular: navegar em abas e linhas, mudar decimal, ler a distribuição e anexar apenas estatísticas', async ({
   page,
 }) => {

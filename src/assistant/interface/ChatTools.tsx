@@ -13,6 +13,7 @@ export type ToolPage =
   | 'contexto'
   | 'saida'
   | 'ideias'
+  | 'estudo'
   | 'sugestoes'
   | 'amostra'
   | 'ficha';
@@ -97,6 +98,7 @@ export function ChatTools({
   web,
   sources,
   file,
+  study,
 }: {
   anchor: RefObject<HTMLButtonElement | null>;
   open: (p: ToolPage) => void;
@@ -106,6 +108,7 @@ export function ChatTools({
   web: boolean;
   sources: number;
   file: boolean;
+  study: boolean;
 }) {
   const style = useDock(anchor),
     paused = file || mode !== 'direct',
@@ -135,6 +138,11 @@ export function ChatTools({
       >
         Contexto da mensagem
       </Row>
+      {study && (
+        <Row icon="compass" action={() => open('estudo')}>
+          Ajustar estudo
+        </Row>
+      )}
       <Row
         icon="globe"
         action={toggleWeb}

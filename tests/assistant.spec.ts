@@ -239,12 +239,14 @@ test('escolha individual a partir da dificuldade real muda o apoio, o envio auto
     'aria-pressed',
     'true',
   );
-  await page.getByRole('button', { name: 'Personalizar estudo' }).click();
+  await page.getByRole('button', { name: 'Estudo', exact: true }).click();
+  await selectTool(page, 'Ajustar estudo');
   await expect(page.getByLabel('Foco que quero trabalhar').locator('option:checked')).toHaveText(
     'Medir o contorno',
   );
   await expect(page.getByLabel('Ajuda que quero receber')).toHaveValue('base');
-  await expect(page.locator('dialog')).toContainText('0 de 2 pontos devolvidos');
+  await page.getByText('De onde vêm os indícios?').click();
+  await expect(page.getByText(/0 de 2 pontos devolvidos/)).toBeVisible();
   await page.getByLabel('Foco que quero trabalhar').selectOption('superficie');
   await page.getByLabel('Ajuda que quero receber').selectOption('desafio');
   await page.getByRole('button', { name: 'Voltar à conversa' }).click();
@@ -306,7 +308,12 @@ test('escolha individual a partir da dificuldade real muda o apoio, o envio auto
   await page.getByRole('radio', { name: 'Quero retomar esta ideia' }).check();
   await page.getByRole('button', { name: 'Concluir treino' }).click();
   await page.getByRole('link', { name: 'Revisar este foco no assistente' }).click();
-  await expect(page.locator('.chat-focus')).toContainText('Comparar superfícies');
+  await expect(page.getByRole('button', { name: 'Estudo', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('#chat-send-hint')).toContainText('Comparar superfícies');
   await expect(question(page)).toHaveValue(/Como posso revisar/);
   await contextOptions(page);
   await page.getByLabel(/Incluir meu histórico escolar/).check();
@@ -319,7 +326,8 @@ test('escolha individual a partir da dificuldade real muda o apoio, o envio auto
   await page.reload();
   await page.getByRole('button', { name: 'Mostrar barra lateral' }).click();
   await expect(page.locator('.chat-no-threads')).toBeVisible();
-  await page.getByRole('button', { name: 'Personalizar estudo' }).click();
+  await page.getByRole('button', { name: 'Estudo', exact: true }).click();
+  await selectTool(page, 'Ajustar estudo');
   await page.getByText('De onde vêm os indícios?').click();
   await expect(page.locator('dialog')).toContainText(
     'só está disponível no acesso individual de estudante',
@@ -404,7 +412,7 @@ test('revogação entre catálogo e envio impede transmitir texto e histórico; 
     'aria-pressed',
     'true',
   );
-  await expect(page.locator('.room-topic')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await question(page).fill('Pergunta preservada');
   await contextOptions(page);
   await page.getByLabel(/Incluir meu histórico escolar/).check();

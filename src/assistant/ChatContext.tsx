@@ -203,9 +203,10 @@ export function ChatContext({
             </p>
           ) : (
             <p>
-              A busca é feita nesta aba, só nesta conversa. Desmarque a primeira opção para enviar
-              sem histórico. Respostas que dependem de uma fonte desmarcada ficam de fora. Se o
-              modelo tiver pouco espaço, pode receber menos trocas que as da prévia.
+              O histórico continua na tela ao alternar entre Chat e Estudo. Para o envio, a busca
+              usa só trocas desta conversa no mesmo modo, com fontes autorizadas. Desmarque a
+              primeira opção para enviar sem histórico. Se o modelo tiver pouco espaço, pode receber
+              menos trocas que as da prévia.
               {preview.page && ' No caderno, parte da janela é reservada para a resposta longa.'}
             </p>
           )}

@@ -183,7 +183,6 @@
 .chat-composer textarea::placeholder {
   color: #706b79;
 }
-.chat-focus,
 .studio-format,
 .studio-tag {
   display: inline-flex;
@@ -196,9 +195,6 @@
   padding: 6px 9px;
   font-size: 0.77rem;
   font-weight: 560;
-}
-.chat-focus {
-  border: 1px solid #e4e0ec;
 }
 .studio-tag {
   background: #efedf5;
@@ -357,14 +353,8 @@
   font-size: 0.91rem;
   font-weight: 600;
 }
-.chat-focus:focus-visible,
 .studio-submit:focus-visible {
   outline-offset: 2px;
-}
-.studio-link-study {
-  background: #eeebf6;
-  padding: 12px;
-  border-radius: 8px;
 }
 .chat-shell .dialog {
   border-color: #d4cfdc;

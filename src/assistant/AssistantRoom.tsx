@@ -68,7 +68,7 @@ import './conversation.css';
 import './generative/interface.css';
 import { ChatIcon } from './interface/ChatIcon';
 import { ChatSearch } from './interface/ChatSearch';
-import { ChatTools } from './interface/ChatTools';
+import { ChatTools, type ToolPage } from './interface/ChatTools';
 import ChatDialog from './interface/ChatDialog';
 import { ChatRail } from './interface/ChatRail';
 import { ChatVoice } from './interface/ChatVoice';
@@ -211,23 +211,16 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     text = texts[textKey] || '';
   const [railHidden, setRailHidden] = useState(() => mode === 'conversa' && !book.value.length);
   const [panel, setPanel] = useState<
+      | ToolPage
       | 'historico'
-      | 'arquivo'
       | 'organizar'
       | 'buscar'
       | 'ferramentas'
-      | 'sugestoes'
       | 'ditado'
       | 'voz'
-      | 'estudo'
-      | 'ficha'
       | 'acervo'
-      | 'ideias'
-      | 'amostra'
-      | 'saida'
       | 'leitor-exemplo'
       | 'memoria'
-      | 'contexto'
       | DeleteRequest
       | null
     >(entry === 'exemplo' ? 'amostra' : null),
@@ -293,6 +286,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   }, [generate.error]);
   function focus() {
     requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
+  }
+  // Chat and Estudo are two ways to ask the next question in THIS thread,
+  // not rooms. Don't use choose() here: it resets the one-send context.
+  function setStudyFocus(on: boolean) {
+    link(on);
+    composer.current?.focus({ preventScroll: true });
   }
   function openSearch(fromDrawer = false) {
     searchFromDrawer.current = fromDrawer;
@@ -747,7 +746,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     </div>
   );
   const card = () => (
-    <Dialog className="ai-review" title="Ficha do material" onDismiss={() => setPanel(null)}>
+    <ChatDialog
+      className="study-options"
+      title="Ficha do material"
+      onDismiss={() => setPanel(null)}
+    >
       <p className="ai-label">
         <Icon name="book" size={15} /> MATERIAL PRISMA · SEM IA
       </p>
@@ -784,7 +787,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         <p>Convide uma pessoa adulta para ler e experimentar com você.</p>
       )}
       <StudyLinks topic={topic} level={level} pupil={schoolPractice} />
-    </Dialog>
+    </ChatDialog>
   );
   return (
     <div
@@ -875,10 +878,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 disabled={busy}
                 aria-pressed={!linked}
                 title="Conversar sobre um tema livre"
-                onClick={() => {
-                  link(false);
-                  focus();
-                }}
+                onClick={() => setStudyFocus(false)}
               >
                 Chat
               </button>
@@ -886,10 +886,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 type="button"
                 disabled={busy}
                 aria-pressed={linked}
-                title="Personalizar estudo"
-                aria-label="Personalizar estudo"
-                aria-haspopup="dialog"
-                onClick={() => setPanel('estudo')}
+                title="Estudar nesta conversa. Para ajustar o foco, abra o menu +."
+                onClick={() => setStudyFocus(true)}
               >
                 Estudo
               </button>
@@ -1047,18 +1045,6 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       <ChatIcon name="close" size={14} />
                     </button>
                   </div>
-                )}
-                {mode === 'conversa' && linked && (
-                  <button
-                    type="button"
-                    className="room-topic chat-focus"
-                    title="Personalizar o capítulo vinculado"
-                    disabled={busy}
-                    onClick={() => setPanel('estudo')}
-                  >
-                    <ChatIcon name="book" size={15} />
-                    <span>{topic.label}</span>
-                  </button>
                 )}
                 {mode === 'conversa' && (
                   <button
@@ -1348,8 +1334,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         {mode === 'conversa' ? (
           <footer className="conversation-note" id="chat-send-hint">
             <span>
-              O Prisma pode cometer erros. Confira as respostas. Evite dados pessoais ao enviar à AI
-              Horde.
+              {linked && `Foco: ${topic.label}. `}O Prisma pode cometer erros. Confira as respostas.
+              Evite dados pessoais ao enviar à AI Horde.
               {thread &&
                 sources.history &&
                 (typeof output === 'object'
@@ -1440,6 +1426,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           anchor={toolButton}
           sources={sourceCount}
           file={!!sources.file}
+          study={linked}
           mode={sendMode}
           web={prefs.value.web}
           open={setPanel}
@@ -1519,23 +1506,23 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           )}
         </Dialog>
       )}
-      {panel === 'estudo' && (
+      {panel === 'estudo' && linked && (
         <StudyControls
           topic={topic}
           level={level}
-          prefs={{ ...prefs.value, topic: entryTopic?.id || prefs.value.topic }}
-          linked={linked}
-          link={link}
-          save={(p) => {
-            link(true);
+          prefs={{ topic: entryTopic?.id || prefs.value.topic, level: prefs.value.level }}
+          save={(selection) => {
             setEntryTopic(undefined);
-            prefs.update(() => p);
+            prefs.update((p) => ({ ...p, ...selection }));
           }}
           e={evidence}
           pupil={schoolPractice}
           schoolState={schoolState}
           retry={feed.error ? () => void feed.refresh() : undefined}
-          onDismiss={() => setPanel(null)}
+          onDismiss={() => {
+            setPanel(null);
+            focus();
+          }}
         />
       )}
       {panel === 'ficha' && card()}
