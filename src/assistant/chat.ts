@@ -18,6 +18,7 @@ import {
 import { historyPacket } from './memory/history';
 import type { Turn } from './turn';
 import { contentInstruction } from './output/content';
+import { highlightInstruction } from './highlights';
 export { maxThreads, restoreThreads, type Thread } from './memory/archive';
 export { maxQuestion, type Turn } from './turn';
 
@@ -107,7 +108,8 @@ export function chatMessages(
                 ? ' Resposta curta: em até 45 palavras, entregue uma ideia completa e um exemplo. Sem preâmbulo.'
                 : task
                   ? replyInstruction(task, aiMode === 'rapido')
-                  : ' Responda diretamente, em até 100 palavras e frases completas. Para um assunto amplo, desenvolva uma ideia inteira por vez.') +
+                  : ' Responda em até 100 palavras e frases completas. Em temas amplos, desenvolva uma ideia por vez.') +
+        (!contentOnly && !compact && !retryTool ? highlightInstruction : '') +
         (contentOnly ? ' Não exponha anotações internas.' : methodInstruction(plan)) +
         (interfaces && retryTool
           ? ` Gere uma nova versão pequena e completa usando ${retryTool}. Priorize a regra principal. Devolva JSON válido, sem Markdown nem comentários; escape aspas e quebras de linha nas strings. Se não couber, explique em texto.`

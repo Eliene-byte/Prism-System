@@ -14,6 +14,14 @@ A barra lateral reúne **Nova conversa**, histórico, materiais, **Ajustar plano
 
 ![Assistente Prisma em estudo livre: histórico à esquerda e espaço central para a pergunta](assistente/sala.webp)
 
+## Marca-texto nas respostas
+
+O grifo é opcional: a IA escolhe se vale a pena destacar algo naquela explicação. **Amarelo** indica uma ideia-chave; **azul**, um exemplo; **verde**, um próximo passo; **coral**, um ponto de atenção. A legenda mostra apenas os tipos usados. As linhas sob os trechos também têm padrões distintos, inclusive em alto contraste. Para ver sem consultar a IA, abra **Ver exemplo de resposta** (`#/assistente/exemplo`).
+
+Para não pintar a página inteira, cabem no máximo **quatro trechos curtos**, um por parágrafo ou item, até 96 caracteres cada e, juntos, até um terço do texto. O Prisma só aceita trechos literais que aparecem uma única vez; não escolhe frases por conta própria quando a IA não manda indicações. As cores reaparecem no histórico e no leitor. **Copiar resposta**, a leitura em voz alta e o Markdown não ganham nomes de cores ou anotações. Código, fórmulas e arquivos pedidos continuam literais. Não há outra chamada à IA para aplicar os destaques.
+
+![Exemplo de teste: uma explicação sobre escalas com quatro trechos grifados e a legenda abaixo da resposta](assistente/marca-texto.webp)
+
 ## Texto ou arquivo
 
 **“Crie um site de página de vendas em HTML.”** Esse pedido, mesmo na saída padrão, solicita o próprio conteúdo ao modelo: sem chamar uma ferramenta, sem impor o esquema de um miniapp e sem limitar o texto a uma explicação de 100 palavras. **Saída → Texto ou arquivo** faz o mesmo para qualquer pedido ou formato, inclusive quando a intenção não for reconhecida automaticamente. Vale só para aquele envio. Não há busca na web nessa saída; use fontes fornecidas pela pessoa ou peça uma pesquisa separada. Antes de enviar, **Contexto** mostra a base e as fontes opcionais, como no restante do chat.
@@ -31,7 +39,7 @@ Para escrever algo que não cabe bem numa resposta curta, abra **Saída → Inic
 
 **Quanto cabe?** Para cada parte, os alvos são **768 / 2.048 / 3.072 tokens** em Rápido / Auto / Pro; a disponibilidade, a cota anônima e a janela do modelo podem reduzir o resultado. Na primeira parte, o encaixe da memória opcional deixa pelo menos 75% do orçamento de saída atingível só com a base obrigatória. Nas continuações, o ponto de retomada é obrigatório: se nem ele couber, não há POST. O chat aceita até 16.000 caracteres por parte concluída, contra 6.000 na prosa comum. Tokens não são caracteres, e nenhum desses números é garantia de extensão. O caderno não pesquisa na web nem chama ferramentas. Um corte, cancelamento, perda de acesso ou erro de transmissão não acrescenta um fragmento à série. Após fim por orçamento, **Tentar parte mais curta** é uma nova escolha; reautorize a retomada e suas fontes em **Contexto** se necessário.
 
-**Ensaio local:** em 300 partes sintéticas repetitivas (1.108.284 caracteres de resposta), depois de recarregar a aba, a base para pedir a parte 301 tinha quatro mensagens, com **2.654 caracteres** de conteúdo ao todo. A exportação oferecia **212 partes originais, da 89 à 300**, sem inventar as anteriores. O teste exercita a montagem do pedido e a memória, não a qualidade de 300 gerações reais.
+**Ensaio local:** em 300 partes sintéticas repetitivas (1.108.284 caracteres de resposta), depois de recarregar a aba, a base para pedir a parte 301 tinha quatro mensagens, com **2.783 caracteres** de conteúdo ao todo. A exportação oferecia **212 partes originais, da 89 à 300**, sem inventar as anteriores. O teste exercita a montagem do pedido e a memória, não a qualidade de 300 gerações reais.
 
 ### Ler, ouvir e levar consigo
 
@@ -40,7 +48,7 @@ Para escrever algo que não cabe bem numa resposta curta, abra **Saída → Inic
 - **Baixar em Markdown** leva a parte ou reúne as partes originais ainda disponíveis no perfil e na aba, incluindo as que estão em blocos comprimidos. O arquivo preserva o texto e, quando houver, as referências de pesquisa. Outros leitores de Markdown podem tratar os endereços do texto de outra forma. Partes que a memória já reduziu a trechos **não são reconstruídas nem exportadas como completas**. Para conservar um caderno longo integralmente, exporte durante a escrita. Excluir a conversa não apaga downloads feitos por você.
 - **Experimentar sem IA:** em **Saída → Experimentar o leitor sem IA** ou `#/assistente/saida`, abra as duas partes sobre ritmo. Compare a fração com a tabela, veja o trecho Python e passe à aplicação. Esse exemplo usa o leitor real, não usa uma conversa real nem grava no histórico. Com o pacote público de estudo instalado, também funciona sem internet; gerar novas partes requer conexão.
 
-O leitor, o exemplo, o parser, KaTeX, as gramáticas e seus estilos somam cerca de 456 kB de arquivos públicos minificados nesta edição (140 kB somando cada arquivo comprimido com gzip). O pacote offline inclui esses módulos. Na navegação comum eles são carregados sob demanda: a prosa simples não solicita esses módulos, e abrir um texto sem fórmulas ou código não exige o motor matemático nem as gramáticas.
+O leitor, o exemplo, o parser, KaTeX, as gramáticas e seus estilos somam cerca de 457 kB de arquivos públicos minificados nesta edição (140 kB somando cada arquivo comprimido com gzip). O pacote offline inclui esses módulos. Na navegação comum eles são carregados sob demanda: a prosa simples não solicita esses módulos, e abrir um texto sem fórmulas ou código não exige o motor matemático nem as gramáticas.
 
 ![Leitor da primeira parte sobre o metrônomo, com navegação por seção, fórmula e tabela de andamento](assistente/saida.webp)
 

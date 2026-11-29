@@ -10,6 +10,8 @@ import {
 } from 'react';
 import { Icon } from '../components/Marks';
 import type { Source } from './research';
+import { proseRuns, type Highlight, type Tone } from './highlights';
+import { HighlightKey, ReplyHighlight } from './ReplyHighlight';
 
 export const motionQuery = '(prefers-reduced-motion: no-preference)';
 const entranceQuery = `screen and ${motionQuery} and (forced-colors: none)`;
@@ -22,38 +24,55 @@ function layOut(
   decorate: boolean,
   sources: Source[] | undefined,
   onSettled: () => void,
+  highlights?: Highlight[],
 ) {
   let wordCount = 0,
     segments = 0;
-  function inline(line: string) {
+  const used = new Set<Tone>();
+  function inline(line: string, offset: number) {
     return line.split(/(\*\*[^*\n]+\*\*)/g).flatMap((part, i) => {
       const bold = i % 2 === 1,
-        plain = bold ? part.slice(2, -2) : part;
-      return (sources ? plain.split(/(\[[123]\])/g) : [plain]).filter(Boolean).map((value) => {
-        const citation = /^\[([123])\]$/.exec(value);
-        const source = citation ? sources?.[Number(citation[1]) - 1] : undefined;
-        // Keep links visible. Attach whitespace to words so a formatting
-        // boundary never loses a space or costs an empty animation beat.
+        plain = bold ? part.slice(2, -2) : part,
+        from = offset + (bold ? 2 : 0);
+      offset += part.length;
+      return proseRuns(plain, from, highlights, sources).map(({ value, source, tone }) => {
+        if (tone) used.add(tone);
         const words = decorate && !source && value.trim() ? value.match(/\s*\S+\s*/gu) || [] : [];
         const firstWord = wordCount;
         wordCount += words.length;
         if (words.length) segments++;
-        return { value, bold, source, words, firstWord };
+        return { value, bold, source, tone, words, firstWord };
       });
     });
   }
-  const blocks = text.split(/\n\s*\n/).map((p) => {
-    const lines = p.split('\n');
-    if (lines.every((l) => /^\s*[-*] +/.test(l)))
-      return { kind: 'ul' as const, rows: lines.map((l) => inline(l.replace(/^\s*[-*] +/, ''))) };
-    if (lines.every((l) => /^\s*\d{1,3}[.)] +/.test(l)))
-      return {
-        kind: 'ol' as const,
-        start: parseInt(lines[0], 10),
-        rows: lines.map((l) => inline(l.replace(/^\s*\d{1,3}[.)] +/, ''))),
-      };
-    return { kind: 'p' as const, rows: [inline(p)] };
-  });
+  // Carry actual source positions across blank lines, list markers and **bold**.
+  let cursor = 0;
+  const blocks = text
+    .split(/(\n\s*\n)/)
+    .map((p, i) => {
+      let offset = cursor;
+      cursor += p.length;
+      if (i % 2) return null;
+      const lines = p.split('\n');
+      function listRows(marker: RegExp) {
+        return lines.map((line) => {
+          const body = line.replace(marker, '');
+          const row = inline(body, offset + line.length - body.length);
+          offset += line.length + 1;
+          return row;
+        });
+      }
+      if (lines.every((l) => /^\s*[-*] +/.test(l)))
+        return { kind: 'ul' as const, rows: listRows(/^\s*[-*] +/) };
+      if (lines.every((l) => /^\s*\d{1,3}[.)] +/.test(l)))
+        return {
+          kind: 'ol' as const,
+          start: parseInt(lines[0], 10),
+          rows: listRows(/^\s*\d{1,3}[.)] +/),
+        };
+      return { kind: 'p' as const, rows: [inline(p, offset)] };
+    })
+    .filter((b) => b !== null);
   // For long answers reserve room for a partial batch at each formatting
   // boundary. If even one span per segment exceeds the budget, stay static.
   const canFlow = wordCount > 0 && segments <= tokenLimit;
@@ -82,11 +101,13 @@ function layOut(
   }
   return {
     canFlow,
+    used,
     blocks: blocks.map(({ kind, start, rows }) => {
       const content = rows.map((row) =>
-        row.map(({ value, bold, source, words, firstWord }, i) => {
+        row.map(({ value, bold, source, tone, words, firstWord }, i) => {
           const text = ink(value, words, firstWord);
-          const bits = bold ? <strong>{text}</strong> : text;
+          const marked = tone ? <ReplyHighlight tone={tone}>{text}</ReplyHighlight> : text;
+          const bits = bold ? <strong>{marked}</strong> : marked;
           return source ? (
             <a
               key={i}
@@ -129,10 +150,12 @@ export const ReplyText = memo(function ReplyText({
   text,
   reveal = false,
   sources,
+  highlights,
 }: {
   text: string;
   reveal?: boolean;
   sources?: Source[];
+  highlights?: Highlight[];
 }) {
   // An answer opened from history (or received while hidden / in reduced motion)
   // must not start playing later on a re-render or a change of system settings.
@@ -148,9 +171,9 @@ export const ReplyText = memo(function ReplyText({
   }, []);
   // Finish by switching off CSS, not by replacing the text nodes: a selection
   // or a focused citation survives both the last frame and “Mostrar tudo”.
-  const { blocks, canFlow } = useMemo(
-    () => layOut(text, reveal && eligible, sources, finish),
-    [text, reveal, eligible, sources, finish],
+  const { blocks, canFlow, used } = useMemo(
+    () => layOut(text, reveal && eligible, sources, finish, highlights),
+    [text, reveal, eligible, sources, finish, highlights],
   );
   const flowing = canFlow && !settled;
   useEffect(() => {
@@ -185,6 +208,7 @@ export const ReplyText = memo(function ReplyText({
           {children}
         </Tag>
       ))}
+      <HighlightKey used={used} />
     </>
   );
 });

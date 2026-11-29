@@ -7,10 +7,12 @@ import { topics, validLevel, type Level } from './study';
 
 import { goalChars, ordinaryChars, pageChars } from './output/limits';
 import { readFolio, type Folio } from './output/folio';
+import { readHighlights, type Highlight } from './highlights';
 
 export const maxQuestion = goalChars;
 type Common = { ask: string; reply: string; aiMode: AIMode; device: boolean; schoolStamp: string };
 type ChatInfo = {
+  highlights?: Highlight[];
   asContent?: true;
   folio?: Folio;
   view?: View;
@@ -52,7 +54,10 @@ export function readTurn(x: unknown): Turn | null {
     schoolStamp: x.schoolStamp,
   };
   const readings = readReadings(x.readings);
+  const highlights =
+    !x.view && x.kind !== 'artefato' ? readHighlights(x.highlights, x.reply) : undefined;
   const info: ChatInfo = {
+    ...(highlights ? { highlights } : {}),
     ...(x.asContent ? { asContent: true } : {}),
     ...(folio ? { folio } : {}),
     ...(typeof x.approach === 'string' && Object.hasOwn(approaches, x.approach)

@@ -1,4 +1,5 @@
 import { pageChars } from './output/limits';
+import { highlightFooter, reviewedHighlights, type Highlight } from './highlights';
 import { contentFiles } from './output/content';
 import type { View } from './generative/schema';
 import type { ToolName } from './generative/kinds';
@@ -59,6 +60,7 @@ type Answer = {
   aiMode: AIMode;
   content: string;
   asContent?: true;
+  highlights?: Highlight[];
   view?: View;
   readings?: Readings;
 };
@@ -136,22 +138,32 @@ export async function answerInquiry({
       throw new Error(
         'O modelo não separou a resposta das anotações internas. Seu texto foi preservado.',
       );
-    // Literal deliverables are not prose to proofread. Even a worker that chose
-    // code without a hint can return a useful, inert file instead of a tool.
-    if (
-      !grounded &&
-      !page &&
-      !answer.view &&
-      (contentOnly || contentFiles(answer.content).files.length)
-    )
-      return { ...answer, asContent: true as const };
+    // Explicit file/text requests and complete standalone files are literal.
+    // For a mixed reply, only a detached note block AFTER the content can be
+    // editorial metadata; neither file bytes nor a tool's props are parsed.
+    if (contentOnly) return { ...answer, asContent: true };
+    const files = !page && !grounded && !answer.view ? contentFiles(answer.content) : undefined;
+    if (files?.standalone) return { ...answer, asContent: true };
+    const { text, notes } =
+      answer.view || compact || retryTool
+        ? { text: answer.content, notes: [] }
+        : highlightFooter(answer.content);
+    if (!text.trim())
+      throw Error(
+        'O modelo indicou destaques, mas não escreveu a resposta. Sua pergunta continua no campo.',
+      );
+    const delivery =
+      !!files?.files.length ||
+      (notes.length > 0 && !page && !grounded && contentFiles(text).files.length > 0);
+    const review = (s: string) =>
+      reviewPortuguese(s, messages.at(-1)!.content, page ? pageChars : undefined);
+    const content = delivery ? text : review(text);
+    const highlights = notes.length ? reviewedHighlights(text, notes, content, review) : undefined;
     return {
       ...answer,
-      content: reviewPortuguese(
-        answer.content,
-        messages.at(-1)!.content,
-        page ? pageChars : undefined,
-      ),
+      content,
+      ...(delivery ? { asContent: true as const } : {}),
+      ...(highlights ? { highlights } : {}),
     };
   };
   // Serial writing is one accepted unit per explicit send. No lookup, tools,

@@ -5,9 +5,14 @@ import Dialog from '../components/Dialog';
 import { Icon, PrismMark } from '../components/Marks';
 import { WaitingSignal } from './WaitingSignal';
 import { ReplyText } from './ReplyText';
+import { locateHighlights } from './highlights';
 
 const passage =
   'Na tela, cada pixel combina **vermelho, verde e azul**. Os três números do RGB indicam a intensidade de cada canal.\n\nNo pires da nossa fotografia, a leitura é (186, 48, 18). O vermelho predomina. Ao isolar o verde na lupa, a leitura passa a (0, 48, 0). A foto original continua igual.';
+const highlights = locateHighlights(passage, [
+  '::grifo ideia: vermelho, verde e azul',
+  '::grifo exemplo: (186, 48, 18)',
+]);
 // Same component as a received response. This explicitly local example neither
 // impersonates the model nor creates a turn in the conversation history.
 const rgb: View = {
@@ -39,7 +44,7 @@ export function ReplySample({ close }: { close: () => void }) {
             </span>{' '}
             Assistente Prisma
           </h3>
-          <ReplyText key={take} text={passage} reveal />
+          <ReplyText key={take} text={passage} highlights={highlights} reveal />
           <ViewCard view={rgb} />
         </article>
       )}
@@ -63,7 +68,8 @@ export function ReplySample({ close }: { close: () => void }) {
         </a>
       </div>
       <p className="sample-note">
-        Exemplo do material Prisma Online. Não faz um envio nem entra no seu histórico.
+        As cores distinguem a ideia-chave do exemplo. Esta amostra do Prisma Online não envia uma
+        pergunta nem entra no histórico.
       </p>
     </Dialog>
   );

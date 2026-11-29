@@ -57,8 +57,8 @@ function Blocks({ m, read }: { m: Memory } & OpenReader) {
                 {p.ask}
               </p>
               <b>Prisma</b>
-              {t?.asContent ? (
-                <OutputBody turn={t} fresh={false} past />
+              {t && (t.asContent || t.highlights) ? (
+                <OutputBody turn={t} fresh={false} past={false} />
               ) : (
                 <ReplyText text={p.reply} reveal={false} sources={t?.readings?.sources} />
               )}
