@@ -3,7 +3,8 @@ import { ViewCard } from './generative/ViewCard';
 import type { ToolProgress } from './generative/stream';
 import { aiModes } from './aiMode';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Icon, PrismMark } from '../components/Marks';
+import { PrismMark } from '../components/Marks';
+import { ChatIcon } from './interface/ChatIcon';
 import type { Thread } from './chat';
 import { MemoryShelf } from './memory/MemoryShelf';
 import { topics } from './study';
@@ -44,7 +45,7 @@ function CopyReply({ text, readings }: { text: string; readings?: Readings }) {
         title="Copiar resposta"
         onClick={copy}
       >
-        <Icon name={notice === 'Resposta copiada.' ? 'check' : 'copy'} />
+        <ChatIcon name={notice === 'Resposta copiada.' ? 'check' : 'copy'} />
       </button>
       <span className="reply-copy-feedback" role="status">
         {notice}
@@ -187,22 +188,19 @@ export function Transcript({
                       />
                     )}
                     <div className="reply-tools">
-                      <small className="reply-source">
-                        {t.kind !== 'artefato' && t.readings
-                          ? 'Síntese com fontes · '
-                          : t.kind !== 'artefato' && t.approach
-                            ? `${approaches[t.approach][0]} · `
-                            : ''}
-                        IA · {aiModes[t.aiMode].label}
-                      </small>
+                      {t.kind !== 'artefato' && (
+                        <CopyReply key={token} text={t.reply} readings={t.readings} />
+                      )}
                       {t.kind !== 'artefato' && (
                         <button
                           type="button"
-                          className="output-action"
+                          className="output-action room-read"
+                          aria-label="Abrir leitor"
+                          title="Abrir leitor"
                           disabled={isPending}
                           onClick={() => read(t)}
                         >
-                          <Icon name="book" size={15} /> Abrir leitor
+                          <ChatIcon name="book" size={18} /> <span>Abrir leitor</span>
                         </button>
                       )}
                       {prepare && i === count - 1 && !isPending && isLeaf(t) && (
@@ -211,12 +209,17 @@ export function Transcript({
                           className="output-action continue"
                           onClick={() => prepare(t)}
                         >
-                          Preparar próxima parte <Icon name="arrow" size={15} />
+                          Preparar próxima parte <ChatIcon name="arrow" size={15} />
                         </button>
                       )}
-                      {t.kind !== 'artefato' && (
-                        <CopyReply key={token} text={t.reply} readings={t.readings} />
-                      )}
+                      <small className="reply-source">
+                        {t.kind !== 'artefato' && t.readings
+                          ? 'Síntese com fontes · '
+                          : t.kind !== 'artefato' && t.approach
+                            ? `${approaches[t.approach][0]} · `
+                            : ''}
+                        IA · {aiModes[t.aiMode].label}
+                      </small>
                     </div>
                     {t.kind !== 'artefato' && t.readings && <SourceNotes pack={t.readings} />}
                     {i === count - 1 &&
@@ -254,7 +257,7 @@ export function Transcript({
               showReply(true, true);
             }}
           >
-            <Icon name="down" size={16} />
+            <ChatIcon name="down" size={16} />
             Ir à nova resposta
           </button>
         )}

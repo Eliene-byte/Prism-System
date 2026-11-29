@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { expect, test, type Page } from '@playwright/test';
 import { chatMessages, restoreThreads, stamp, type Thread, type Turn } from '../src/assistant/chat';
 import {
@@ -272,7 +273,7 @@ async function provider(p: Page, context = 16384) {
   return requests;
 }
 const box = (p: Page) => p.getByLabel('Sua mensagem ao assistente');
-const context = (p: Page) => p.getByRole('button', { name: /^Contexto\b/ }).click();
+const context = (p: Page) => selectTool(p, /^Contexto\b/);
 const inspect = async (p: Page) => {
   await p.getByText('Ver as mensagens de base').click();
   return JSON.parse(

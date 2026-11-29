@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { taskForQuestion } from '../src/assistant/chatTask';
@@ -269,7 +270,7 @@ for (const mode of modes)
     ];
     for (const [i, ask] of asks.entries()) {
       await box(page).fill(ask);
-      await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+      await selectTool(page, 'Contexto da mensagem');
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText('Seleção para esta pergunta: ' + labels[i]);
       if (i) await dialog.getByLabel('Incluir mensagens recentes desta conversa.').uncheck();

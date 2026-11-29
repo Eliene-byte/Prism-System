@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { expect, test, type Page } from '@playwright/test';
 import { maxThreads, type Thread } from '../src/assistant/chat';
 
@@ -44,7 +45,7 @@ for (const width of [1280, 320]) {
       threads = [open, target, twin];
     await restore(page, threads);
     await draft(page).fill('Ainda estou escrevendo esta pergunta.');
-    await button(page, 'Contexto da mensagem').click();
+    await selectTool(page, 'Contexto da mensagem');
     await page.getByLabel(/Incluir meu estudo no aparelho/).check();
     await page.getByLabel('Incluir mensagens recentes desta conversa.').uncheck();
     await button(page, 'Voltar à mensagem').click();
@@ -78,7 +79,7 @@ for (const width of [1280, 320]) {
     }
     await expect(draft(page)).toHaveValue('Ainda estou escrevendo esta pergunta.');
     await expect(page.locator('.chat-user p')).toHaveText(open.turns[0].ask);
-    await page.getByRole('button', { name: /^Contexto 1/ }).click();
+    await selectTool(page, /^Contexto da mensagem 1/);
     await expect(page.getByLabel(/Incluir meu estudo no aparelho/)).toBeChecked();
     await expect(page.getByLabel('Incluir mensagens recentes desta conversa.')).not.toBeChecked();
     await page.reload();

@@ -256,8 +256,10 @@ test('a barra lateral recolhe e volta por teclado sem alterar rascunho nem envia
   });
   await page.goto('/#/assistente');
   await page.getByLabel('Sua mensagem ao assistente').fill('Só um rascunho.');
-  await page.getByRole('button', { name: 'Recolher barra lateral' }).press('Enter');
   const expand = page.getByRole('button', { name: 'Mostrar barra lateral' });
+  await expect(page.locator('.chat-rail')).toBeHidden();
+  await expand.press('Space');
+  await page.getByRole('button', { name: 'Recolher barra lateral' }).press('Enter');
   await expect(expand).toBeFocused();
   await expect(page.locator('.chat-rail')).toBeHidden();
   await expand.press('Space');

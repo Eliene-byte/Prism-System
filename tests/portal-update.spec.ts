@@ -137,6 +137,11 @@ test('migra o cache antigo com duas abas abertas; não recarrega o exercício e 
     await page.reload();
     await expect(message(page)).toBeVisible();
     await expect(page.getByLabel('Modo de IA')).toHaveValue('pro');
+    // The exact icon geometry is local, not substituted or missing offline.
+    const glyph = page.getByRole('button', { name: 'Adicionar e ferramentas' }).locator('use');
+    await expect
+      .poll(() => glyph.evaluate((el) => (el as SVGGraphicsElement).getBBox().width))
+      .toBeGreaterThan(0);
     expect(
       await page.evaluate(async () => {
         const keys = await caches.keys();

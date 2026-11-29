@@ -1,4 +1,4 @@
-import { Icon } from '../components/Marks';
+import { ChatIcon } from './interface/ChatIcon';
 import { threadTitle, turnCount, type Thread } from './memory/archive';
 
 export type HistorySurface = 'rail' | 'drawer';
@@ -39,7 +39,7 @@ export function ThreadList({
               onClick={() => open(t.id)}
               title={name}
             >
-              <Icon name={t.turns.at(-1)?.kind === 'artefato' ? 'layers' : 'talk'} size={15} />
+              <ChatIcon name={t.turns.at(-1)?.kind === 'artefato' ? 'layers' : 'talk'} size={15} />
               <span>{name}</span>
             </button>
             <button
@@ -52,7 +52,7 @@ export function ThreadList({
               title={busy ? 'Aguarde ou cancele a resposta antes de excluir' : 'Excluir conversa'}
               onClick={() => remove({ id: t.id, from: surface })}
             >
-              <Icon name="trash" size={16} />
+              <ChatIcon name="trash" size={16} />
             </button>
           </div>
         );
@@ -87,7 +87,7 @@ export function DeleteThreadPrompt({
       <h2>Excluir esta conversa?</h2>
       <div id="chat-delete-summary">
         <div className="chat-delete-target">
-          <Icon name="talk" size={18} />
+          <ChatIcon name="talk" size={18} />
           <div>
             <strong>{threadTitle(thread)}</strong>
             <small>{count === 1 ? '1 troca' : `${count} trocas`} · Histórico desta aba</small>
@@ -109,7 +109,7 @@ export function DeleteThreadPrompt({
           Manter conversa
         </button>
         <button type="button" className="ai-primary" disabled={busy} onClick={confirm}>
-          <Icon name="trash" size={15} /> Excluir conversa
+          <ChatIcon name="trash" size={15} /> Excluir conversa
         </button>
       </div>
     </>

@@ -1,3 +1,4 @@
+import { tools, selectTool } from './fixtures/chat-tools';
 import { test, expect, type Page } from '@playwright/test';
 import { needsEvidence, planInquiry } from '../src/assistant/inquiry';
 import { citesReadings } from '../src/assistant/answerInquiry';
@@ -144,6 +145,7 @@ test('uma abstenção dispara busca real no transporte e uma única síntese; re
     ),
   );
   await page.goto('/#/assistente');
+  await selectTool(page, 'Sugestões de perguntas');
   await page.getByRole('button', { name: 'Pesquisar com fontes' }).click();
   await expect(input(page)).toHaveValue(/Caatinga/);
   expect(m.catalog()).toBe(0);
@@ -255,14 +257,16 @@ test('desligar a web persiste; registros anexados, dados pessoais e pedido sem t
   const m = await provider(page, () => answer('CONSULTAR_FONTE'));
   await page.goto('/#/assistente');
   const toggle = page.getByRole('button', { name: /Pesquisa na web/ });
-  await toggle.click();
+  await selectTool(page, /Pesquisa na web/);
   await page.reload();
+  await tools(page);
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Escape');
   await send(page, 'Qual é a origem da xiloteca?');
   await expect(page.locator('.chat-status')).toContainText('desligada');
-  await toggle.click();
+  await selectTool(page, /Pesquisa na web/);
   await input(page).fill('Pesquise madeira.');
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await page.getByLabel(/Incluir meu estudo no aparelho/).check();
   await expect(page.getByRole('dialog')).toContainText('Pausada');
   await page.keyboard.press('Escape');

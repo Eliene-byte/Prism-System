@@ -66,6 +66,15 @@ import './motion.css';
 import './research.css';
 import './conversation.css';
 import './generative/interface.css';
+import { ChatIcon } from './interface/ChatIcon';
+import { ChatSearch } from './interface/ChatSearch';
+import { ChatTools } from './interface/ChatTools';
+import ChatDialog from './interface/ChatDialog';
+import { ChatRail } from './interface/ChatRail';
+import { ChatVoice } from './interface/ChatVoice';
+import { DraftDictation } from './interface/DraftDictation';
+import { useNarrowChat } from './interface/useNarrowChat';
+import './interface/shell.css';
 const MiniappIdeas = lazy(() => import('./generative/apps/Ideas'));
 function ReaderUnavailable({ copy, close }: { copy?: ReadingCopy; close: () => void }) {
   return (
@@ -157,6 +166,7 @@ export default function AssistantRoom(props: Props) {
 }
 function Room({ entry, drafts, user, reading, atlas }: Props) {
   const { mode: aiMode } = useAIChoice();
+  const narrow = useNarrowChat();
   const teacher = user?.role === 'docente';
   const scope = `sistema-prisma:assistente:v1:${user?.id || 'estudo-livre'}`;
   const book = useScopedRecord(drafts, scope + ':conversas', 'sessionStorage', restoreThreads),
@@ -185,9 +195,14 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const thread = book.value.find((t) => t.id === threadId),
     textKey = mode + ':' + (thread?.id || 'nova'),
     text = texts[textKey] || '';
-  const [railHidden, setRailHidden] = useState(false);
+  const [railHidden, setRailHidden] = useState(() => mode === 'conversa' && !book.value.length);
   const [panel, setPanel] = useState<
       | 'historico'
+      | 'buscar'
+      | 'ferramentas'
+      | 'sugestoes'
+      | 'ditado'
+      | 'voz'
       | 'estudo'
       | 'ficha'
       | 'acervo'
@@ -216,7 +231,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     [looseReadings, setLooseReadings] = useState<Readings | null>(null),
     [notice, setNotice] = useState('');
   const composer = useRef<HTMLTextAreaElement>(null),
-    main = useRef<HTMLElement>(null);
+    main = useRef<HTMLElement>(null),
+    toolButton = useRef<HTMLButtonElement>(null),
+    searchFromDrawer = useRef(false);
   const [catalogue] = useState(() => new ChatCatalogue());
   const generate = useGeneration(),
     busy = !!generate.busy || planBusy;
@@ -258,6 +275,35 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   }, [generate.error]);
   function focus() {
     requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
+  }
+  function openSearch(fromDrawer = false) {
+    searchFromDrawer.current = fromDrawer;
+    setPanel('buscar');
+  }
+  useEffect(() => {
+    if (busy || panel || view || copy || creation || mode !== 'conversa') return;
+    const shortcut = (e: KeyboardEvent) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey &&
+        !e.shiftKey &&
+        !e.repeat &&
+        !e.isComposing &&
+        e.key.toLowerCase() === 'k' &&
+        !document.querySelector('dialog[open]')
+      ) {
+        e.preventDefault();
+        openSearch();
+      }
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, [busy, panel, view, copy, creation, mode]);
+  function expandRail() {
+    setRailHidden(false);
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLButtonElement>('.chat-brand-row button')?.focus(),
+    );
   }
   function choose(id: string | null, next: Mode = mode) {
     if (busy) return;
@@ -532,12 +578,16 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setNotice('Descreva a alteração. A versão anterior será mantida.');
     focus();
   }
+  const voiceFirst = mode === 'conversa' && !text && !busy && !limit;
+  const modeSelector = (
+    <AIChooser compact chevron={<ChatIcon name="down" size={16} />} disabled={busy} />
+  );
   const history = (mobile: boolean) => (
     <div className="chat-history">
       {!mobile && (
         <div className="chat-brand-row">
           <a className="chat-wordmark" href="#/inicio" aria-label="Sistema Prisma, voltar à mesa">
-            <PrismMark /> Prisma
+            <PrismMark /> <span>Prisma</span>
           </a>
           <button
             type="button"
@@ -551,7 +601,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               requestAnimationFrame(() => document.getElementById('chat-expand')?.focus());
             }}
           >
-            <Icon name="sidebar" size={18} />
+            <ChatIcon name="sidebar" size={20} />
           </button>
         </div>
       )}
@@ -561,18 +611,29 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         disabled={busy}
         onClick={() => choose(null, mode === 'plano' ? 'conversa' : mode)}
       >
-        <Icon name="compose" size={18} />
+        <ChatIcon name="compose" />
         Nova conversa
       </button>
+      {mode === 'conversa' && (
+        <button
+          type="button"
+          className="chat-search-trigger"
+          disabled={busy}
+          onClick={() => openSearch(mobile)}
+          aria-haspopup="dialog"
+        >
+          <ChatIcon name="search" /> Buscar conversas
+        </button>
+      )}
       <ModeSwitch teacher={teacher} mode={mode} change={switchMode} busy={busy} />
       {(teacher || pieces.length > 0) && (
         <button className="studio-library" disabled={busy} onClick={() => setPanel('acervo')}>
-          <Icon name="layers" size={17} /> Minhas criações <b>{pieces.length}</b>
+          <ChatIcon name="layers" size={20} /> Minhas criações <b>{pieces.length}</b>
         </button>
       )}
       {!teacher && (
         <a className="studio-library" href="#/prisma-online">
-          <Icon name="book" size={17} />
+          <ChatIcon name="book" size={20} />
           Material Prisma Online
         </a>
       )}
@@ -590,7 +651,6 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         />
       ) : (
         <div className="chat-no-threads">
-          <Icon name="talk" size={18} />
           <p>As conversas que você começar aparecerão aqui.</p>
         </div>
       )}
@@ -602,21 +662,21 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       <div className="chat-rail-bottom">
         {user && staff(user) && (
           <a href="#/escola/banco">
-            <Icon name="pencil" size={17} /> Adaptar uma questão
+            <ChatIcon name="pencil" size={20} /> Adaptar uma questão
           </a>
         )}
         <a href="#/estudo-livre">
-          <Icon name="book" size={16} /> Materiais sem turma
+          <ChatIcon name="book" size={20} /> Materiais sem turma
         </a>
         <a href="#/inicio">
-          <Icon name="back" size={16} /> Voltar à mesa de estudos
+          <ChatIcon name="back" size={20} /> Voltar à mesa de estudos
         </a>
         <div>
           <span className="chat-avatar" aria-hidden="true">
             {user ? (
               Array.from(user.name.trim())[0]?.toLocaleUpperCase('pt-BR')
             ) : (
-              <Icon name="sprout" size={18} />
+              <ChatIcon name="user" size={20} />
             )}
           </span>
           <span>
@@ -686,6 +746,23 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       <aside className="chat-rail" id="chat-sidebar" aria-label="Navegação do assistente">
         {history(false)}
       </aside>
+      {mode === 'conversa' && railHidden && (
+        <ChatRail
+          busy={busy}
+          expand={expandRail}
+          search={() => openSearch()}
+          create={() => choose(null, 'conversa')}
+          ideas={() => setPanel('ideias')}
+          workshop={
+            teacher
+              ? () => {
+                  setRailHidden(false);
+                  switchMode('criar');
+                }
+              : undefined
+          }
+        />
+      )}
       <main
         ref={main}
         tabIndex={-1}
@@ -703,9 +780,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               aria-haspopup="dialog"
               onClick={() => setPanel('historico')}
             >
-              <Icon name="sidebar" size={20} />
+              <ChatIcon name="mobileMenu" size={22} />
             </button>
-            {railHidden && (
+            {railHidden && mode !== 'conversa' && (
               <button
                 type="button"
                 className="rail-toggle rail-expand"
@@ -714,12 +791,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 aria-expanded="false"
                 aria-controls="chat-sidebar"
                 title="Mostrar barra lateral"
-                onClick={() => {
-                  setRailHidden(false);
-                  requestAnimationFrame(() =>
-                    document.querySelector<HTMLButtonElement>('.chat-brand-row button')?.focus(),
-                  );
-                }}
+                onClick={expandRail}
               >
                 <Icon name="sidebar" size={18} />
               </button>
@@ -731,8 +803,38 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                   ? 'Oficina Prisma'
                   : 'Plano de estudo'}
             </span>
-            {(mode !== 'plano' || pupil) && <AIChooser compact disabled={busy || !!creation} />}
+            {mode === 'conversa' && narrow && modeSelector}
+            {mode !== 'conversa' && (mode !== 'plano' || pupil) && (
+              <AIChooser compact disabled={busy || !!creation} />
+            )}
           </div>
+          {mode === 'conversa' && (
+            <div className="room-segments" role="group" aria-label="Foco da conversa">
+              <button
+                type="button"
+                disabled={busy}
+                aria-pressed={!linked}
+                title="Conversar sobre um tema livre"
+                onClick={() => {
+                  link(false);
+                  focus();
+                }}
+              >
+                Chat
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                aria-pressed={linked}
+                title="Personalizar estudo"
+                aria-label="Personalizar estudo"
+                aria-haspopup="dialog"
+                onClick={() => setPanel('estudo')}
+              >
+                Estudo
+              </button>
+            </div>
+          )}
           <div className="chat-bar-actions">
             {thread && mode !== 'plano' && (
               <button
@@ -744,18 +846,19 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 disabled={busy}
                 onClick={() => askDelete({ id: thread.id, from: 'conversation' })}
               >
-                <Icon name="trash" size={17} />
+                <ChatIcon name="trash" size={20} />
               </button>
             )}
             {mode === 'conversa' ? (
               <button
-                className="chat-control"
-                aria-label="Personalizar estudo"
-                title="Personalizar estudo"
-                onClick={() => setPanel('estudo')}
+                type="button"
+                className="room-top-action"
+                title="Iniciar conversa"
+                aria-label="Iniciar conversa"
                 disabled={busy}
+                onClick={() => choose(null, 'conversa')}
               >
-                <Icon name="tune" size={17} /> <span>Personalizar estudo</span>
+                <ChatIcon name="compose" size={22} />
               </button>
             ) : mode === 'criar' ? (
               <button className="chat-control" onClick={() => setPanel('acervo')} disabled={busy}>
@@ -813,6 +916,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             <div className="chat-compose-area chat-measure">
               <form
                 className="chat-composer"
+                data-expanded={
+                  (mode === 'conversa' && (text.includes('\n') || text.length > 86)) || undefined
+                }
                 onSubmit={(e) => {
                   e.preventDefault();
                   submitDraft();
@@ -836,7 +942,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 )}
                 {mode === 'conversa' && output !== 'direct' && (
                   <div className="output-draft">
-                    <Icon name="notes" size={15} />
+                    <ChatIcon name="file" size={15} />
                     <span>
                       {output === 'content' ? (
                         <b>Texto ou arquivo · sem miniapp</b>
@@ -853,9 +959,41 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       aria-label="Voltar à resposta direta"
                       onClick={() => chooseOutput('direct')}
                     >
-                      <Icon name="close" size={14} />
+                      <ChatIcon name="close" size={14} />
                     </button>
                   </div>
+                )}
+                {mode === 'conversa' && linked && (
+                  <button
+                    type="button"
+                    className="room-topic chat-focus"
+                    title="Personalizar o capítulo vinculado"
+                    disabled={busy}
+                    onClick={() => setPanel('estudo')}
+                  >
+                    <ChatIcon name="book" size={15} />
+                    <span>{topic.label}</span>
+                  </button>
+                )}
+                {mode === 'conversa' && (
+                  <button
+                    type="button"
+                    className="room-add"
+                    ref={toolButton}
+                    aria-label={
+                      sourceCount
+                        ? `Adicionar e ferramentas · ${sourceCount} ${sourceCount === 1 ? 'fonte selecionada' : 'fontes selecionadas'}`
+                        : 'Adicionar e ferramentas'
+                    }
+                    title="Adicionar e ferramentas"
+                    aria-haspopup="dialog"
+                    aria-expanded={panel === 'ferramentas'}
+                    disabled={busy}
+                    onClick={() => setPanel('ferramentas')}
+                  >
+                    <ChatIcon name="plus" size={24} />
+                    {sourceCount > 0 && <b aria-hidden="true">{sourceCount}</b>}
+                  </button>
                 )}
                 <label className="sr-only" htmlFor="chat-draft">
                   Sua mensagem ao assistente
@@ -872,10 +1010,14 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                         ? 'O que muda na nova versão?'
                         : 'Descreva o que você quer criar…'
                       : generate.busy
-                        ? 'Aguarde ou cancele para editar…'
+                        ? 'Aguardando…'
                         : thread
-                          ? 'Continue a conversa…'
-                          : 'Pergunte ao Prisma…'
+                          ? narrow
+                            ? 'Sua mensagem…'
+                            : 'Continue a conversa…'
+                          : narrow
+                            ? 'Sua pergunta…'
+                            : 'Pergunte ao Prisma'
                   }
                   enterKeyHint={mode === 'conversa' ? 'send' : undefined}
                   aria-describedby={mode === 'conversa' ? 'chat-send-hint' : undefined}
@@ -895,8 +1037,24 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                     }
                   }}
                 />
+                {mode === 'conversa' && (
+                  <>
+                    {!narrow && modeSelector}
+                    <button
+                      type="button"
+                      className="room-mic"
+                      aria-label="Ditado da mensagem"
+                      title="Ditado da mensagem"
+                      aria-haspopup="dialog"
+                      disabled={busy}
+                      onClick={() => setPanel('ditado')}
+                    >
+                      <ChatIcon name="mic" size={21} />
+                    </button>
+                  </>
+                )}
                 <div className="chat-compose-tools">
-                  {mode === 'criar' ? (
+                  {mode === 'criar' && (
                     <label className="studio-format">
                       <Icon name="spark" size={14} />
                       <select
@@ -913,155 +1071,75 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                         ))}
                       </select>
                     </label>
-                  ) : (
-                    <div className="chat-input-options">
-                      <button
-                        type="button"
-                        className="chat-context-chip"
-                        aria-haspopup="dialog"
-                        aria-label={
-                          sourceCount
-                            ? `Contexto ${sourceCount} ${sourceCount === 1 ? 'fonte selecionada' : 'fontes selecionadas'} para esta mensagem`
-                            : 'Contexto da mensagem'
-                        }
-                        title="Escolher o que acompanha esta mensagem"
-                        onClick={() => setPanel('contexto')}
-                        disabled={busy}
-                      >
-                        <Icon name="plus" size={16} /> <span>Contexto</span>{' '}
-                        {sourceCount > 0 && <b aria-hidden="true">{sourceCount}</b>}
-                      </button>
-                      <button
-                        type="button"
-                        className="chat-focus"
-                        onClick={() => setPanel('estudo')}
-                        disabled={busy}
-                        title={
-                          linked
-                            ? `${topic.label} · ${levels[level].label}`
-                            : 'Vincular um capítulo, se desejar'
-                        }
-                      >
-                        <Icon name={linked ? 'target' : 'book'} size={16} />
-                        <span>{linked ? topic.label : 'Tema livre'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="web-setting"
-                        aria-pressed={sendMode === 'direct' && prefs.value.web}
-                        aria-label={`Pesquisa na web: ${sendMode === 'page' ? 'pausada no caderno' : sendMode === 'content' ? 'pausada para gerar conteúdo' : prefs.value.web ? 'automática' : 'desligada'}`}
-                        title={
-                          sendMode === 'page'
-                            ? 'O caderno em partes não pesquisa na web.'
-                            : sendMode === 'content'
-                              ? 'A geração de texto ou arquivo não pesquisa na web.'
-                              : `Pesquisa na web ${prefs.value.web ? 'automática' : 'desligada'}. Alternar a consulta a fontes públicas.`
-                        }
-                        disabled={busy || sendMode !== 'direct'}
-                        onClick={() => prefs.update((old) => ({ ...old, web: !old.web }))}
-                      >
-                        <Icon name="globe" size={16} />
-                        <span>Web</span>
-                        <i aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        className="output-chip"
-                        aria-haspopup="dialog"
-                        aria-label="Saída da mensagem"
-                        title="Escolher resposta direta, texto ou arquivo, ou caderno em partes"
-                        onClick={() => setPanel('saida')}
-                      >
-                        <Icon name="notes" size={16} />
-                        <span>Saída</span>
-                      </button>
-                    </div>
                   )}
-                  <button
-                    type={generate.busy ? 'button' : 'submit'}
-                    className={'chat-orb' + (generate.busy ? ' is-waiting' : '')}
-                    disabled={
-                      !generate.busy &&
-                      (!text.trim() || busy || limit || (mode === 'criar' && !recipe))
-                    }
-                    onClick={
-                      generate.busy
-                        ? (e) => {
-                            e.preventDefault();
-                            generate.cancel();
-                          }
-                        : undefined
-                    }
-                    aria-label={
-                      generate.busy
-                        ? 'Cancelar espera'
-                        : mode === 'criar'
-                          ? 'Criar artefato: conferir pedido antes de enviar'
-                          : 'Enviar mensagem'
-                    }
-                    title={
-                      generate.busy
-                        ? 'Cancelar espera'
-                        : mode === 'criar'
-                          ? 'Conferir pedido de criação'
-                          : 'Enviar mensagem (Enter)'
-                    }
-                  >
-                    <Icon name="up" size={22} className="orb-arrow" />
-                    <span className="orb-stop" aria-hidden="true" />
-                  </button>
+                  {voiceFirst ? (
+                    <button
+                      type="button"
+                      className="chat-orb room-voice"
+                      aria-label="Voz e leitura"
+                      title="Voz e leitura"
+                      aria-haspopup="dialog"
+                      onClick={() => setPanel('voz')}
+                    >
+                      <ChatIcon name="voice" size={22} />
+                    </button>
+                  ) : (
+                    <button
+                      type={generate.busy ? 'button' : 'submit'}
+                      className={'chat-orb' + (generate.busy ? ' is-waiting' : '')}
+                      disabled={
+                        !generate.busy &&
+                        (!text.trim() || busy || limit || (mode === 'criar' && !recipe))
+                      }
+                      onClick={
+                        generate.busy
+                          ? (e) => {
+                              e.preventDefault();
+                              generate.cancel();
+                            }
+                          : undefined
+                      }
+                      aria-label={
+                        generate.busy
+                          ? 'Cancelar espera'
+                          : mode === 'criar'
+                            ? 'Criar artefato: conferir pedido antes de enviar'
+                            : 'Enviar mensagem'
+                      }
+                      title={
+                        generate.busy
+                          ? 'Cancelar espera'
+                          : mode === 'criar'
+                            ? 'Conferir pedido de criação'
+                            : 'Enviar mensagem (Enter)'
+                      }
+                    >
+                      <ChatIcon name="up" size={24} className="orb-arrow" />
+                      <ChatIcon name="stop" size={22} className="orb-stop" />
+                    </button>
+                  )}
                 </div>
               </form>
-              {!thread && !busy && !(mode === 'conversa' && generate.error) && (
+              {!thread && !busy && mode === 'criar' && (
                 <div className="studio-ideas">
-                  {mode === 'criar' && <p className="studio-overline">PONTOS DE PARTIDA</p>}
+                  <p className="studio-overline">PONTOS DE PARTIDA</p>
                   <div className="chat-starters">
-                    {(mode === 'criar' ? artStarters : chatStarters).map(
-                      ([icon, title, prompt], i) => (
-                        <button
-                          key={title}
-                          onClick={() => {
-                            if (mode === 'conversa' && i === 2) link(true);
-                            if (mode === 'criar') {
-                              setChoice('auto');
-                              setBase(undefined);
-                            }
-                            draft(
-                              mode === 'conversa' && linked && i < 2
-                                ? `${i ? 'Quero praticar com uma pista sobre' : 'Pode me explicar com um exemplo'} “${topic.label}”?`
-                                : prompt,
-                            );
-                            composer.current?.focus();
-                          }}
-                        >
-                          <Icon name={icon} size={16} />
-                          {title}
-                          {mode === 'criar' && <Icon name="diagonal" size={13} />}
-                        </button>
-                      ),
-                    )}
+                    {artStarters.map(([icon, title, prompt]) => (
+                      <button
+                        key={title}
+                        onClick={() => {
+                          setChoice('auto');
+                          setBase(undefined);
+                          draft(prompt);
+                          focus();
+                        }}
+                      >
+                        <Icon name={icon} size={16} />
+                        {title}
+                        <Icon name="diagonal" size={13} />
+                      </button>
+                    ))}
                   </div>
-                </div>
-              )}
-              {mode === 'conversa' && (
-                <div className="chat-local-actions">
-                  {!thread && !busy && !text.trim() && output === 'direct' && (
-                    <button type="button" onClick={() => setPanel('ideias')}>
-                      <Icon name="desk" size={14} />
-                      Ideias com miniapps
-                    </button>
-                  )}
-                  {!thread && !busy && (
-                    <button type="button" onClick={() => setPanel('amostra')}>
-                      <Icon name="play" size={13} />
-                      Ver exemplo de resposta
-                    </button>
-                  )}
-                  <button type="button" onClick={() => setPanel('ficha')}>
-                    <Icon name="book" size={14} />
-                    Estudar sem IA
-                  </button>
                 </div>
               )}
               {mode === 'criar' && !recipe && (
@@ -1181,15 +1259,15 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         )}
         {mode === 'conversa' ? (
           <footer className="conversation-note" id="chat-send-hint">
-            <Icon name="shield" size={13} />
             <span>
-              Sua mensagem vai para a AI Horde. Evite dados pessoais e confira as respostas.
+              O Prisma pode cometer erros. Confira as respostas. Evite dados pessoais ao enviar à AI
+              Horde.
               {thread &&
                 sources.history &&
                 (typeof output === 'object'
                   ? ' Confira em Contexto os dados da retomada.'
                   : sources.recall
-                    ? ' Confira em Contexto as mensagens e os trechos recuperados.'
+                    ? ' Em + → Contexto, confira o histórico que acompanha o envio.'
                     : ' O envio pode incluir até três trocas recentes.')}
               <span className="sr-only">
                 {' '}
@@ -1207,8 +1285,87 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           </footer>
         )}
       </main>
+      {panel === 'buscar' && (
+        <ChatSearch
+          threads={book.value}
+          open={choose}
+          close={() => {
+            setPanel(searchFromDrawer.current ? 'historico' : null);
+            if (searchFromDrawer.current)
+              requestAnimationFrame(() =>
+                document
+                  .querySelector<HTMLButtonElement>('.chat-drawer .chat-search-trigger')
+                  ?.focus(),
+              );
+          }}
+        />
+      )}
+      {panel === 'ferramentas' && (
+        <ChatTools
+          anchor={toolButton}
+          sources={sourceCount}
+          mode={sendMode}
+          web={prefs.value.web}
+          open={setPanel}
+          close={() => setPanel(null)}
+          toggleWeb={() => {
+            prefs.update((p) => ({ ...p, web: !p.web }));
+            setPanel(null);
+            focus();
+          }}
+        />
+      )}
+      {panel === 'sugestoes' && (
+        <ChatDialog
+          title="Sugestões de perguntas"
+          className="chat-search-dialog"
+          onDismiss={() => setPanel(null)}
+        >
+          <p>Escolha uma ideia para editar no campo da mensagem.</p>
+          {chatStarters.map(([icon, title, prompt], i) => (
+            <button
+              className="chat-menu-row"
+              type="button"
+              key={title}
+              onClick={() => {
+                if (i === 2) link(true);
+                draft(
+                  linked && i < 2
+                    ? `${i ? 'Quero praticar com uma pista sobre' : 'Pode me explicar com um exemplo'} “${topic.label}”?`
+                    : prompt,
+                );
+                setPanel(null);
+                focus();
+              }}
+            >
+              <ChatIcon name={icon} />
+              {title}
+            </button>
+          ))}
+        </ChatDialog>
+      )}
+      {panel === 'voz' && (
+        <ChatVoice
+          reply={last(thread)?.reply}
+          dictate={() => setPanel('ditado')}
+          close={() => setPanel(null)}
+        />
+      )}
+      {panel === 'ditado' && (
+        <DraftDictation
+          room={maxQuestion - text.length - Number(!!text && !/\s$/.test(text))}
+          close={() => setPanel(null)}
+          insert={(s) => {
+            draft(text + (text && !/\s$/.test(text) ? ' ' : '') + s);
+            setPanel(null);
+            focus();
+          }}
+        />
+      )}
       {(panel === 'historico' || deletion) && (
         <Dialog
+          plainHeader={!deletion && mode === 'conversa'}
+          closeIcon={mode === 'conversa' ? <ChatIcon name="close" size={20} /> : undefined}
           className={deletion ? 'ai-review chat-delete-dialog' : 'chat-drawer'}
           title={deletion ? 'Excluir conversa' : 'Histórico de conversas'}
           describedBy={deletion ? 'chat-delete-summary' : undefined}

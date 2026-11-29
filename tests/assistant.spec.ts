@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { test, expect, type Page } from '@playwright/test';
 import { chatMessages, restoreThreads, type Turn } from '../src/assistant/chat';
 import { reviewVariant } from '../src/assistant/adapt';
@@ -21,7 +22,7 @@ const reply = (content: string) => ({
 });
 const question = (p: Page) => p.getByLabel('Sua mensagem ao assistente');
 const send = (p: Page) => p.getByRole('button', { name: 'Enviar mensagem', exact: true }).click();
-const contextOptions = (p: Page) => p.getByRole('button', { name: /^Contexto\b/ }).click();
+const contextOptions = (p: Page) => selectTool(p, /^Contexto\b/);
 const backToDraft = (p: Page) => p.getByRole('button', { name: 'Voltar à mensagem' }).click();
 const authorizeAdaptation = (p: Page) =>
   p.getByRole('button', { name: 'Autorizar este envio' }).click();
@@ -148,6 +149,7 @@ test('área própria, teclado, conversa com contexto, nova conversa, voltar e ex
     .getByRole('navigation', { name: 'Menu do estudante' })
     .getByRole('link', { name: 'Chat Prisma', exact: true })
     .click();
+  await selectTool(page, 'Sugestões de perguntas');
   await page.getByRole('button', { name: 'Entender uma ideia' }).click();
   await expect(question(page)).toBeFocused();
   await question(page).fill('O que é o contorno?');
@@ -233,7 +235,10 @@ test('escolha individual a partir da dificuldade real muda o apoio, o envio auto
   }, me.id);
   const m = await mock(page, ['Vamos rever a superfície.', 'Nova pista.']);
   await page.goto('/#/assistente');
-  await expect(page.locator('.chat-focus')).toHaveText('Tema livre');
+  await expect(page.getByRole('button', { name: 'Chat', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.getByRole('button', { name: 'Personalizar estudo' }).click();
   await expect(page.getByLabel('Foco que quero trabalhar').locator('option:checked')).toHaveText(
     'Medir o contorno',
@@ -312,6 +317,7 @@ test('escolha individual a partir da dificuldade real muda o apoio, o envio auto
   expect(m.requests).toHaveLength(2);
   await role(page, 'papel', 'familia');
   await page.reload();
+  await page.getByRole('button', { name: 'Mostrar barra lateral' }).click();
   await expect(page.locator('.chat-no-threads')).toBeVisible();
   await page.getByRole('button', { name: 'Personalizar estudo' }).click();
   await page.getByText('De onde vêm os indícios?').click();
@@ -394,7 +400,11 @@ test('revogação entre catálogo e envio impede transmitir texto e histórico; 
         });
   });
   await page.goto('/#/assistente');
-  await expect(page.locator('.chat-focus')).not.toContainText('Explicar o dia e a noite');
+  await expect(page.getByRole('button', { name: 'Chat', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('.room-topic')).toHaveCount(0);
   await question(page).fill('Pergunta preservada');
   await contextOptions(page);
   await page.getByLabel(/Incluir meu histórico escolar/).check();
@@ -416,7 +426,7 @@ test('revogação entre catálogo e envio impede transmitir texto e histórico; 
     await expect(question(page)).toHaveValue('Pergunta preservada');
   }
   expect(post).toBe(2);
-  await page.getByRole('button', { name: 'Estudar sem IA' }).click();
+  await selectTool(page, 'Estudar sem IA');
   await expect(page.locator('dialog')).toContainText('MATERIAL PRISMA · SEM IA');
   await expect(page.getByRole('link', { name: 'Ler o capítulo' })).toBeVisible();
 });
@@ -574,7 +584,7 @@ test('320 px, histórico por teclado e armazenamento bloqueado: diálogo sobrevi
   await expect(page.locator('.chat-exchange')).toHaveCount(0);
   await expect(question(page)).toBeFocused();
   await expect(page.locator('.chat-status')).toContainText('uma cópia anterior pode reaparecer');
-  await page.getByRole('button', { name: 'Estudar sem IA' }).click();
+  await selectTool(page, 'Estudar sem IA');
   await page.getByRole('link', { name: 'Ler o capítulo' }).click();
   await expect(page.locator('.reader h1')).toBeVisible();
   await page.goBack();

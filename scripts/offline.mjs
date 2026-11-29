@@ -10,6 +10,7 @@ const files = [
   'index.html',
   'prisma.svg',
   'manifest.webmanifest',
+  'licencas/icones-chat.txt',
   'prisma-192.png',
   'prisma-512.png',
   ...books.flatMap((b) => [`livros/${b.id}.pdf`, `leitura/${b.id}.json`]),

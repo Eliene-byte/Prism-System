@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { expect, test, type Page } from '@playwright/test';
 import { appIds, catalog, groups, type AppId } from '../src/assistant/generative/apps/catalog';
 import { initialValues } from '../src/assistant/generative/apps/fields';
@@ -233,7 +234,7 @@ test('sugestões são pesquisáveis e só escrevem texto; teclado pode editar, e
   }));
   await page.setViewportSize({ width: 320, height: 760 });
   await page.goto('/#/assistente');
-  await page.getByRole('button', { name: 'Ideias com miniapps' }).click();
+  await selectTool(page, 'Ideias com miniapps');
   const ideas = page.getByRole('dialog', { name: 'Ideias com miniapps' });
   await expect(ideas.getByRole('status')).toHaveText('70 ideias encontradas');
   await expect(ideas.locator('details')).toHaveCount(7);

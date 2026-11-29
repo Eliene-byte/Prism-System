@@ -160,7 +160,10 @@ test('tema livre e criação automática: apresentação pronta, navegação, ex
   );
   await demo(page, 'docente');
   await page.goto('/#/assistente');
-  await expect(page.locator('.chat-focus')).toHaveText('Tema livre');
+  await expect(page.getByRole('button', { name: 'Chat', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await ask(page).fill('Por que a sanfona e o triângulo combinam no baião?');
   await ask(page).press('Enter');
   await expect(page.locator('.chat-reply')).toContainText('timbres do baião');

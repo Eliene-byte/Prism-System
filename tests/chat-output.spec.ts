@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { chatMessages, stamp } from '../src/assistant/chat';
@@ -61,7 +62,7 @@ const send = async (p: Page, text: string) => {
   await box(p).press('Enter');
 };
 const selectPages = async (p: Page) => {
-  await p.getByRole('button', { name: 'Saída da mensagem' }).click();
+  await selectTool(p, 'Saída da mensagem');
   await dlg(p)
     .getByRole('button', { name: /Iniciar caderno em partes/ })
     .click();
@@ -257,7 +258,7 @@ test('parte longa por SSE, recarga e continuação manual por JSON: cada envio t
   await box(page).fill('Aplique a ideia às pausas.');
   await page.getByRole('button', { name: 'Preparar próxima parte' }).click();
   await expect(box(page)).toHaveValue('Aplique a ideia às pausas.');
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await expect(dlg(page)).toContainText('Retomada da parte 1');
   await page.getByText('Ver as mensagens de base', { exact: true }).click();
   const preview = JSON.parse(
@@ -315,7 +316,7 @@ test('fim por limite descarta apenas a tentativa; recuperar a mesma parte exige 
   await short.click();
   await expect(page.locator('.chat-status')).toContainText('autorize as mensagens recentes');
   expect(calls).toHaveLength(1);
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await dlg(page).getByLabel('Incluir mensagens recentes desta conversa.').check();
   await dlg(page).getByRole('button', { name: 'Voltar à mensagem' }).click();
   await short.click();
@@ -404,7 +405,7 @@ test('mudança da ficha entre prévia e catálogo não produz um POST de retomad
   await page.getByRole('button', { name: 'Preparar próxima parte' }).click();
   await box(page).press('Enter');
   await expect(page.locator('.chat-status')).toContainText('fonte não autorizada');
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await dlg(page).getByText('Ver as mensagens de base', { exact: true }).click();
   const preview = page.getByRole('region', { name: 'Mensagens do envio à IA' });
   await expect(preview).not.toContainText('JASPE');
@@ -457,7 +458,7 @@ test('exemplo a 320 px: tabela, código, MathML, seções, tarefas e impressão 
   await d.getByRole('button', { name: 'Fechar leitor' }).click();
   await expect(page).toHaveURL(/#\/assistente$/);
   await box(page).fill('Rascunho meu.');
-  await page.getByRole('button', { name: 'Saída da mensagem' }).click();
+  await selectTool(page, 'Saída da mensagem');
   await dlg(page)
     .getByRole('button', { name: /Experimentar o leitor/ })
     .click();
@@ -569,6 +570,16 @@ test('voz opcional só usa serviço local de português e para ao trocar de part
   await d.getByRole('button', { name: 'Fechar leitor' }).click();
   await expect(page).toHaveURL(/#\/assistente$/);
   await expect.poll(log).toMatch(/\|cancel\|fala:Local:\d{1,3}\|cancel$/);
+  const before = await log();
+  await page.getByRole('button', { name: 'Voz e leitura' }).click();
+  await expect(d).toContainText('Ouça a apresentação do chat');
+  expect(await log()).toBe(before);
+  await d.getByRole('button', { name: 'Ouvir no aparelho' }).click();
+  await d.getByRole('button', { name: 'Ditar uma mensagem' }).click();
+  await expect(d).toHaveAccessibleName('Ditado da mensagem');
+  await expect.poll(log).toMatch(/\|fala:Local:\d{1,3}\|cancel$/);
+  await page.keyboard.press('Escape');
+  await expect(box(page)).toBeEmpty();
 });
 
 test('o leitor de uma resposta com pesquisa preserva as citações conferidas, a cópia e a exportação', async ({
