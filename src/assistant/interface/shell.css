@@ -1,0 +1,880 @@
+/* Chat surface only. Theme and geometry are local: the school portal, paper
+   reader, printouts and generated instruments have their own visual systems. */
+.chat-shell[data-room='conversa'] {
+  --ui-font:
+    ui-sans-serif, -apple-system, system-ui, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  --chat-page: #fcfcfc;
+  --rail: #f9f9f9;
+  --rail-ink: #0d0d0d;
+  --quiet: #5d5d5d;
+  --hover: #ededed;
+  --rule: #e5e5e5;
+  --bubble: #f3f3f3;
+  --prompt: #fff;
+  --outline: #dedede;
+  --strong: #181818;
+  --inverse: white;
+  --subtle: #f4f4f4;
+  --selected: #fff;
+  --focus: #0073e6;
+  --dim-send: #e5e5e5;
+  --dim-arrow: #686868;
+  --lift: 0 2px 6px #0000000a, 0 6px 24px #00000008;
+  --field-line: var(--rule);
+  --field-muted: var(--quiet);
+  --graphite: var(--rail-ink);
+  --accent: var(--rail-ink);
+  --indigo: var(--rail-ink);
+  color-scheme: light;
+  color: var(--rail-ink);
+  background: var(--rail);
+  font-family: var(--ui-font);
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+@media screen and (prefers-color-scheme: dark) {
+  .chat-shell[data-room='conversa'] {
+    color-scheme: dark;
+    --chat-page: #212121;
+    --rail: #181818;
+    --rail-ink: #f3f3f3;
+    --quiet: #b4b4b4;
+    --hover: #303030;
+    --rule: #393939;
+    --bubble: #303030;
+    --prompt: #303030;
+    --outline: #444;
+    --strong: #f3f3f3;
+    --inverse: #181818;
+    --subtle: #303030;
+    --selected: #454545;
+    --dim-send: #464646;
+    --dim-arrow: #c4c4c4;
+    --focus: #84bbff;
+    --lift: 0 2px 8px #0002, 0 6px 24px #0001;
+  }
+}
+[data-room='conversa'] :is(button, a, input, select, summary, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+[data-room='conversa'] ::selection {
+  background: #b7daff;
+  color: #111;
+}
+[data-room='conversa'] .chat-main {
+  background: var(--chat-page);
+}
+/* Sidebar: expanded history or a slim, usable rail — never two active sets. */
+[data-room='conversa'] .chat-rail {
+  background: var(--rail);
+}
+[data-room='conversa'] .chat-history {
+  padding: 8px 9px 9px;
+}
+[data-room='conversa'] .chat-brand-row {
+  margin: 0 2px 17px 6px;
+  min-height: 44px;
+}
+[data-room='conversa'] .chat-wordmark {
+  gap: 9px;
+  font: 600 16px/1.3 var(--ui-font);
+  letter-spacing: -0.03em;
+}
+[data-room='conversa'] .chat-wordmark svg {
+  width: 23px;
+  height: 24px;
+  color: var(--rail-ink);
+}
+[data-room='conversa']
+  .chat-history
+  :is(.chat-new, .chat-search-trigger, .chat-spaces button, .studio-library, .chat-rail-bottom a) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 10px;
+  min-height: 39px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  box-shadow: none;
+  color: var(--rail-ink);
+  font: 400 0.9rem/1.4 var(--ui-font);
+  text-align: start;
+}
+[data-room='conversa']
+  .chat-history
+  :is(
+    .chat-new,
+    .chat-search-trigger,
+    .chat-spaces button,
+    .studio-library,
+    .chat-rail-bottom a
+  ):hover:not(:disabled),
+[data-room='conversa'] .chat-history .chat-spaces button[aria-pressed='true'] {
+  background: var(--hover);
+  color: var(--rail-ink);
+}
+[data-room='conversa'] .chat-spaces {
+  margin: 0;
+}
+[data-room='conversa'] .chat-rail-label {
+  margin: 27px 10px 6px;
+  color: var(--quiet);
+  font: 550 0.78rem/1.45 var(--ui-font);
+}
+[data-room='conversa'] .chat-rail-label span,
+[data-room='conversa'] .studio-library b {
+  background: transparent;
+  color: var(--quiet);
+}
+[data-room='conversa'] .chat-no-threads {
+  border: 0;
+  margin: 0;
+  padding: 6px 10px;
+  max-width: 24ch;
+  line-height: 1.45;
+}
+[data-room='conversa'] .chat-threads {
+  gap: 1px;
+}
+[data-room='conversa'] .chat-thread-row {
+  border-radius: 9px;
+  gap: 0;
+}
+[data-room='conversa'] .chat-thread-row:has([aria-current]),
+[data-room='conversa'] .chat-thread-row:hover,
+[data-room='conversa'] .chat-thread-row:focus-within {
+  background: var(--hover);
+}
+[data-room='conversa'] .chat-thread-open {
+  font: 400 0.88rem/1.5 var(--ui-font);
+  color: var(--rail-ink);
+}
+[data-room='conversa'] .chat-thread-open span {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-room='conversa'] .chat-thread-open svg {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-room='conversa'] .chat-thread-row:not(:hover):not(:focus-within) .chat-thread-delete {
+    opacity: 0;
+  }
+}
+[data-room='conversa'] .chat-rail-bottom {
+  padding-top: 16px;
+}
+[data-room='conversa'] .chat-rail-bottom > div {
+  padding: 12px 4px 3px;
+  margin-top: 8px;
+}
+[data-room='conversa'] .chat-avatar {
+  background: #48638a;
+  color: white;
+}
+.room-mini-rail {
+  display: none;
+}
+@media (min-width: 761px) {
+  .chat-shell[data-room='conversa'][data-rail='closed'] {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+  [data-room='conversa'] .chat-main {
+    border-inline-start: 1px solid var(--rule);
+    border-radius: 16px 0 0 16px;
+  }
+  .room-mini-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    height: 100dvh;
+    padding: 10px 4px;
+    background: var(--rail);
+  }
+  .room-mini-rail :is(button, a) {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+  }
+  .room-mini-rail :is(button, a):hover {
+    background: var(--hover);
+  }
+  .room-mini-rail .room-home {
+    margin-top: auto;
+  }
+  .room-mini-rail hr {
+    width: 23px;
+    height: 1px;
+    border: 0;
+    background: var(--rule);
+    margin: 0 auto;
+  }
+  .room-mini-rail #chat-expand {
+    background: var(--hover);
+  }
+  .room-mini-rail .room-home svg {
+    width: 24px;
+  }
+}
+/* The Chat/Study switch reflects the actual focus, not an invented model. */
+[data-room='conversa'] .chat-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  min-height: 56px;
+}
+[data-room='conversa'] .chat-rubric {
+  color: var(--rail-ink);
+  font: 600 1.03rem/1.4 var(--ui-font);
+  letter-spacing: -0.035em;
+}
+[data-room='conversa'] .room-segments {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--rule);
+  padding: 2px;
+  border-radius: 99px;
+  background: var(--subtle);
+}
+.room-segments button {
+  min-width: 104px;
+  min-height: 31px;
+  padding: 3px 13px;
+  border-radius: 99px;
+  color: var(--quiet);
+  font-size: 0.87rem;
+  font-weight: 500;
+}
+.room-segments button[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--rail-ink);
+  box-shadow: 0 1px 4px #0002;
+}
+[data-room='conversa'] .chat-bar-actions {
+  justify-content: end;
+  gap: 2px;
+}
+.room-top-action,
+[data-room='conversa'] .chat-erase {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--rail-ink);
+}
+.room-top-action:hover,
+[data-room='conversa'] .chat-mobile-history:hover {
+  background: var(--hover);
+}
+[data-room='conversa'] .chat-measure {
+  width: min(calc(100% - 48px), 48rem);
+}
+.conversation-intro {
+  text-align: center;
+}
+.chat-welcome .conversation-intro h1,
+[data-room='conversa'] .recovery-heading h1 {
+  margin: 0;
+  max-width: none;
+  color: var(--rail-ink);
+  font: 450 clamp(1.5rem, 2.4vw, 1.8rem) / 1.25 var(--ui-font);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+[data-room='conversa'] .chat-welcome {
+  margin-top: auto;
+}
+[data-room='conversa'] .is-new .chat-compose-area {
+  margin-top: 32px;
+  margin-bottom: auto;
+  padding-bottom: min(21vh, 172px);
+}
+[data-room='conversa'] .recovery-heading {
+  margin-top: auto;
+  padding-top: 16px;
+  text-align: center;
+}
+/* Single-line capsule. Long drafts get a full-width writing line above the
+   controls, without swapping/recreating the textarea or changing selection. */
+[data-room='conversa'] .chat-composer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 2px;
+  padding: 7px;
+  border: 1px solid var(--outline);
+  border-radius: 30px;
+  background: var(--prompt);
+  box-shadow: var(--lift);
+}
+[data-room='conversa'] .chat-composer:focus-within {
+  border-color: var(--quiet);
+  box-shadow: var(--lift);
+}
+[data-room='conversa'] .chat-composer textarea {
+  grid-column: 2;
+  min-width: 0;
+  field-sizing: content;
+  resize: none;
+  min-height: 28px;
+  max-height: min(26dvh, 170px);
+  padding: 2px 4px;
+  margin: 0;
+  line-height: 24px;
+  font: 400 1rem/1.5 var(--ui-font);
+  color: var(--rail-ink);
+}
+[data-room='conversa'] .chat-composer textarea::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+[data-room='conversa'] .chat-composer textarea:focus-visible {
+  outline: none;
+}
+.room-add,
+.room-mic {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--rail-ink);
+}
+.room-add {
+  position: relative;
+  grid-column: 1;
+}
+.room-add b {
+  position: absolute;
+  right: -1px;
+  top: -3px;
+  padding: 0 4px;
+  border-radius: 9px;
+  font: 0.67rem/1.45 var(--ui-font);
+  background: var(--strong);
+  color: var(--inverse);
+}
+.room-add:hover:not(:disabled),
+.room-mic:hover:not(:disabled) {
+  background: var(--hover);
+}
+.room-mic {
+  grid-column: 4;
+}
+[data-room='conversa'] .chat-composer > .ai-choice {
+  grid-column: 3;
+}
+[data-room='conversa'] .chat-composer select {
+  min-height: 38px;
+  max-width: 100%;
+  background: transparent;
+  color: var(--quiet);
+  border: 0;
+  font: 480 0.87rem/1.4 var(--ui-font);
+  padding-inline: 8px 24px;
+}
+[data-room='conversa'] .chat-composer .ai-choice label > svg {
+  right: 5px;
+  color: var(--quiet);
+}
+[data-room='conversa'] .chat-composer select:hover:not(:disabled) {
+  background: var(--hover);
+}
+[data-room='conversa'] .chat-compose-tools {
+  grid-column: 5;
+  display: flex;
+  gap: 0;
+  margin: 0;
+}
+[data-room='conversa'] .chat-orb {
+  border: 0;
+  background: var(--strong);
+  color: var(--inverse);
+  box-shadow: none;
+  width: 36px;
+  height: 36px;
+}
+[data-room='conversa'] .chat-orb.room-voice {
+  background: #3177f6;
+  color: white;
+}
+[data-room='conversa'] .chat-orb:disabled {
+  background: var(--dim-send);
+  color: var(--dim-arrow);
+  opacity: 1;
+}
+.chat-orb .orb-stop {
+  background: none;
+  width: 20px;
+  height: 20px;
+}
+[data-room='conversa'] .chat-composer[data-expanded] {
+  border-radius: 24px;
+}
+[data-room='conversa'] .chat-composer[data-expanded] textarea {
+  grid-column: 1/-1;
+  grid-row: 1;
+  padding: 7px 10px;
+}
+[data-room='conversa'] .chat-composer[data-expanded]:has(:is(.output-draft, .room-topic)) textarea {
+  grid-row: auto;
+  order: -1;
+}
+[data-room='conversa']
+  .chat-composer:is([data-expanded], :has(.output-draft), :has(.room-topic))
+  :is(.output-draft, .room-topic) {
+  grid-column: 1/-1;
+  order: -2;
+}
+.room-topic,
+.chat-composer .output-draft {
+  justify-self: start;
+  max-width: calc(100% - 12px);
+  background: var(--subtle);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  color: var(--rail-ink);
+  margin: 1px 6px;
+}
+.conversation-note {
+  flex: none;
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 8px 14px max(10px, env(safe-area-inset-bottom));
+  color: var(--quiet);
+  text-align: center;
+  font: 400 0.72rem/1.4 var(--ui-font);
+  text-wrap: balance;
+}
+[data-room='conversa'] .in-thread .chat-compose-area {
+  padding: 8px 0 0;
+}
+[data-room='conversa'] .chat-exchange {
+  padding: 16px 0 24px;
+}
+[data-room='conversa'] .chat-user {
+  background: var(--bubble);
+  color: var(--rail-ink);
+  border-radius: 22px;
+  max-width: min(85%, 60ch);
+  padding: 10px 18px;
+}
+[data-room='conversa'] .chat-user p {
+  font: 400 1rem/1.55 var(--ui-font);
+}
+[data-room='conversa'] .chat-transcript .chat-reply {
+  color: var(--rail-ink);
+  padding-top: 24px;
+}
+/* Authorship is still a heading for assistive technology. The visible answer
+   is unboxed, with its actions below rather than a second label above it. */
+[data-room='conversa'] .chat-transcript .reply-signature {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-room='conversa'] .chat-transcript .reply-prose {
+  max-width: 100%;
+  color: var(--rail-ink);
+  font: 400 1.125rem/1.6 var(--ui-font);
+  letter-spacing: normal;
+}
+[data-room='conversa'] .reply-tools {
+  gap: 3px;
+  align-items: center;
+  color: var(--quiet);
+}
+[data-room='conversa'] .reply-tools :is(.reply-copy, .room-read) {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--quiet);
+  background: transparent;
+}
+[data-room='conversa'] .room-read span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+[data-room='conversa'] .reply-tools :is(.reply-copy, .room-read):hover {
+  background: var(--hover);
+}
+[data-room='conversa'] .reply-tools svg {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+[data-room='conversa'] .reply-source {
+  color: var(--quiet);
+  font: 400 0.73rem/1.45 var(--ui-font);
+}
+[data-room='conversa'] .reply-source::before {
+  display: none;
+}
+[data-room='conversa'] .reply-highlight-key {
+  color: var(--quiet);
+}
+[data-room='conversa'] .chat-transcript .output-document,
+[data-room='conversa'] .chat-transcript .output-document :is(h3, h4) {
+  color: inherit;
+  font-family: var(--ui-font);
+}
+[data-room='conversa'] .chat-transcript .output-document :is(h3, h4) {
+  font-weight: 620;
+}
+[data-room='conversa'] .chat-transcript .output-document blockquote {
+  color: #362f20;
+}
+[data-room='conversa'] .chat-status,
+[data-room='conversa'] .chat-limit,
+[data-room='conversa'] .output-retry {
+  color: var(--quiet);
+}
+/* Keep educational cards, the reader and their fairly intricate controls on
+   their own paper surfaces. Do not invert model images, code or mark tones. */
+[data-room='conversa']
+  :is(.dialog:not(.shell-panel, .chat-drawer), .gen-view, .source-notes, .content-delivery) {
+  color-scheme: light;
+  --indigo: #38463f;
+  --field-muted: #565b59;
+  --graphite: #242724;
+  --ink: #242724;
+  --field-line: #dedede;
+  --rail-ink: #212121;
+  --quiet: #585858;
+  --rail: #f9f9f9;
+  --rule: #dedede;
+  --hover: #ededed;
+  --accent: #315c49;
+  color: #252825;
+}
+[data-room='conversa'] .chat-memory {
+  border-color: var(--rule);
+  color: var(--rail-ink);
+}
+[data-room='conversa'] .chat-memory > summary small {
+  color: var(--quiet);
+}
+[data-room='conversa'] .memory-pager,
+[data-room='conversa'] .memory-mark {
+  color: #28352d;
+}
+[data-room='conversa'] .chat-reply .inline-source,
+[data-room='conversa'] .chat-study-links a,
+[data-room='conversa'] .output-document a {
+  color: var(--rail-ink);
+}
+[data-room='conversa'] .chat-reply .ink-skip,
+[data-room='conversa'] .output-action.continue {
+  background: var(--subtle);
+  border-color: var(--rule);
+  color: var(--rail-ink);
+}
+[data-room='conversa'] .output-leaf-tag,
+[data-room='conversa'] .output-closed-title {
+  color: var(--quiet);
+}
+/* Native dialogs for shell commands. The tools dialog uses the visible
+   viewport for its bounds; the sidebar drawer keeps its real focus trap. */
+[data-room='conversa'] .shell-panel {
+  color: var(--rail-ink);
+  background: var(--prompt);
+  border: 1px solid var(--outline);
+  border-radius: 18px;
+  box-shadow: 0 8px 32px #0002;
+  font-family: var(--ui-font);
+}
+[data-room='conversa'] .shell-panel .dialog-inner {
+  background: var(--prompt);
+  padding: 8px;
+}
+[data-room='conversa'] .shell-panel .dialog-top,
+[data-room='conversa'] .chat-drawer .dialog-top {
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+[data-room='conversa'] :is(.shell-panel, .chat-drawer) .dialog-top > span {
+  color: var(--quiet);
+  letter-spacing: normal;
+  text-transform: none;
+  font: 550 0.83rem/1.45 var(--ui-font);
+}
+[data-room='conversa'] :is(.shell-panel, .chat-drawer) .close-button {
+  color: var(--quiet);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+[data-room='conversa'] .chat-flyout {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: calc(100% - 16px);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+[data-room='conversa'] .chat-flyout::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.shell-panel hr {
+  height: 1px;
+  border: 0;
+  background: var(--rule);
+  margin: 5px 3px;
+}
+.chat-menu-row {
+  width: 100%;
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rail-ink);
+  text-align: start;
+  font: 450 0.88rem/1.4 var(--ui-font);
+}
+.chat-menu-row:hover:not(:disabled) {
+  background: var(--hover);
+}
+.chat-menu-row small {
+  margin-inline-start: auto;
+  color: var(--quiet);
+  font-size: 0.76rem;
+}
+.chat-search-dialog,
+.chat-dictation {
+  width: min(490px, calc(100% - 24px));
+}
+[data-room='conversa'] :is(.chat-search-dialog, .chat-dictation) .dialog-inner {
+  padding: 12px 16px 17px;
+}
+.chat-search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 12px;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+}
+.chat-search-field input {
+  padding: 8px 0;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  border: 0;
+  background: transparent;
+}
+.chat-search-field input:focus-visible {
+  outline: none;
+}
+.chat-search-field:focus-within {
+  outline: 2px solid var(--focus);
+}
+.chat-search-count,
+.chat-search-empty,
+.chat-search-dialog p,
+.chat-dictation p {
+  margin: 12px 4px;
+  color: var(--quiet);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.chat-search-list span {
+  overflow-wrap: anywhere;
+}
+.chat-search-list {
+  max-height: 45dvh;
+  overflow: auto;
+}
+.chat-dictation label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.85rem;
+}
+.chat-dictation textarea {
+  color: var(--rail-ink);
+  background: var(--prompt);
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  padding: 8px;
+}
+.room-voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 15px;
+}
+.room-voice-controls small {
+  color: var(--quiet);
+  font: 400 0.84rem/1.5 var(--ui-font);
+}
+.room-voice-controls button,
+.dictate-start,
+.dictate-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 22px;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 0.86rem;
+}
+.room-voice-controls button,
+.dictate-start {
+  background: var(--strong);
+  color: var(--inverse);
+}
+.dictate-close {
+  color: var(--rail-ink);
+  text-decoration: underline;
+}
+[data-room='conversa'] .chat-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  padding: 0;
+  width: min(300px, calc(100% - 32px));
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-radius: 0 16px 16px 0;
+  color: var(--rail-ink);
+  background: var(--rail);
+}
+[data-room='conversa'] .chat-drawer .dialog-inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--rail);
+  padding: 4px 7px 8px;
+}
+[data-room='conversa'] .chat-drawer .chat-history {
+  flex: 1;
+}
+@media (max-width: 760px) {
+  [data-room='conversa'] .chat-bar {
+    padding: 5px 8px;
+    min-height: 54px;
+  }
+  [data-room='conversa'] .chat-measure {
+    width: min(48rem, calc(100% - 24px));
+  }
+  [data-room='conversa'] .chat-orb,
+  .room-mic,
+  .room-add,
+  .room-top-action {
+    width: 44px;
+    height: 44px;
+  }
+  [data-room='conversa'] .chat-composer {
+    padding: 4px;
+    gap: 0;
+  }
+  [data-room='conversa']
+    .chat-history
+    :is(.chat-new, .chat-search-trigger, .chat-spaces button, .studio-library, .chat-rail-bottom a),
+  .chat-menu-row,
+  .room-segments button {
+    min-height: 44px;
+  }
+  .room-segments button {
+    min-width: 58px;
+    padding: 4px 10px;
+  }
+  [data-room='conversa'] .is-new .chat-compose-area {
+    padding-bottom: 8vh;
+  }
+}
+@media (max-width: 560px) {
+  [data-room='conversa'] .chat-rubric {
+    display: none;
+  }
+  .conversation-note {
+    padding-inline: 15px;
+  }
+
+  [data-room='conversa'] .chat-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  [data-room='conversa'] .room-segments {
+    justify-self: center;
+  }
+  [data-room='conversa'] .chat-bar > .chat-bar-actions {
+    min-width: 0;
+  }
+  [data-room='conversa'] .chat-bar > div:first-child {
+    gap: 0;
+  }
+  [data-room='conversa'] .ai-choice-compact select {
+    border: 0;
+    min-height: 44px;
+    padding-inline: 4px 18px;
+    background: transparent;
+    color: var(--rail-ink);
+    font: 500 0.86rem/1.4 var(--ui-font);
+  }
+  [data-room='conversa'] .ai-choice-compact label > svg {
+    right: 1px;
+  }
+  [data-room='conversa'] .chat-composer {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+  [data-room='conversa'] .room-mic {
+    grid-column: 3;
+  }
+  [data-room='conversa'] .chat-compose-tools {
+    grid-column: 4;
+  }
+}
+@media (max-width: 370px) {
+  [data-room='conversa'] .chat-bar {
+    padding-inline: 3px;
+  }
+  .room-segments button {
+    min-width: 50px;
+    padding-inline: 7px;
+  }
+}
+@media (max-height: 500px) {
+  [data-room='conversa'] .is-new .chat-compose-area {
+    padding-bottom: 12px;
+    margin-top: 14px;
+  }
+  .conversation-note {
+    padding-block: 3px;
+  }
+}
+@media (forced-colors: active) {
+  .room-segments button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [data-room='conversa'] .chat-orb {
+    border: 1px solid ButtonText;
+  }
+}

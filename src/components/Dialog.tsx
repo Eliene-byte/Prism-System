@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Icon, PrismMark } from './Marks';
 
 export default function Dialog({
@@ -7,12 +7,18 @@ export default function Dialog({
   title,
   describedBy,
   className = '',
+  plainHeader = false,
+  closeIcon,
+  style,
 }: {
   children: ReactNode;
   onDismiss: () => void;
   title: string;
   describedBy?: string;
   className?: string;
+  plainHeader?: boolean;
+  closeIcon?: ReactNode;
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -34,6 +40,7 @@ export default function Dialog({
   return (
     <dialog
       ref={ref}
+      style={style}
       className={`dialog ${className}`}
       aria-label={title}
       aria-describedby={describedBy}
@@ -48,7 +55,12 @@ export default function Dialog({
       <div className="dialog-inner">
         <div className="dialog-top">
           <span>
-            <PrismMark /> Sistema Prisma <i>/</i> {title}
+            {!plainHeader && (
+              <>
+                <PrismMark /> Sistema Prisma <i>/</i>
+              </>
+            )}{' '}
+            {title}
           </span>
           <button
             className="icon-button close-button"
@@ -56,7 +68,7 @@ export default function Dialog({
             aria-label="Fechar janela"
             onClick={onDismiss}
           >
-            <Icon name="close" size={19} />
+            {closeIcon ?? <Icon name="close" size={19} />}
           </button>
         </div>
         {children}

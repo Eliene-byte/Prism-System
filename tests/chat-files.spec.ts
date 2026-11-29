@@ -1,3 +1,4 @@
+import { tools, selectTool } from './fixtures/chat-tools';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page, type Route, type Locator } from '@playwright/test';
 import { contentFiles, salesSampleUrl } from '../src/assistant/output/content';
@@ -195,10 +196,10 @@ test('pedido real em português: HTML longo via SSE, download, cópia e leitor a
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto('/#/assistente');
   await box(page).fill(ask);
-  await expect(
-    page.getByRole('button', { name: 'Pesquisa na web: pausada para gerar conteúdo' }),
-  ).toBeDisabled();
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  const web = (await tools(page)).getByRole('button', { name: /Pesquisa na web Pausada/ });
+  await expect(web).toBeDisabled();
+  await expect(web).toHaveAttribute('title', 'Pesquisa na web: pausada para gerar conteúdo');
+  await selectTool(page, 'Contexto da mensagem');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('sem ferramentas');
   await dialog.getByText('Ver as mensagens de base').click();
@@ -251,7 +252,7 @@ test('Saída manual é só para um envio: prosa completa continua texto e o pró
   );
   await page.goto('/#/assistente');
   await box(page).fill('Duas linhas livres.');
-  await page.getByRole('button', { name: 'Saída da mensagem' }).click();
+  await selectTool(page, 'Saída da mensagem');
   await page.getByRole('button', { name: /^Texto ou arquivo/ }).click();
   await expect(box(page)).toHaveValue('Duas linhas livres.');
   expect(posts).toHaveLength(0);
@@ -371,7 +372,7 @@ test('sem texto aproveitável, Gerar como texto ou arquivo usa orçamento comple
   await expect(reply(page)).toContainText('RESPOSTA-ANTIGA');
   const ask = 'Quero um contador de cores.';
   await box(page).fill(ask);
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await page.getByLabel(/Incluir meu estudo no aparelho/).check();
   await page.keyboard.press('Escape');
   await box(page).press('Enter');
@@ -380,7 +381,7 @@ test('sem texto aproveitável, Gerar como texto ou arquivo usa orçamento comple
   expect(posts).toHaveLength(2);
   expect(JSON.stringify(posts[1])).toContain('estudo_no_aparelho');
   await expect(box(page)).toHaveValue(ask);
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   const dlg = page.getByRole('dialog');
   await dlg.getByText('Ver a base de Gerar como texto ou arquivo').click();
   const preview = JSON.parse(

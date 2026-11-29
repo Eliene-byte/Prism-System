@@ -37,9 +37,11 @@ export function useAIChoice() {
 export function AIChooser({
   disabled = false,
   compact = false,
+  chevron,
 }: {
   disabled?: boolean;
   compact?: boolean;
+  chevron?: ReactNode;
 }) {
   const { mode, choose, persistent } = useAIChoice(),
     help = useId();
@@ -62,7 +64,7 @@ export function AIChooser({
             </option>
           ))}
         </select>
-        {compact && <Icon name="down" size={13} />}
+        {compact && (chevron ?? <Icon name="down" size={13} />)}
       </label>
       <small id={help} className={compact ? 'sr-only' : undefined}>
         {aiModes[mode].hint}

@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { radio, radioAsk, fita, fitaAsk } from './fixtures/author-programs';
 import { readFields, checkDocument } from '../src/assistant/generative/miniDocument';
@@ -467,7 +468,7 @@ test('Descrever minha ideia só inicia um rascunho; sem recurso estruturado um p
     }),
   );
   await page.goto('/#/assistente');
-  await page.getByRole('button', { name: 'Ideias com miniapps' }).click();
+  await selectTool(page, 'Ideias com miniapps');
   await page.getByRole('button', { name: 'Descrever minha ideia' }).click();
   await expect(box(page)).toBeFocused();
   await expect(box(page)).toHaveValue(/Crie um miniapp sob medida/);

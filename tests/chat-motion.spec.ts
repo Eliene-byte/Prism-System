@@ -1,3 +1,4 @@
+import { addTools, selectTool } from './fixtures/chat-tools';
 import { expect, test, type Page } from '@playwright/test';
 
 const horde = 'https://oai.aihorde.net/v1';
@@ -64,8 +65,9 @@ test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento re
   });
   await page.goto('/#/assistente');
   await holdInk(page);
-  const action = send(page);
-  await expect(action).toBeDisabled();
+  const action = page.getByRole('button', { name: 'Voz e leitura' });
+  await expect(action).toBeEnabled();
+  await expect(send(page)).toHaveCount(0);
   expect((await action.textContent())?.trim()).toBe('');
   const dimensions = await action.evaluate((el) => {
     const css = getComputedStyle(el);
@@ -74,8 +76,8 @@ test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento re
   expect(dimensions[0]).toBe(dimensions[1]);
   expect(parseFloat(dimensions[0])).toBeGreaterThanOrEqual(44);
   expect(dimensions[2]).toBe('50%');
-  const trigger = page.getByRole('button', { name: 'Ver exemplo de resposta' });
-  await trigger.click();
+  const trigger = addTools(page);
+  await selectTool(page, 'Ver exemplo de resposta');
   const sample = page.getByRole('dialog', { name: 'Exemplo de resposta' });
   await expect(sample).toContainText('SEM IA');
   const frames = await sample.locator('.ink-token').evaluateAll((nodes) => {
@@ -225,6 +227,7 @@ test('a espera usa o prisma; o aparecimento das palavras só começa no texto ac
     await turn.locator('p').evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
   ).toBeGreaterThanOrEqual(18);
   await page.getByRole('button', { name: 'Nova conversa', exact: true }).click();
+  await page.getByRole('button', { name: 'Mostrar barra lateral' }).click();
   await page.getByRole('button', { name: 'Como um prisma separa a luz?', exact: true }).click();
   await expect(page.locator('.ink-token,.is-arriving')).toHaveCount(0);
   await page.reload();

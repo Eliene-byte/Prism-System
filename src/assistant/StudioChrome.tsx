@@ -1,6 +1,7 @@
 import { Icon, type IconName } from '../components/Marks';
+import { ChatIcon, type ChatGlyph } from './interface/ChatIcon';
 export type Mode = 'conversa' | 'criar' | 'plano';
-const modes: { id: Mode; icon: IconName; label: string }[] = [
+const modes: { id: Mode; icon: ChatGlyph; label: string }[] = [
   { id: 'conversa', icon: 'talk', label: 'Conversar' },
   { id: 'criar', icon: 'spark', label: 'Criar por mim' },
   { id: 'plano', icon: 'calendar', label: 'Ajustar plano' },
@@ -30,7 +31,7 @@ export function ModeSwitch({
             disabled={busy}
             onClick={() => change(m.id)}
           >
-            <Icon name={m.icon} size={16} />
+            <ChatIcon name={m.icon} />
             {m.label}
           </button>
         ))}
@@ -49,39 +50,7 @@ export function StudioHero({
   if (mode === 'conversa')
     return (
       <header className="conversation-intro">
-        <svg className="conversation-prism" viewBox="0 0 120 74" fill="none" aria-hidden="true">
-          <path d="M7 48 50 35" stroke="#9cafa6" strokeWidth="2" strokeLinecap="round" />
-          <path d="M1 51 24 44" stroke="#d6e0d9" strokeLinecap="round" />
-          <path
-            d="m54 6 28 48-33 11-24-10z"
-            fill="#e3f0e8"
-            stroke="#375c4d"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <path
-            d="m54 6-5 59 33-11z"
-            fill="#8eafa0"
-            fillOpacity=".78"
-            stroke="#375c4d"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-          <path d="m39 32 33 5m-35 0 36 2m-39 3 41-1" stroke="white" strokeWidth="1.2" />
-          <g strokeWidth="2" strokeLinecap="round">
-            <path d="m72 36 40-11" stroke="#ad8b62" />
-            <path d="m74 39 42-2" stroke="#79a78c" />
-            <path d="m75 42 39 7" stroke="#879eb3" />
-            <path d="m77 45 29 12" stroke="#ae9cbf" />
-          </g>
-        </svg>
-        <span className="gen-eyebrow gen-hero-label">Chat Prisma</span>
-        <h1>O que vamos explorar hoje?</h1>
-        <p>
-          {linked
-            ? 'Seu capítulo está vinculado. Por onde você quer começar?'
-            : 'Descreva o que você quer fazer. A IA pode criar um miniapp com as suas regras, usar um dos 70 prontos ou responder em texto.'}
-        </p>
+        <h1>{linked ? 'O que vamos estudar?' : 'Como posso ajudar?'}</h1>
       </header>
     );
   const isPlan = mode === 'plano';
@@ -123,7 +92,7 @@ export function StudioHero({
     </div>
   );
 }
-export const chatStarters: [IconName, string, string][] = [
+export const chatStarters: [ChatGlyph, string, string][] = [
   ['lamp', 'Entender uma ideia', 'Como uma música pode contar uma história sem usar palavras?'],
   [
     'pencil',

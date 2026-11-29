@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { examples } from './fixtures/interfaces';
 import {
@@ -576,7 +577,7 @@ test('o corte de argumentos só oferece uma tentativa manual em texto, sem reenv
   );
   await page.goto('/#/assistente');
   await box(page).fill('Faça um gráfico de barras: A 1, B 2, C 3.');
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await page.getByLabel(/Incluir meu estudo no aparelho/).check();
   await page.getByRole('button', { name: 'Voltar à mensagem' }).click();
   await box(page).press('Enter');
@@ -947,7 +948,7 @@ test('argumentos realmente truncados: preserva rascunho, não reenvia o fragment
   await send(page, 'Pergunta anterior.');
   await expect(page.locator('.chat-reply')).toHaveCount(1);
   await box(page).fill(ask);
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await page.getByLabel(/Incluir meu estudo no aparelho/).check();
   await page.keyboard.press('Escape');
   await box(page).press('Enter');
@@ -962,7 +963,7 @@ test('argumentos realmente truncados: preserva rascunho, não reenvia o fragment
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect(JSON.stringify(req[1].messages)).toContain('estudo_no_aparelho');
-  await page.getByRole('button', { name: 'Contexto da mensagem' }).click();
+  await selectTool(page, 'Contexto da mensagem');
   await expect(page.getByLabel(/Incluir meu estudo no aparelho/)).not.toBeChecked();
   await expect(page.getByLabel(/Incluir mensagens recentes/)).not.toBeChecked();
   await page.getByText('Ver as mensagens de base').click();

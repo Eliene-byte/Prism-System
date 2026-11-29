@@ -1,3 +1,4 @@
+import { selectTool } from './fixtures/chat-tools';
 import { test, expect, type Page } from '@playwright/test';
 const origin = 'https://oai.aihorde.net/v1',
   headers = { 'X-Prisma-Escola': '1' },
@@ -333,8 +334,8 @@ test('conversa do aluno: corte não vira resposta; tentativa curta só ocorre po
   await ask(page).press('Enter');
   await expect(page.locator('.chat-reply')).toContainText('Que cores você vê no prisma?');
   await ask(page).fill('Como comparar as cores?');
-  const context = page.getByRole('button', { name: 'Contexto da mensagem' });
-  await context.click();
+  const context = () => selectTool(page, 'Contexto da mensagem');
+  await context();
   const school = page.getByLabel(/Incluir meu histórico escolar/);
   await school.check();
   await page.keyboard.press('Escape');
@@ -345,7 +346,7 @@ test('conversa do aluno: corte não vira resposta; tentativa curta só ocorre po
   await expect(ask(page)).toHaveValue('Como comparar as cores?');
   expect(sent[1].messages[0].content).toContain('historico_escolar');
   expect(sent[1].messages).toHaveLength(4);
-  await context.click();
+  await context();
   await expect(school).not.toBeChecked();
   await expect(page.getByLabel(/Incluir mensagens recentes/)).not.toBeChecked();
   await page.getByText('Ver a base da tentativa curta').click();
