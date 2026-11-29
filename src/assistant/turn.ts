@@ -5,15 +5,23 @@ import { approaches, type Approach } from './inquiry';
 import { readReadings, type Readings } from './research';
 import { topics, validLevel, type Level } from './study';
 
-import { goalChars, ordinaryChars, pageChars } from './output/limits';
+import { analysisChars, goalChars, ordinaryChars, pageChars } from './output/limits';
 import { readFolio, type Folio } from './output/folio';
 import { readHighlights, type Highlight } from './highlights';
 
 export const maxQuestion = goalChars;
-type Common = { ask: string; reply: string; aiMode: AIMode; device: boolean; schoolStamp: string };
+type Common = {
+  ask: string;
+  reply: string;
+  aiMode: AIMode;
+  device: boolean;
+  schoolStamp: string;
+  fromFile?: true;
+};
 type ChatInfo = {
   highlights?: Highlight[];
   asContent?: true;
+  extendedAnalysis?: true;
   folio?: Folio;
   view?: View;
   approach?: Approach;
@@ -31,15 +39,28 @@ export const validStamp = (s: unknown): s is string =>
 export function readTurn(x: unknown): Turn | null {
   if (!record(x)) return null;
   if (
+    x.fromFile !== undefined &&
+    (x.fromFile !== true || x.kind === 'artefato' || x.folio || x.view || x.readings)
+  )
+    return null;
+  if (
     x.asContent !== undefined &&
     (x.asContent !== true || x.folio || x.view || x.readings || x.textFor || x.kind === 'artefato')
+  )
+    return null;
+  if (
+    x.extendedAnalysis !== undefined &&
+    (x.extendedAnalysis !== true || x.folio || x.view || x.asContent || x.kind === 'artefato')
   )
     return null;
   const folio =
     x.kind !== 'artefato' && !x.view && !x.readings && !x.textFor ? readFolio(x.folio) : undefined;
   if (
     !words(x.ask, maxQuestion) ||
-    !words(x.reply, folio || x.asContent ? pageChars : ordinaryChars) ||
+    !words(
+      x.reply,
+      folio || x.asContent ? pageChars : x.extendedAnalysis ? analysisChars : ordinaryChars,
+    ) ||
     typeof x.device !== 'boolean' ||
     !validStamp(x.schoolStamp)
   )
@@ -52,6 +73,7 @@ export function readTurn(x: unknown): Turn | null {
     aiMode,
     device: x.device,
     schoolStamp: x.schoolStamp,
+    ...(x.fromFile ? { fromFile: true as const } : {}),
   };
   const readings = readReadings(x.readings);
   const highlights =
@@ -59,6 +81,7 @@ export function readTurn(x: unknown): Turn | null {
   const info: ChatInfo = {
     ...(highlights ? { highlights } : {}),
     ...(x.asContent ? { asContent: true } : {}),
+    ...(x.extendedAnalysis ? { extendedAnalysis: true } : {}),
     ...(folio ? { folio } : {}),
     ...(typeof x.approach === 'string' && Object.hasOwn(approaches, x.approach)
       ? { approach: x.approach as Approach }

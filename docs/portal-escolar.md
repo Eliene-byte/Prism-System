@@ -4,9 +4,13 @@ A [coleção Expedições por ano](expedicoes.md) complementa o acervo deste rot
 
 A página inicial tem dois caminhos: **Começar estudo livre** sem conta ou **entrar na sala digital**. O estudo livre (`#/estudo-livre`) reúne livros por ano, acervo, Atlas, brincadeiras ou bancadas, assistente e trilha individual. As ações de leitura e prática ali não criam turma, entrega ou nota. Com uma sessão escolar válida, abrir `/` leva ao mural do perfil, exceto para o estudante sem turma, que chega ao estudo livre. O endereço `#/inicio` continua sendo a mesa individual. A identidade visual, as ilustrações, os modelos de aula e as questões são do Prisma; não há conexão com contas ou conteúdo da Geekie.
 
+### Aparência e navegação
+
+O modo claro ou escuro segue o aparelho, inclusive ao sair do chat, abrir um diálogo ou retomar um livro sem internet. No computador, **Recolher barra lateral** deixa os atalhos por ícone; **Mostrar barra lateral** traz de volta os rótulos, as coleções e o progresso. No celular, o menu continua com os nomes. As ações selecionadas e o foco de teclado têm estados distintos. Livros, fotografias e experiências que comparam cores conservam a informação original.
+
 ![Mesa do portal com um caderno em foco, atalhos da escola e áreas do acervo](portal/mesa.webp)
 
-[Ver o estudo livre no celular (320 px)](portal/celular.webp)
+[Ver o estudo livre em modo escuro no celular (320 px)](portal/celular.webp)
 
 ## Uma volta pelo portal
 

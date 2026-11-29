@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
 import type { Evidence, SchoolEvidence } from '../trail/evidence';
+import type { DraftFile } from './attachments/useDraftFiles';
 import { stamp, type chatMessages } from './chat';
 import { chatTasks } from './chatTask';
 import type { AIMessage } from './provider';
@@ -24,6 +25,8 @@ export const conversationOnly: ChatSources = {
 
 export function ChatContext({
   sources,
+  files,
+  removeFile,
   change,
   school,
   evidence,
@@ -37,6 +40,8 @@ export function ChatContext({
   close,
 }: {
   sources: ChatSources;
+  files: DraftFile[];
+  removeFile: (id: string) => void;
   change: (next: ChatSources) => void;
   school: SchoolEvidence | null;
   evidence: Evidence;
@@ -123,6 +128,21 @@ export function ChatContext({
           </p>
         )}
       </fieldset>
+      {files.map((f) => (
+        <fieldset key={f.id}>
+          <legend>Trecho de arquivo neste envio</legend>
+          <p>
+            O nome {f.name} fica no aparelho.{' '}
+            {f.status === 'ready'
+              ? 'Apenas o texto abaixo acompanha a pergunta à AI Horde.'
+              : 'Este arquivo ainda não está pronto para enviar.'}
+          </p>
+          {f.status === 'ready' && <pre className="excerpt-inspect">{f.text}</pre>}
+          <button type="button" className="text-link" onClick={() => removeFile(f.id)}>
+            Remover trecho de arquivo
+          </button>
+        </fieldset>
+      ))}
       {hasPrior && (
         <fieldset>
           <legend>Continuidade só para o próximo envio</legend>
@@ -184,9 +204,10 @@ export function ChatContext({
             </p>
           ) : (
             <p>
-              A busca é feita nesta aba, só nesta conversa. Desmarque a primeira opção para enviar
-              sem histórico. Respostas que dependem de uma fonte desmarcada ficam de fora. Se o
-              modelo tiver pouco espaço, pode receber menos trocas que as da prévia.
+              O histórico continua na tela ao alternar entre Chat e Estudo. Para o envio, a busca
+              usa só trocas desta conversa no mesmo modo, com fontes autorizadas. Desmarque a
+              primeira opção para enviar sem histórico. Se o modelo tiver pouco espaço, pode receber
+              menos trocas que as da prévia.
               {preview.page && ' No caderno, parte da janela é reservada para a resposta longa.'}
             </p>
           )}
@@ -225,11 +246,17 @@ export function ChatContext({
             {preview.plan.pause === 'desligada'
               ? 'Desligada para esta mensagem.'
               : preview.plan.pause === 'privada'
-                ? 'Pausada para não pesquisar dados pessoais ou registros de estudo.'
+                ? 'Pausada para não pesquisar dados pessoais, registros ou trechos de arquivo.'
                 : 'Escreva um tema público para ver os termos que poderão ser pesquisados.'}
           </p>
         )}
       </section>
+      {preview.passage && (
+        <details className="ai-inspect">
+          <summary>Trecho do material Prisma neste envio</summary>
+          <p>{preview.passage}</p>
+        </details>
+      )}
       {preview.task && (
         <p>
           <b>Seleção para esta pergunta:</b> {chatTasks[preview.task].label}. Ao enviar, o Prisma

@@ -1,6 +1,14 @@
 import { AIChooser, useAIChoice } from './AIChooser';
 import type { AIMode } from './aiMode';
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from 'react';
 import type { View } from './generative/schema';
 import type { ToolName } from './generative/kinds';
 import { InterfacePayloadError, InterfaceFormatError } from './generative/wireJson';
@@ -68,13 +76,32 @@ import './conversation.css';
 import './generative/interface.css';
 import { ChatIcon } from './interface/ChatIcon';
 import { ChatSearch } from './interface/ChatSearch';
-import { ChatTools } from './interface/ChatTools';
+import { ChatTools, type ToolPage } from './interface/ChatTools';
 import ChatDialog from './interface/ChatDialog';
 import { ChatRail } from './interface/ChatRail';
 import { ChatVoice } from './interface/ChatVoice';
+import { AudioInput } from './voice/AudioInput';
+import { acceptFiles, maxFiles } from './attachments/document';
+import { AttachmentRack } from './attachments/AttachmentRack';
+import { useDraftFiles } from './attachments/useDraftFiles';
 import { DraftDictation } from './interface/DraftDictation';
 import { useNarrowChat } from './interface/useNarrowChat';
 import './interface/shell.css';
+import './interface/organization.css';
+import './interface/composer-media.css';
+import { pinnedFirst } from './memory/organization';
+import { ThreadOrganizer } from './interface/ThreadOrganizer';
+const FileWorkbench = lazy(() =>
+  import('./attachments/FileWorkbench').catch(() => ({
+    default: ({ close }: { close: () => void }) => (
+      <ChatDialog title="Anexar arquivo" onDismiss={close}>
+        <p>
+          O leitor local não está disponível nesta edição. Reabra com conexão ou escreva a pergunta.
+        </p>
+      </ChatDialog>
+    ),
+  })),
+);
 const MiniappIdeas = lazy(() => import('./generative/apps/Ideas'));
 function ReaderUnavailable({ copy, close }: { copy?: ReadingCopy; close: () => void }) {
   return (
@@ -197,21 +224,15 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     text = texts[textKey] || '';
   const [railHidden, setRailHidden] = useState(() => mode === 'conversa' && !book.value.length);
   const [panel, setPanel] = useState<
+      | ToolPage
       | 'historico'
+      | 'organizar'
       | 'buscar'
       | 'ferramentas'
-      | 'sugestoes'
-      | 'ditado'
       | 'voz'
-      | 'estudo'
-      | 'ficha'
       | 'acervo'
-      | 'ideias'
-      | 'amostra'
-      | 'saida'
       | 'leitor-exemplo'
       | 'memoria'
-      | 'contexto'
       | DeleteRequest
       | null
     >(entry === 'exemplo' ? 'amostra' : null),
@@ -219,6 +240,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     [copy, setCopy] = useState<ReadingCopy | null>(null),
     [shape, setShape] = useState<ToolProgress>(),
     [sources, setSources] = useState<ChatSources>(conversationOnly),
+    [fileSpent, setFileSpent] = useState(false),
     [creation, setCreation] = useState<Creation | null>(null),
     [view, setView] = useState<PieceRef | null>(null),
     [choice, setChoice] = useState<FormatChoice>('auto'),
@@ -230,10 +252,18 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     [recovery, offerRetry] = useState<Retry | null>(null),
     [looseReadings, setLooseReadings] = useState<Readings | null>(null),
     [notice, setNotice] = useState('');
+  const attachments = useDraftFiles(),
+    hasFiles = !!attachments.files.length;
+  const [editingFile, editFile] = useState<string>(),
+    [dragging, drag] = useState(false),
+    [audioActive, setAudioActive] = useState(false),
+    [draftEpoch, nextDraftEpoch] = useState(0);
+  const picker = useRef<HTMLInputElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null),
     main = useRef<HTMLElement>(null),
     toolButton = useRef<HTMLButtonElement>(null),
-    searchFromDrawer = useRef(false);
+    searchFromDrawer = useRef(false),
+    organizeFromDrawer = useRef(false);
   const [catalogue] = useState(() => new ChatCatalogue());
   const generate = useGeneration(),
     busy = !!generate.busy || planBusy;
@@ -273,8 +303,14 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   useEffect(() => {
     if (generate.error) composer.current?.focus({ preventScroll: true });
   }, [generate.error]);
-  function focus() {
+  const focus = useCallback(() => {
     requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
+  }, []);
+  // Chat and Estudo are two ways to ask the next question in THIS thread,
+  // not rooms. Don't use choose() here: it resets the one-send context.
+  function setStudyFocus(on: boolean) {
+    link(on);
+    composer.current?.focus({ preventScroll: true });
   }
   function openSearch(fromDrawer = false) {
     searchFromDrawer.current = fromDrawer;
@@ -299,6 +335,17 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, [busy, panel, view, copy, creation, mode]);
+  function openOrganizer(drawer = false) {
+    organizeFromDrawer.current = drawer;
+    setPanel('organizar');
+  }
+  function closeOrganizer() {
+    setPanel(organizeFromDrawer.current ? 'historico' : null);
+    if (organizeFromDrawer.current)
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLButtonElement>('.chat-drawer .thread-organize-trigger')?.focus(),
+      );
+  }
   function expandRail() {
     setRailHidden(false);
     requestAnimationFrame(() =>
@@ -309,6 +356,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     if (busy) return;
     const t = book.value.find((x) => x.id === id),
       tail = last(t);
+    attachments.clear();
+    editFile(undefined);
+    drag(false);
+    setAudioActive(false);
+    nextDraftEpoch((n) => n + 1);
     setThreadId(id);
     setOutput('direct');
     setCopy(null);
@@ -318,6 +370,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setMode(target === 'criar' && !teacher ? 'conversa' : target);
     setPanel(null);
     setSources(conversationOnly);
+    setFileSpent(false);
     setView(null);
     setBase(tail?.kind === 'artefato' ? tail.artifact : undefined);
     setChoice('auto');
@@ -351,7 +404,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   function deleteConversation() {
     if (!deletion || busy) return;
     const { id, from } = deletion;
-    const index = book.value.findIndex((t) => t.id === id);
+    const index = pinnedFirst(book.value).findIndex((t) => t.id === id);
     const remaining = book.update((threads) => threads.filter((t) => t.id !== id));
     setTexts((old) => {
       const next = { ...old };
@@ -364,7 +417,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       // Leave the open transcript, its draft and its one-send context alone.
       setPanel(from === 'drawer' ? 'historico' : null);
       if (from !== 'conversation')
-        focusHistory(from, 'open', remaining[Math.min(index, remaining.length - 1)]?.id);
+        focusHistory(
+          from,
+          'open',
+          pinnedFirst(remaining)[Math.min(index, remaining.length - 1)]?.id,
+        );
     }
     setNotice(removedNotice);
   }
@@ -378,11 +435,36 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setNotice('');
     generate.clear();
   }
+  function addFiles(files: File[]) {
+    if (!files.length || mode !== 'conversa' || busy || audioActive || panel || limit) return;
+    offerRetry(null);
+    generate.clear();
+    setFileSpent(false);
+    setNotice(attachments.add(files));
+  }
+  function removeFile(id: string) {
+    attachments.remove(id);
+    setFileSpent(false);
+    generate.clear();
+    setNotice('Arquivo removido.');
+  }
+  function reviewFile(id?: string) {
+    editFile(id);
+    setPanel('arquivo');
+  }
+  function insertSpeech(s: string) {
+    draft(text + (text && !/\s$/.test(text) ? ' ' : '') + s);
+    setPanel(null);
+    focus();
+  }
+  const speechRoom = maxQuestion - text.length - Number(!!text && !/\s$/.test(text));
   const staleSchool =
     !!sources.school &&
     (!pupil || JSON.stringify(sources.school.record) !== JSON.stringify(school));
-  const sourceCount = Number(!!sources.device) + Number(!!sources.school);
-  const sendMode = outputMode(output, text);
+  const sourceCount =
+    Number(!!sources.device) + Number(!!sources.school) + attachments.files.length;
+  const question = text.trim() || (hasFiles ? 'Resuma os trechos anexados.' : '');
+  const sendMode = outputMode(output, question);
   function payload(ask: string, attempt?: Attempt) {
     return chatMessages(
       ask,
@@ -396,8 +478,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       attempt === 'short',
       {
         web: prefs.value.web,
-        attached: !!sources.school || !!sources.device,
+        attached: hasFiles || !!sources.school || !!sources.device,
         recall: sources.recall,
+        excerpts: attachments.files.filter((f) => f.status === 'ready').map((f) => f.text),
       },
       aiMode,
       attempt === 'content' ? 'content' : output,
@@ -423,8 +506,19 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const retryTool = recovery && recovery !== 'short' ? recovery : undefined;
   // Enter, the send arrow and the explicit retry action agree for this unchanged draft.
   function submitDraft(attempt: Attempt | undefined = retryTool) {
-    const ask = text.trim();
-    if (busy || panel || copy || creation || limit || !ask || ask.length > maxQuestion) return;
+    const ask = question;
+    if (
+      audioActive ||
+      attachments.blocked ||
+      busy ||
+      panel ||
+      copy ||
+      creation ||
+      limit ||
+      !ask ||
+      ask.length > maxQuestion
+    )
+      return;
     if (
       attempt &&
       (!recovery ||
@@ -437,7 +531,10 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       if (!teacher || !recipe) return;
       const format = choice === 'auto' && base ? base.tipo : choice;
       setCreation(creationSheet(ask, id, format, recipe, aiMode, base));
-    } else if (mode === 'conversa') sendChat(ask, id, attempt);
+    } else if (mode === 'conversa') {
+      if (!text.trim()) setTexts((old) => ({ ...old, [textKey]: ask }));
+      sendChat(ask, id, attempt);
+    }
   }
   function store(id: string, turn: Turn) {
     const saved = book.update((old) => {
@@ -464,9 +561,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       selectedSchool = sources.school,
       device = !!sources.device;
     if (issue) {
+      setFileSpent(false);
       generate.report(issue);
       return;
     }
+    setFileSpent(hasFiles);
+    attachments.clear();
     if (attempt === 'content') setOutput('content');
     setShape(undefined);
     const changed =
@@ -523,11 +623,13 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           throw e;
         }
       },
-      ({ aiMode, content, asContent, highlights, readings, view }) => {
+      ({ aiMode, content, asContent, extendedAnalysis, highlights, readings, view }) => {
         const folio = page ? finishPart(ask, content, parent) : undefined;
         store(id, {
           ...(folio ? { folio } : {}),
           ...(asContent ? { asContent } : {}),
+          ...(extendedAnalysis ? { extendedAnalysis } : {}),
+          ...(hasFiles ? { fromFile: true as const } : {}),
           ...(highlights ? { highlights } : {}),
           approach: plan.approach,
           ...(readings ? { readings } : {}),
@@ -578,7 +680,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setNotice('Descreva a alteração. A versão anterior será mantida.');
     focus();
   }
-  const voiceFirst = mode === 'conversa' && !text && !busy && !limit;
+  const voiceFirst = mode === 'conversa' && !text && !hasFiles && !busy && !limit;
   const modeSelector = (
     <AIChooser compact chevron={<ChatIcon name="down" size={16} />} disabled={busy} />
   );
@@ -638,7 +740,20 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         </a>
       )}
       <div className="chat-rail-label">
-        Histórico desta aba <span>{book.value.length}</span>
+        Histórico desta aba <span className="thread-count">{book.value.length}</span>
+        {mode === 'conversa' && book.value.length > 0 && (
+          <button
+            type="button"
+            className="thread-organize-trigger"
+            aria-label="Organizar conversas"
+            title="Organizar conversas"
+            aria-haspopup="dialog"
+            disabled={busy}
+            onClick={() => openOrganizer(mobile)}
+          >
+            <ChatIcon name="folders" size={16} /> Organizar
+          </button>
+        )}
       </div>
       {book.value.length ? (
         <ThreadList
@@ -688,7 +803,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     </div>
   );
   const card = () => (
-    <Dialog className="ai-review" title="Ficha do material" onDismiss={() => setPanel(null)}>
+    <ChatDialog
+      className="study-options"
+      title="Ficha do material"
+      onDismiss={() => setPanel(null)}
+    >
       <p className="ai-label">
         <Icon name="book" size={15} /> MATERIAL PRISMA · SEM IA
       </p>
@@ -725,7 +844,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         <p>Convide uma pessoa adulta para ler e experimentar com você.</p>
       )}
       <StudyLinks topic={topic} level={level} pupil={schoolPractice} />
-    </Dialog>
+    </ChatDialog>
   );
   return (
     <div
@@ -748,6 +867,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       </aside>
       {mode === 'conversa' && railHidden && (
         <ChatRail
+          organize={book.value.length ? () => openOrganizer() : undefined}
           busy={busy}
           expand={expandRail}
           search={() => openSearch()}
@@ -765,6 +885,23 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       )}
       <main
         ref={main}
+        onDragOver={(e) => {
+          if (mode !== 'conversa' || !e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          const allowed = !busy && !audioActive && !panel && !limit;
+          e.dataTransfer.dropEffect = allowed ? 'copy' : 'none';
+          drag(allowed);
+        }}
+        onDragLeave={(e) => {
+          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget))
+            drag(false);
+        }}
+        onDrop={(e) => {
+          if (mode !== 'conversa' || !e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          drag(false);
+          addFiles(Array.from(e.dataTransfer.files));
+        }}
         tabIndex={-1}
         id="study-chat"
         className={
@@ -772,6 +909,29 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           (mode === 'plano' ? 'is-week' : thread || generate.busy ? 'in-thread' : 'is-new')
         }
       >
+        {mode === 'conversa' && (
+          <input
+            hidden
+            type="file"
+            ref={picker}
+            key={draftEpoch}
+            multiple
+            accept={acceptFiles}
+            aria-label="Adicionar arquivos à mensagem"
+            onChange={(e) => {
+              const batch = Array.from(e.target.files ?? []);
+              e.target.value = '';
+              addFiles(batch);
+            }}
+          />
+        )}
+        {dragging && (
+          <div className="file-drop-hint" aria-hidden="true">
+            <ChatIcon name="attach" size={32} />
+            <b>Solte os arquivos na conversa</b>
+            <small>PDF, DOCX, TXT, MD, CSV, TSV ou XLSX · até {maxFiles} por mensagem</small>
+          </div>
+        )}
         <header className="chat-bar">
           <div>
             <button
@@ -815,10 +975,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 disabled={busy}
                 aria-pressed={!linked}
                 title="Conversar sobre um tema livre"
-                onClick={() => {
-                  link(false);
-                  focus();
-                }}
+                onClick={() => setStudyFocus(false)}
               >
                 Chat
               </button>
@@ -826,10 +983,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 type="button"
                 disabled={busy}
                 aria-pressed={linked}
-                title="Personalizar estudo"
-                aria-label="Personalizar estudo"
-                aria-haspopup="dialog"
-                onClick={() => setPanel('estudo')}
+                title="Estudar nesta conversa. Para ajustar o foco, abra o menu +."
+                onClick={() => setStudyFocus(true)}
               >
                 Estudo
               </button>
@@ -916,6 +1071,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
             <div className="chat-compose-area chat-measure">
               <form
                 className="chat-composer"
+                data-recording={audioActive || undefined}
                 data-expanded={
                   (mode === 'conversa' && (text.includes('\n') || text.length > 86)) || undefined
                 }
@@ -940,6 +1096,16 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                     </button>
                   </div>
                 )}
+                {mode === 'conversa' && (
+                  <AttachmentRack
+                    files={attachments.files}
+                    review={reviewFile}
+                    remove={(id) => {
+                      removeFile(id);
+                      focus();
+                    }}
+                  />
+                )}
                 {mode === 'conversa' && output !== 'direct' && (
                   <div className="output-draft">
                     <ChatIcon name="file" size={15} />
@@ -962,18 +1128,6 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       <ChatIcon name="close" size={14} />
                     </button>
                   </div>
-                )}
-                {mode === 'conversa' && linked && (
-                  <button
-                    type="button"
-                    className="room-topic chat-focus"
-                    title="Personalizar o capítulo vinculado"
-                    disabled={busy}
-                    onClick={() => setPanel('estudo')}
-                  >
-                    <ChatIcon name="book" size={15} />
-                    <span>{topic.label}</span>
-                  </button>
                 )}
                 {mode === 'conversa' && (
                   <button
@@ -1011,19 +1165,27 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                         : 'Descreva o que você quer criar…'
                       : generate.busy
                         ? 'Aguardando…'
-                        : thread
-                          ? narrow
-                            ? 'Sua mensagem…'
-                            : 'Continue a conversa…'
-                          : narrow
-                            ? 'Sua pergunta…'
-                            : 'Pergunte ao Prisma'
+                        : hasFiles
+                          ? 'Pergunte sobre os arquivos ou envie para resumir…'
+                          : thread
+                            ? narrow
+                              ? 'Sua mensagem…'
+                              : 'Continue a conversa…'
+                            : narrow
+                              ? 'Sua pergunta…'
+                              : 'Pergunte ao Prisma'
                   }
                   enterKeyHint={mode === 'conversa' ? 'send' : undefined}
                   aria-describedby={mode === 'conversa' ? 'chat-send-hint' : undefined}
                   maxLength={maxQuestion}
                   value={mode === 'conversa' && generate.busy ? '' : text}
                   disabled={busy}
+                  onPaste={(e) => {
+                    if (mode === 'conversa' && e.clipboardData.files.length) {
+                      e.preventDefault();
+                      addFiles(Array.from(e.clipboardData.files));
+                    }
+                  }}
                   onChange={(e) => draft(e.target.value)}
                   onKeyDown={(e) => {
                     if (
@@ -1040,17 +1202,15 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 {mode === 'conversa' && (
                   <>
                     {!narrow && modeSelector}
-                    <button
-                      type="button"
-                      className="room-mic"
-                      aria-label="Ditado da mensagem"
-                      title="Ditado da mensagem"
-                      aria-haspopup="dialog"
-                      disabled={busy}
-                      onClick={() => setPanel('ditado')}
-                    >
-                      <ChatIcon name="mic" size={21} />
-                    </button>
+                    <AudioInput
+                      key={draftEpoch}
+                      disabled={busy || !!panel || !!view || !!copy || limit}
+                      room={speechRoom}
+                      onActive={setAudioActive}
+                      insert={insertSpeech}
+                      focus={focus}
+                      dictate={() => setPanel('ditado')}
+                    />
                   </>
                 )}
                 <div className="chat-compose-tools">
@@ -1089,7 +1249,12 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       className={'chat-orb' + (generate.busy ? ' is-waiting' : '')}
                       disabled={
                         !generate.busy &&
-                        (!text.trim() || busy || limit || (mode === 'criar' && !recipe))
+                        (!question ||
+                          audioActive ||
+                          attachments.blocked ||
+                          busy ||
+                          limit ||
+                          (mode === 'criar' && !recipe))
                       }
                       onClick={
                         generate.busy
@@ -1163,6 +1328,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 data-tone={generate.error ? 'aviso' : notice ? 'ok' : undefined}
               >
                 {generate.busy || generate.error || feedback}
+                {generate.error && fileSpent && !hasFiles
+                  ? ' O trecho de arquivo não será reutilizado. Para incluí-lo em outra tentativa, anexe-o novamente.'
+                  : ''}
               </div>
               {generate.error &&
                 mode === 'conversa' &&
@@ -1260,8 +1428,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         {mode === 'conversa' ? (
           <footer className="conversation-note" id="chat-send-hint">
             <span>
-              O Prisma pode cometer erros. Confira as respostas. Evite dados pessoais ao enviar à AI
-              Horde.
+              {linked && `Foco: ${topic.label}. `}O Prisma pode cometer erros. Confira as respostas.
+              Evite dados pessoais ao enviar à AI Horde.
               {thread &&
                 sources.history &&
                 (typeof output === 'object'
@@ -1272,9 +1440,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               <span className="sr-only">
                 {' '}
                 Enter envia; Shift + Enter insere uma nova linha.{' '}
-                {prefs.value.web && sendMode === 'direct'
-                  ? 'A pesquisa automática pode consultar a Wikipédia e o IBGE.'
-                  : 'Pesquisa na web desligada.'}
+                {hasFiles
+                  ? 'Pesquisa na web pausada com trecho de arquivo.'
+                  : prefs.value.web && sendMode === 'direct'
+                    ? 'A pesquisa automática pode consultar a Wikipédia e o IBGE.'
+                    : 'Pesquisa na web desligada.'}
               </span>
             </span>
           </footer>
@@ -1285,6 +1455,51 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           </footer>
         )}
       </main>
+      {panel === 'organizar' && (
+        <ThreadOrganizer
+          threads={book.value}
+          current={threadId}
+          close={closeOrganizer}
+          save={(id, changes) => {
+            book.update((old) =>
+              old.map((t) =>
+                t.id !== id
+                  ? t
+                  : {
+                      ...t,
+                      label: changes.label,
+                      project: changes.project,
+                      pinned: changes.pinned,
+                    },
+              ),
+            );
+            closeOrganizer();
+            setNotice('Organização atualizada nesta aba.');
+          }}
+        />
+      )}
+      {panel === 'arquivo' && (
+        <Suspense
+          fallback={
+            <ChatDialog title="Anexar arquivo" onDismiss={() => setPanel(null)}>
+              <p role="status">Abrindo leitor local…</p>
+            </ChatDialog>
+          }
+        >
+          <FileWorkbench
+            current={attachments.files.find((f) => f.id === editingFile)}
+            apply={(file) => {
+              attachments.apply(file, editingFile);
+              offerRetry(null);
+              generate.clear();
+              setPanel(null);
+              setNotice('Trecho pronto para acompanhar a próxima mensagem.');
+              focus();
+            }}
+            close={() => setPanel(null)}
+          />
+        </Suspense>
+      )}
       {panel === 'buscar' && (
         <ChatSearch
           threads={book.value}
@@ -1304,9 +1519,19 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         <ChatTools
           anchor={toolButton}
           sources={sourceCount}
+          file={hasFiles}
+          full={attachments.files.length >= maxFiles}
+          pickFiles={() => {
+            setPanel(null);
+            picker.current?.click();
+          }}
+          study={linked}
           mode={sendMode}
           web={prefs.value.web}
-          open={setPanel}
+          open={(p) => {
+            if (p === 'arquivo') reviewFile();
+            else setPanel(p);
+          }}
           close={() => setPanel(null)}
           toggleWeb={() => {
             prefs.update((p) => ({ ...p, web: !p.web }));
@@ -1352,15 +1577,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         />
       )}
       {panel === 'ditado' && (
-        <DraftDictation
-          room={maxQuestion - text.length - Number(!!text && !/\s$/.test(text))}
-          close={() => setPanel(null)}
-          insert={(s) => {
-            draft(text + (text && !/\s$/.test(text) ? ' ' : '') + s);
-            setPanel(null);
-            focus();
-          }}
-        />
+        <DraftDictation room={speechRoom} close={() => setPanel(null)} insert={insertSpeech} />
       )}
       {(panel === 'historico' || deletion) && (
         <Dialog
@@ -1383,23 +1600,23 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           )}
         </Dialog>
       )}
-      {panel === 'estudo' && (
+      {panel === 'estudo' && linked && (
         <StudyControls
           topic={topic}
           level={level}
-          prefs={{ ...prefs.value, topic: entryTopic?.id || prefs.value.topic }}
-          linked={linked}
-          link={link}
-          save={(p) => {
-            link(true);
+          prefs={{ topic: entryTopic?.id || prefs.value.topic, level: prefs.value.level }}
+          save={(selection) => {
             setEntryTopic(undefined);
-            prefs.update(() => p);
+            prefs.update((p) => ({ ...p, ...selection }));
           }}
           e={evidence}
           pupil={schoolPractice}
           schoolState={schoolState}
           retry={feed.error ? () => void feed.refresh() : undefined}
-          onDismiss={() => setPanel(null)}
+          onDismiss={() => {
+            setPanel(null);
+            focus();
+          }}
         />
       )}
       {panel === 'ficha' && card()}
@@ -1517,6 +1734,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       {panel === 'contexto' && mode === 'conversa' && (
         <ChatContext
           sources={sources}
+          files={attachments.files}
+          removeFile={removeFile}
           change={setSources}
           school={school}
           evidence={evidence}
@@ -1524,11 +1743,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           example={() => setPanel('memoria')}
           hasPrior={!!thread}
           stale={staleSchool}
-          preview={payload(text.trim(), retryTool)}
+          preview={payload(question, retryTool)}
           contentPreview={
-            recovery && sendMode === 'direct' ? payload(text.trim(), 'content').messages : undefined
+            recovery && sendMode === 'direct' ? payload(question, 'content').messages : undefined
           }
-          shortPreview={recovery ? payload(text.trim(), 'short').messages : undefined}
+          shortPreview={recovery ? payload(question, 'short').messages : undefined}
           close={() => setPanel(null)}
         />
       )}

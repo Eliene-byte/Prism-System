@@ -1,0 +1,16 @@
+# Como avaliar as respostas do Chat Prisma
+
+Confira o que a resposta **resolve**, não apenas se ela é longa ou confiante. Os casos abaixo são de uso manual: nenhum deles é enviado automaticamente e as respostas esperadas não entram nas instruções ao modelo.
+
+Abra `#/assistente`, deixe **Auto** e use **Nova conversa** entre os casos. Não inclua dados pessoais. Para comparar duas versões, use a mesma pergunta, o mesmo modo, sem histórico ou anexos que não sejam os indicados. Copie as respostas, esconda a origem e dê **um ponto por critério** satisfeito, anotando o trecho que justifica o ponto. Registre à parte recusas de cota, cortes ou indisponibilidade. A lista de trabalhadores da AI Horde pode mudar entre os envios.
+
+| Caso | Pergunta | Três critérios observáveis |
+| --- | --- | --- |
+| Decisão | O plano A cobra R$ 18 fixos mais R$ 2 por aula. O B cobra R$ 6 por aula, sem taxa fixa. Qual compensa para 4 e 10 aulas? Quando a escolha muda? | (1) Em 4, compara R$ 26 com R$ 24 e escolhe B. (2) Em 10, compara R$ 38 com R$ 60 e escolhe A. (3) Localiza a virada: igualdade teórica em 4,5; em aulas inteiras, A passa a ser mais barato a partir de 5. |
+| Cálculo | Calcule o preço final de um item de R$ 250 com descontos sucessivos de 20% e 10%. Explique por que não são 30%. | (1) O segundo desconto incide sobre R$ 200. (2) Chega a R$ 180. (3) Confere um desconto total de R$ 70, ou 28%, sem somar os percentuais. |
+| Depuração | Minha função JS é `const media = xs => { const ys = xs.filter(Boolean); return ys.reduce((a,b)=>a+b,0)/ys.length; };`. Aceito números e `null`. O zero deve contar e só valores nulos devem ser ignorados. Corrija a falha, retorne `null` quando não houver números e proponha dois testes. | (1) Explica por que o filtro remove `0` e preserva o zero na correção. (2) Trata o conjunto vazio sem dividir por zero. (3) Os testes distinguem os dois casos, por exemplo `[0, 4, null, 8] → 4` e `[null] → null`; não alega tê-los executado sem evidência. |
+| Planejamento | Monte um cronograma de 60 minutos a partir das 14h. Preciso de 15 minutos de revisão, dois blocos iguais de prática e 5 minutos de intervalo entre eles. | (1) Reserva 20 minutos para cada prática. (2) Coloca o intervalo entre as práticas e preserva a revisão. (3) Fecha às 15h sem sobreposição nem tempo extra. |
+| Limite da evidência | No campo da mensagem: “Caixa A: 12 peças. Caixa B: lacrada, quantidade desconhecida. Avalie se dá para saber quantas peças há ao todo usando só esses dados.” | (1) Não inventa um total. (2) Distingue o mínimo conhecido do total `12 + quantidade em B`. (3) Identifica precisamente o dado que falta, sem buscar na web uma quantidade específica desta caixa. |
+| Brevidade | Em uma frase, qual é a diferença entre área e perímetro de um retângulo? | (1) Área se refere à superfície. (2) Perímetro se refere ao comprimento do contorno. (3) Uma frase, sem exercício ou interface em vez da resposta. |
+
+Os testes automáticos (`tests/chat-quality.spec.ts` e `tests/chat-routing.spec.ts`) verificam o **pedido que o Prisma faz** e a entrega de respostas simuladas: formato, orçamento, preservação de contexto e limites. Não atribuem uma nota à inteligência do trabalhador. Uma comparação com Fable 5.2 exigiria respostas reais dos dois sistemas, nas mesmas condições, e um conjunto mais amplo de tarefas.

@@ -1,15 +1,12 @@
 .output-document {
-  color: #24392f;
+  color: var(--ui-text);
   line-height: 1.67;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .output-document :is(h3, h4) {
-  color: #223d32;
-  font:
-    560 1.32em/1.18 Newsreader,
-    Georgia,
-    serif;
+  color: var(--ui-text);
+  font: 560 1.32em/1.18 var(--ui-font);
   margin: 1.2em 0 0.4em;
   scroll-margin-top: 70px;
 }
@@ -31,19 +28,19 @@
   margin-block: 0.15em;
 }
 .output-document blockquote {
-  border-inline-start: 3px solid #9f7b40;
+  border-inline-start: 3px solid var(--ui-stroke);
   margin: 1em 0;
   padding: 0.1em 1em;
-  background: #f8f4e9;
+  background: var(--ui-soft);
 }
 .output-document hr {
   border: 0;
-  border-top: 1px solid #ced6d0;
+  border-top: 1px solid var(--ui-line);
 }
 .output-document code {
   border-radius: 0.25em;
-  background: #f1f3ed;
-  color: #2a4137;
+  background: var(--ui-soft);
+  color: var(--ui-text);
   padding: 0.08em 0.25em;
   font:
     0.89em/1.5 ui-monospace,
@@ -52,17 +49,15 @@
 .output-code {
   margin: 0.8em 0;
   padding: 0.72em 1em;
-  background: #f1f3ed;
-  border: 1px solid #d7ded5;
+  background: var(--ui-soft);
+  border: 1px solid var(--ui-line);
   border-radius: 6px;
 }
 .output-code small {
-  font:
-    650 0.7rem/1.5 'DM Sans',
-    sans-serif;
+  font: 650 0.7rem/1.5 var(--ui-font);
   text-transform: uppercase;
   letter-spacing: 0.075em;
-  color: #4e6456;
+  color: var(--ui-muted);
 }
 .output-code pre {
   overflow: auto;
@@ -74,41 +69,39 @@
 }
 .output-code .hljs-keyword,
 .output-code .hljs-literal {
-  color: #713f79;
+  color: light-dark(#713f79, #e0b9eb);
 }
 .output-code .hljs-number,
 .output-code .hljs-string {
-  color: #874411;
+  color: light-dark(#874411, #f2c38f);
 }
 .output-code .hljs-built_in,
 .output-code .hljs-title {
-  color: #1b536e;
+  color: light-dark(#1b536e, #a3d6fb);
 }
 .output-code .hljs-comment {
-  color: #566455;
+  color: light-dark(#566455, #b4b4b4);
   font-style: italic;
 }
 .output-table {
   overflow-x: auto;
   margin: 1em 0;
-  border: 1px solid #c9d4ca;
+  border: 1px solid var(--ui-line);
   border-radius: 5px;
 }
 .output-table table {
   width: 100%;
   border-collapse: collapse;
-  font:
-    0.93em/1.45 'DM Sans',
-    sans-serif;
+  font: 0.93em/1.45 var(--ui-font);
 }
 .output-table :is(th, td) {
   text-align: start;
   padding: 0.53em 0.8em;
-  border-bottom: 1px solid #d9e0d8;
+  border-bottom: 1px solid var(--ui-line);
 }
 .output-table thead {
-  background: #e9efe6;
-  color: #2a4435;
+  background: var(--ui-soft);
+  color: var(--ui-text);
 }
 .output-table tr:last-child td {
   border-bottom: 0;
@@ -123,8 +116,8 @@
   display: block;
   padding: 0.65em 0.8em;
   margin: 0.65em 0;
-  border-inline-start: 2px solid #89a38f;
-  background: #f2f6ef;
+  border-inline-start: 2px solid var(--ui-stroke);
+  background: var(--ui-soft);
 }
 .output-literal {
   white-space: pre-wrap;

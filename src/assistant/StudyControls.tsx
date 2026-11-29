@@ -1,4 +1,4 @@
-import Dialog from '../components/Dialog';
+import ChatDialog from './interface/ChatDialog';
 import { Icon } from '../components/Marks';
 import { getStage, stages } from '../content';
 import { fmt } from '../school/model';
@@ -35,12 +35,12 @@ export function StudyLinks({
     </div>
   );
 }
+type StudySelection = Pick<Preferences, 'topic' | 'level'>;
+
 export function StudyControls({
   topic,
   level,
   prefs,
-  linked,
-  link,
   save,
   e,
   schoolState,
@@ -50,10 +50,8 @@ export function StudyControls({
 }: {
   topic: Topic;
   level: Level;
-  prefs: Preferences;
-  linked: boolean;
-  link: (on: boolean) => void;
-  save: (p: Preferences) => void;
+  prefs: StudySelection;
+  save: (p: StudySelection) => void;
   e: Evidence;
   schoolState: string;
   retry?: () => void;
@@ -64,23 +62,13 @@ export function StudyControls({
     (s) => s.capitulo === topic.chapter && s.foco === topic.focus,
   );
   return (
-    <Dialog className="ai-review chat-settings" title="Personalizar estudo" onDismiss={onDismiss}>
-      <p className="ai-label">
-        <Icon name="compass" size={16} /> MEU PONTO DE PARTIDA
-      </p>
-      <h2>Como você quer estudar?</h2>
-      <p>
-        Escolha o que ficou difícil e a quantidade de ajuda. A sugestão usa seus registros, mas a
-        decisão é sua.
-      </p>
-      <label className="ai-check studio-link-study">
-        <input type="checkbox" checked={linked} onChange={(ev) => link(ev.target.checked)} />{' '}
-        Vincular este capítulo e o apoio à conversa
-      </label>
+    <ChatDialog className="study-options" title="Ajustar estudo" onDismiss={onDismiss}>
+      <p>Escolha o foco e a ajuda para a próxima mensagem. Ajustar não envia a pergunta.</p>
       <div className="chat-fields">
         <label>
           Capítulo de estudo
           <select
+            data-dialog-focus
             value={topic.chapter}
             onChange={(ev) =>
               save({ ...prefs, topic: topics.find((t) => t.chapter === ev.target.value)!.id })
@@ -129,21 +117,23 @@ export function StudyControls({
           </select>
         </label>
       </div>
-      <div className="chat-diagnosis">
-        <b>
-          {prefs.topic ? 'Foco escolhido' : 'Foco sugerido'} · {getStage(topic.skill.stage).name}
-        </b>
+      <button
+        type="button"
+        className="study-reset"
+        onClick={() => save({ topic: null, level: null })}
+      >
+        Usar a sugestão do meu percurso
+      </button>
+      <details>
+        <summary>De onde vêm os indícios?</summary>
         <p>
+          <strong>
+            {prefs.topic ? 'Foco escolhido' : 'Foco sugerido'} · {getStage(topic.skill.stage).name}.
+          </strong>{' '}
           {reasons[topicReason(topic, e)]}{' '}
           {row &&
             `${fmt(row.obtidos)} de ${fmt(row.possiveis)} pontos devolvidos neste foco (${row.questoes} ${row.questoes === 1 ? 'questão' : 'questões'}).`}
         </p>
-        <button onClick={() => save({ ...prefs, topic: null, level: null })}>
-          Usar a sugestão do meu percurso
-        </button>
-      </div>
-      <details className="ai-inspect">
-        <summary>De onde vêm os indícios?</summary>
         <p>
           {e.cadernos.length} cadernos explorados · {e.atlas.length} habilidades sondadas ·{' '}
           {e.montagens.length} montagens conferidas neste perfil.
@@ -170,7 +160,7 @@ export function StudyControls({
           </ul>
         )}
         {retry && (
-          <button className="ai-secondary" onClick={retry}>
+          <button type="button" className="study-reset" onClick={retry}>
             Consultar escola novamente
           </button>
         )}
@@ -180,11 +170,9 @@ export function StudyControls({
         </p>
       </details>
       <StudyLinks topic={topic} level={level} pupil={pupil} />
-      <div className="ai-review-actions">
-        <button className="ai-primary" onClick={onDismiss}>
-          Voltar à conversa <Icon name="arrow" size={15} />
-        </button>
-      </div>
-    </Dialog>
+      <button type="button" className="study-done" onClick={onDismiss}>
+        Voltar à conversa
+      </button>
+    </ChatDialog>
   );
 }

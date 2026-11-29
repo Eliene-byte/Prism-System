@@ -53,7 +53,7 @@ async function provider(p: Page, content = reply) {
   return { deliver: release, counts: () => [catalogue, posts] };
 }
 
-test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento reduzido alterado ao vivo', async ({
+test('amostra local: tinta e espera sem envio, atalho por teclado e movimento reduzido alterado ao vivo', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -122,9 +122,10 @@ test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento re
   );
   await sample.getByRole('button', { name: 'Ver exemplo de espera' }).click();
   await expect(sample.locator('.chat-thinking')).toContainText('Nenhum pedido foi enviado');
-  await expect(sample.locator('.wait-sweep')).toHaveCSS('animation-name', 'none');
+  await expect(sample.locator('.thinking-label')).toHaveText('Pensando');
+  await expect(sample.locator('.thinking-label')).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect(sample.locator('.wait-sweep')).toHaveCSS('animation-name', 'prism-light-pass');
+  await expect(sample.locator('.thinking-label')).toHaveCSS('animation-name', 'thinking-shimmer');
   await sample.getByRole('button', { name: 'Ver resposta', exact: true }).click();
   await expect(sample.locator('.chat-thinking')).toHaveCount(0);
   await expect(skip).toBeVisible();
@@ -134,6 +135,79 @@ test('amostra local: tinta e prisma sem envio, atalho por teclado e movimento re
   expect(await page.evaluate((k) => sessionStorage.getItem(k), key)).toBeNull();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+for (const scheme of ['light', 'dark'] as const) {
+  test(`Pensando no tema ${scheme}: o brilho percorre só as letras, faz uma pausa e não desloca o texto`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: scheme === 'dark' ? 390 : 1280, height: 780 });
+    const m = await provider(page);
+    await page.goto('/#/assistente');
+    await submitChat(page, 'Como funciona a luz?');
+    const label = page.locator('.thinking-label');
+    await expect(label).toHaveText('Pensando');
+    await expect(label).toHaveCSS('animation-name', 'thinking-shimmer');
+    await expect(page.locator('.chat-thinking')).toHaveCSS('animation-name', 'none');
+    const paint = await label.evaluate(async (el) => {
+      const a = el.getAnimations()[0];
+      await a.ready;
+      a.pause();
+      const frame = (time: number) => {
+        a.currentTime = time;
+        const r = el.getBoundingClientRect();
+        return {
+          x: parseFloat(getComputedStyle(el).backgroundPositionX),
+          box: [r.left, r.top, r.width, r.height],
+        };
+      };
+      const css = getComputedStyle(el);
+      return {
+        gradient: css.backgroundImage,
+        ink: css.color,
+        clip: css.backgroundClip,
+        size: css.backgroundSize,
+        easing: css.animationTimingFunction,
+        duration: css.animationDuration,
+        delay: css.animationDelay,
+        frames: [0, 500, 1250, 2700, 3500, 3601].map(frame),
+      };
+    });
+    expect(paint).toMatchObject({
+      ink: scheme === 'dark' ? 'rgb(175, 175, 175)' : 'rgb(93, 93, 93)',
+      clip: 'text',
+      size: '50% 200%',
+      easing: 'ease',
+      duration: '3s',
+      delay: '0.6s',
+    });
+    expect(paint.gradient).toContain(
+      scheme === 'dark' ? 'rgb(237, 237, 237)' : 'rgb(205, 205, 205)',
+    );
+    const [initial, delay, sweep, end, rest, next] = paint.frames.map((f) => f.x);
+    expect([initial, delay, end, rest]).toEqual([-100, -100, 250, 250]);
+    expect(sweep).toBeGreaterThan(-100);
+    expect(sweep).toBeLessThan(250);
+    expect(next).toBeCloseTo(-100, 0);
+    for (const { box } of paint.frames) expect(box).toEqual(paint.frames[0].box);
+    // No transparent/invisible text when the animated backgrounds are unavailable.
+    for (const media of [
+      { reducedMotion: 'reduce' },
+      { reducedMotion: 'no-preference', forcedColors: 'active' },
+      { forcedColors: 'none', media: 'print' },
+    ] as const) {
+      await page.emulateMedia(media);
+      await expect(label).toHaveCSS('animation-name', 'none');
+      await expect(label).toHaveCSS('background-image', 'none');
+      const ink = await label.evaluate((el) => getComputedStyle(el).color);
+      expect(ink).not.toBe('rgba(0, 0, 0, 0)');
+      await expect(label).toHaveCSS('-webkit-text-fill-color', ink);
+    }
+    m.deliver();
+    await expect(label).toHaveCount(0);
+    expect(m.counts()).toEqual([1, 1]);
+  });
+}
 
 test('o link de demonstração abre o exemplo diretamente e volta ao chat sem enviar uma pergunta', async ({
   page,
@@ -184,7 +258,7 @@ test('Enter deliberado envia uma vez: espaço em branco, quebra de linha, compos
   expect(m.counts()).toEqual([1, 1]);
 });
 
-test('a espera usa o prisma; o aparecimento das palavras só começa no texto aceito e não se repete no histórico', async ({
+test('a espera mostra Pensando; o aparecimento das palavras só começa no texto aceito e não se repete no histórico', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -193,10 +267,11 @@ test('a espera usa o prisma; o aparecimento das palavras só começa no texto ac
   const hold = await holdInk(page);
   await submitChat(page, 'Como um prisma separa a luz?');
   await expect.poll(m.counts).toEqual([1, 1]);
-  await expect(page.locator('.chat-thinking')).toContainText('Aguardando resposta');
+  await expect(page.locator('.chat-thinking')).toHaveAttribute('title', /Aguardando resposta/);
+  await expect(page.locator('.chat-thinking')).toHaveText('Pensando');
   await expect(page.locator('.chat-thinking')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('.chat-status[role="status"]')).toContainText('Aguardando resposta');
-  await expect(page.locator('.wait-sweep')).toHaveCSS('animation-name', 'prism-light-pass');
+  await expect(page.locator('.thinking-label')).toHaveCSS('animation-name', 'thinking-shimmer');
   await expect(page.getByRole('button', { name: 'Cancelar espera' })).toHaveClass(/chat-orb/);
   await expect(page.locator('.chat-reply,.ink-token')).toHaveCount(0);
   m.deliver();
@@ -291,7 +366,7 @@ test('com movimento reduzido, voltar para ler o início durante a espera preserv
   await expect(page.locator('body')).not.toContainText('modelo do histórico');
   await submitChat(page, 'Uma última dúvida.');
   await expect.poll(m.counts).toEqual([1, 1]);
-  await expect(page.locator('.wait-sweep')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.thinking-label')).toHaveCSS('animation-name', 'none');
   await expect(page.getByRole('button', { name: 'Excluir esta conversa' })).toBeDisabled();
   await page.getByRole('button', { name: 'Abrir histórico de conversas' }).click();
   await expect(page.getByRole('button', { name: 'Excluir conversa: Observação 0' })).toBeDisabled();

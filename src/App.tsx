@@ -69,7 +69,7 @@ const destinations: {
   { view: 'atividades', label: 'Atividades', icon: 'practice' },
   { view: 'percurso', label: 'Meu percurso', icon: 'compass' },
   { view: 'trilha', label: 'Trilha e tarefas', icon: 'map' },
-  { view: 'assistente', label: 'Chat Prisma', icon: 'spark' },
+  { view: 'assistente', label: 'Chat Prisma', icon: 'talk' },
   { view: 'anotacoes', label: 'Minhas anotações', icon: 'notes' },
   { view: 'salvos', label: 'Cadernos salvos', icon: 'bookmark' },
 ];
@@ -81,6 +81,7 @@ function Navigation({
   route,
   reading,
   onFollow,
+  rail,
   simple = false,
   yearProgress,
   childYear,
@@ -90,10 +91,12 @@ function Navigation({
   route: Route;
   reading: ReadingState;
   onFollow?: () => void;
+  rail?: { compact: boolean; toggle: () => void };
   simple?: boolean;
   yearProgress?: { label: string; done: number; total: number };
   childYear?: string;
 }) {
+  const railLabel = rail?.compact ? 'Mostrar barra lateral' : 'Recolher barra lateral';
   const reportActive = user
     ? route.view === 'escola' && route.detail === 'relatorios'
     : route.view === 'educador';
@@ -102,15 +105,30 @@ function Navigation({
   const total = yearProgress?.total ?? lessons.length;
   return (
     <>
-      <a
-        className="brand-link"
-        href={areaHref('inicio')}
-        onClick={onFollow}
-        title="Sistema Prisma — mesa de estudos"
-      >
-        <Brand />
-      </a>
-      <div className="nav-groups">
+      <div className="portal-rail-head">
+        <a
+          className="brand-link"
+          href={areaHref('inicio')}
+          onClick={onFollow}
+          title="Sistema Prisma — mesa de estudos"
+        >
+          <Brand />
+        </a>
+        {rail && (
+          <button
+            type="button"
+            className="rail-switch"
+            aria-controls="portal-destinations"
+            aria-expanded={!rail.compact}
+            aria-label={railLabel}
+            title={railLabel}
+            onClick={rail.toggle}
+          >
+            <Icon name="sidebar" size={20} />
+          </button>
+        )}
+      </div>
+      <div className="nav-groups" id={rail ? 'portal-destinations' : undefined}>
         <nav
           className="main-nav"
           aria-label={user && user.role !== 'estudante' ? 'Menu do portal' : 'Menu do estudante'}
@@ -145,11 +163,12 @@ function Navigation({
                   {section && <span className="portal-nav-label">{section}</span>}
                   <a
                     href={areaHref(d.view)}
+                    title={d.label}
                     className={`nav-item ${current ? 'active' : ''}`}
                     aria-current={current ? 'page' : undefined}
                     onClick={onFollow}
                   >
-                    <Icon name={d.icon} size={18} />
+                    <Icon name={d.icon} size={20} />
                     <span>{d.label}</span>
                     {count > 0 && <small>{count}</small>}
                   </a>
@@ -183,7 +202,7 @@ function Navigation({
                   route.view === 'cadernos' && route.stage === s.id ? 'page' : undefined
                 }
               >
-                <i />
+                <Icon name="folders" size={16} />
                 {s.name}
               </a>
             ))}
@@ -314,6 +333,7 @@ function Workspace({
     reading = useReading(user?.id, user?.name),
     atlas = useAtlas(user?.id);
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [compact, setCompact] = useState(false);
   // Session-only fallback follows this identity across lessons, not across logins.
   const [notebookDrafts] = useState(() => new Map<string, unknown>());
   const study = useEdition(notebookDrafts, user?.id || 'visitante', user?.year);
@@ -416,8 +436,9 @@ function Workspace({
       >
         Pular para o conteúdo
       </a>
-      <aside className="sidebar">
+      <aside className="sidebar" data-compact={compact}>
         <Navigation
+          rail={{ compact, toggle: () => setCompact((prev) => !prev) }}
           yearProgress={yearProgress}
           childYear={navEdition?.id}
           simple={simple}
@@ -448,7 +469,6 @@ function Workspace({
               <Brand />
             </a>
             <div className="breadcrumb">
-              <Icon name="cap" size={17} />
               <a href={areaHref('inicio')}>
                 {route.view === 'escola' ? 'Comunidade escolar' : 'Portal de ensino'}
               </a>

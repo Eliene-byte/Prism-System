@@ -218,7 +218,7 @@ export function Transcript({
                           : t.kind !== 'artefato' && t.approach
                             ? `${approaches[t.approach][0]} · `
                             : ''}
-                        IA · {aiModes[t.aiMode].label}
+                        {t.fromFile && 'Trecho de arquivo · '}IA · {aiModes[t.aiMode].label}
                       </small>
                     </div>
                     {t.kind !== 'artefato' && t.readings && <SourceNotes pack={t.readings} />}

@@ -345,7 +345,7 @@ export function Reader({
             aria-pressed={saved}
             onClick={() => reading.toggleSaved(lesson.id)}
           >
-            <Icon name="bookmark" size={16} />
+            <Icon name={saved ? 'saved' : 'bookmark'} size={16} />
             {saved ? 'Salvo' : 'Salvar'}
           </button>
           <button className="tool-btn" onClick={onNote}>

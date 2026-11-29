@@ -1,3 +1,5 @@
+import { pinnedFirst } from './memory/organization';
+import { Fragment } from 'react';
 import { ChatIcon } from './interface/ChatIcon';
 import { threadTitle, turnCount, type Thread } from './memory/archive';
 
@@ -24,37 +26,49 @@ export function ThreadList({
   open: (id: string) => void;
   remove: (request: DeleteRequest) => void;
 }) {
+  const ordered = pinnedFirst(threads);
   return (
     <nav aria-label="Conversas com o assistente" className="chat-threads">
-      {threads.map((t) => {
+      {ordered.map((t, i) => {
         const name = threadTitle(t);
         return (
-          <div key={t.id} className="chat-thread-row">
-            <button
-              type="button"
-              id={historyButtonId(surface, 'open', t.id)}
-              className="chat-thread-open"
-              disabled={busy}
-              aria-current={activeId === t.id ? 'true' : undefined}
-              onClick={() => open(t.id)}
-              title={name}
-            >
-              <ChatIcon name={t.turns.at(-1)?.kind === 'artefato' ? 'layers' : 'talk'} size={15} />
-              <span>{name}</span>
-            </button>
-            <button
-              type="button"
-              id={historyButtonId(surface, 'delete', t.id)}
-              className="chat-thread-delete"
-              disabled={busy}
-              aria-haspopup="dialog"
-              aria-label={`Excluir conversa: ${name}`}
-              title={busy ? 'Aguarde ou cancele a resposta antes de excluir' : 'Excluir conversa'}
-              onClick={() => remove({ id: t.id, from: surface })}
-            >
-              <ChatIcon name="trash" size={16} />
-            </button>
-          </div>
+          <Fragment key={t.id}>
+            {ordered[0].pinned && (i === 0 || !!ordered[i - 1]?.pinned !== !!t.pinned) && (
+              <h3 className="thread-group">{t.pinned ? 'Fixadas' : 'Recentes'}</h3>
+            )}
+            <div className="chat-thread-row">
+              <button
+                type="button"
+                id={historyButtonId(surface, 'open', t.id)}
+                className="chat-thread-open"
+                disabled={busy}
+                aria-current={activeId === t.id ? 'true' : undefined}
+                onClick={() => open(t.id)}
+                title={name}
+              >
+                <ChatIcon
+                  name={t.turns.at(-1)?.kind === 'artefato' ? 'layers' : 'talk'}
+                  size={15}
+                />
+                <span>
+                  {name}
+                  {t.project && <small className="thread-project">{t.project}</small>}
+                </span>
+              </button>
+              <button
+                type="button"
+                id={historyButtonId(surface, 'delete', t.id)}
+                className="chat-thread-delete"
+                disabled={busy}
+                aria-haspopup="dialog"
+                aria-label={`Excluir conversa: ${name}`}
+                title={busy ? 'Aguarde ou cancele a resposta antes de excluir' : 'Excluir conversa'}
+                onClick={() => remove({ id: t.id, from: surface })}
+              >
+                <ChatIcon name="trash" size={16} />
+              </button>
+            </div>
+          </Fragment>
         );
       })}
     </nav>

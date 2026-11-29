@@ -1,3 +1,4 @@
+import { organization, type Organization } from './organization';
 import { isUUID } from '../../trail/plan';
 import { record, words } from '../artifacts';
 import { readTurn, validStamp, type ChatTurn, type Turn } from '../turn';
@@ -11,13 +12,19 @@ export const maxThreads = 12,
 const maxPages = 24,
   maxSpans = 32,
   notesPerSpan = 6;
-export type Scope = { kind: 'livre' | 'estudo'; device: boolean; schoolStamp: string };
+export type Scope = {
+  kind: 'livre' | 'estudo';
+  device: boolean;
+  schoolStamp: string;
+  fromFile?: true;
+};
 type Span = Scope & { from: number; to: number; notes: Passage[] };
 export type Memory = { v: 1; folded: number; title: string; pages: Page[]; spans: Span[] };
-export type Thread = { id: string; turns: Turn[]; memory?: Memory };
+export type Thread = Organization & { id: string; turns: Turn[]; memory?: Memory };
 export const turnCount = (t?: Thread) => (t?.memory?.folded || 0) + (t?.turns.length || 0);
 export const firstPageTurn = (m: Memory) => m.folded - m.pages.length * pageSize + 1;
-export function threadTitle(t: Thread) {
+export const threadTitle = (t: Thread) => t.label || automaticTitle(t);
+export function automaticTitle(t: Thread) {
   if (t.memory) return t.memory.title;
   const s = t.turns[0].ask.trim().replace(/\s+/g, ' ');
   return s.length > 72 ? s.slice(0, 71).trimEnd() + '…' : s;
@@ -31,9 +38,14 @@ const scopeOf = (t: ChatTurn): Scope => ({
   kind: t.kind || 'estudo',
   device: t.device,
   schoolStamp: t.schoolStamp,
+  ...(t.fromFile ? { fromFile: true as const } : {}),
 });
-export function compatible(t: Pick<Turn, 'kind' | 'device' | 'schoolStamp'>, s: Scope) {
+export function compatible(
+  t: Pick<Turn, 'kind' | 'device' | 'schoolStamp' | 'fromFile'>,
+  s: Scope,
+) {
   return (
+    !t.fromFile &&
     (t.kind || 'estudo') === s.kind &&
     (!t.device || s.device) &&
     (!t.schoolStamp || t.schoolStamp === s.schoolStamp)
@@ -61,6 +73,7 @@ function distill(spans: Span[], rows: ChatTurn[], first: number) {
         prev.to - prev.from !== span.to - span.from ||
         prev.kind !== span.kind ||
         prev.device !== span.device ||
+        prev.fromFile !== span.fromFile ||
         prev.schoolStamp !== span.schoolStamp
       )
         break;
@@ -76,7 +89,7 @@ function distill(spans: Span[], rows: ChatTurn[], first: number) {
   }
 }
 const memoryOf = (t: Thread): Memory =>
-  t.memory ?? { v: 1, folded: 0, title: threadTitle(t), pages: [], spans: [] };
+  t.memory ?? { v: 1, folded: 0, title: automaticTitle(t), pages: [], spans: [] };
 function retirePage(spans: Span[], page: Page, first: number) {
   const rows = openPage(page);
   if (rows) distill(spans, rows, first);
@@ -110,7 +123,7 @@ export function appendTurn(t: Thread, turn: Turn): Thread {
   if (next) pages.push(next);
   else distill(spans, rows, m.folded + 1);
   return {
-    id: t.id,
+    ...t,
     turns: turns.slice(pageSize),
     memory: { ...m, folded: m.folded + pageSize, pages, spans },
   };
@@ -135,7 +148,7 @@ export function compactOnQuota(book: Thread[]): Thread[] | undefined {
   }
   if (!folded) return;
   const small: Thread = {
-    id: t.id,
+    ...t,
     turns,
     memory: {
       ...m,
@@ -185,6 +198,7 @@ function readMemory(v: unknown): Memory | undefined {
       !record(s) ||
       (s.kind !== 'livre' && s.kind !== 'estudo') ||
       typeof s.device !== 'boolean' ||
+      (s.fromFile !== undefined && s.fromFile !== true) ||
       !validStamp(s.schoolStamp) ||
       !uint(s.from) ||
       s.to !== end ||
@@ -213,6 +227,7 @@ function readMemory(v: unknown): Memory | undefined {
       kind: s.kind,
       device: s.device,
       schoolStamp: s.schoolStamp,
+      ...(s.fromFile ? { fromFile: true as const } : {}),
       from: s.from,
       to: end,
       notes,
@@ -242,12 +257,12 @@ export function restoreThreads(raw: unknown): Thread[] {
       // (up to 20) require no eager compression or write on mount.
       if (turns.some((p) => p.kind === 'artefato')) return [];
       seen.add(t.id);
-      return [turns.reduce<Thread>(appendTurn, { id: t.id, turns: [] })];
+      return [turns.reduce<Thread>(appendTurn, { id: t.id, turns: [], ...organization(t) })];
     }
     // A malformed/unknown archive cannot invalidate the recent turns.
     const memory = readMemory(t.memory);
     seen.add(t.id);
-    return [{ id: t.id, turns, ...(memory ? { memory } : {}) }];
+    return [{ id: t.id, turns, ...organization(t), ...(memory ? { memory } : {}) }];
   });
 }
 

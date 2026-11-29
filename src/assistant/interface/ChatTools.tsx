@@ -8,7 +8,16 @@ import {
 import ChatDialog from './ChatDialog';
 import { ChatIcon, type ChatGlyph } from './ChatIcon';
 
-export type ToolPage = 'contexto' | 'saida' | 'ideias' | 'sugestoes' | 'amostra' | 'ficha';
+export type ToolPage =
+  | 'ditado'
+  | 'arquivo'
+  | 'contexto'
+  | 'saida'
+  | 'ideias'
+  | 'estudo'
+  | 'sugestoes'
+  | 'amostra'
+  | 'ficha';
 // Native modal focus/Escape/light dismiss, but visually attached to the +.
 // In a conversation it opens upwards; in a new chat it uses the roomier side.
 function useDock(anchor: RefObject<HTMLButtonElement | null>) {
@@ -86,21 +95,31 @@ export function ChatTools({
   open,
   close,
   toggleWeb,
+  pickFiles,
+  full,
   mode,
   web,
   sources,
+  file,
+  study,
 }: {
   anchor: RefObject<HTMLButtonElement | null>;
   open: (p: ToolPage) => void;
   close: () => void;
   toggleWeb: () => void;
+  pickFiles: () => void;
+  full: boolean;
   mode: 'direct' | 'content' | 'page';
   web: boolean;
   sources: number;
+  file: boolean;
+  study: boolean;
 }) {
   const style = useDock(anchor),
-    webState =
-      mode === 'page'
+    paused = file || mode !== 'direct',
+    webState = file
+      ? 'pausada com trecho de arquivo'
+      : mode === 'page'
         ? 'pausada no caderno'
         : mode === 'content'
           ? 'pausada para gerar conteúdo'
@@ -115,19 +134,36 @@ export function ChatTools({
       onDismiss={close}
     >
       <Row
+        icon="attach"
+        action={pickFiles}
+        disabled={full}
+        detail="Até 3"
+        hint="PDF, DOCX, TXT, MD, CSV, TSV ou XLSX"
+      >
+        Adicionar arquivos
+      </Row>
+      <Row icon="grid" action={() => open('arquivo')} disabled={full}>
+        Analisar um arquivo
+      </Row>
+      <Row
         icon="context"
         action={() => open('contexto')}
         detail={sources ? `${sources} ${sources === 1 ? 'fonte' : 'fontes'}` : undefined}
       >
         Contexto da mensagem
       </Row>
+      {study && (
+        <Row icon="compass" action={() => open('estudo')}>
+          Ajustar estudo
+        </Row>
+      )}
       <Row
         icon="globe"
         action={toggleWeb}
-        disabled={mode !== 'direct'}
-        pressed={mode === 'direct' && web}
+        disabled={paused}
+        pressed={!paused && web}
         hint={`Pesquisa na web: ${webState}`}
-        detail={mode !== 'direct' ? 'Pausada' : web ? 'Automática' : 'Desligada'}
+        detail={paused ? 'Pausada' : web ? 'Automática' : 'Desligada'}
       >
         Pesquisa na web
       </Row>
@@ -147,6 +183,9 @@ export function ChatTools({
       </Row>
       <Row icon="play" action={() => open('amostra')}>
         Ver exemplo de resposta
+      </Row>
+      <Row icon="mic" action={() => open('ditado')}>
+        Ditar pelo aparelho
       </Row>
       <Row icon="book" action={() => open('ficha')}>
         Estudar sem IA

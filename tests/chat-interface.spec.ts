@@ -25,11 +25,13 @@ const make = (...questions: string[]): Thread => ({
     schoolStamp: '',
   })),
 });
-async function seed(p: Page) {
-  const threads = [
+async function seed(
+  p: Page,
+  threads = [
     make('Primeiro percurso.'),
     make('Um segundo projeto.', 'Qual é a idade de uma árvore?'),
-  ];
+  ],
+) {
   await p.goto('/#/inicio');
   await p.evaluate(
     ({ threads, other, local }) => {
@@ -104,6 +106,82 @@ for (const [width, scheme] of [
     expect(calls).toEqual([]);
   });
 }
+test('conversa longa rola por dentro, sem esconder o cabeçalho nem expor uma faixa após o rodapé', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 1366, height: 641 });
+  await seed(page, [make(...Array.from({ length: 10 }, (_, i) => `Pergunta de estudo ${i + 1}`))]);
+  const log = page.getByRole('region', { name: 'Mensagens da conversa' });
+  await expect(log.getByRole('article')).toHaveCount(10);
+  for (const [width, height] of [
+    [1366, 641],
+    [390, 740],
+    [760, 360],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('.chat-main')).toHaveCSS('height', `${height}px`);
+    // In short landscape windows the transcript and prompt scroll together inside the body.
+    const scroller = height <= 500 ? page.locator('.chat-body') : log;
+    expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    for (const end of [false, true]) {
+      await scroller.evaluate((el, end) => {
+        el.scrollTop = end ? el.scrollHeight : 0;
+      }, end);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      const geometry = await page.evaluate(() => ({
+        outerScroll: window.scrollY,
+        extraHeight: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+        atBottom: !!document
+          .elementFromPoint(document.documentElement.clientWidth / 2, innerHeight - 1)
+          ?.closest('.chat-main'),
+      }));
+      expect(geometry, `${width}×${height}`).toEqual({
+        outerScroll: 0,
+        extraHeight: 0,
+        atBottom: true,
+      });
+      await expect(button(page, 'Estudo')).toBeInViewport();
+      await expect(page.locator('.conversation-note')).toBeInViewport();
+      if (end) {
+        await expect(log.getByRole('article').last()).toBeInViewport();
+        await expect(box(page)).toBeInViewport();
+      } else await expect(log.getByText('Pergunta de estudo 1', { exact: true })).toBeInViewport();
+    }
+  }
+});
+
+test('o fundo da janela acompanha o aparelho no chat e se mantém ao voltar ao portal', async ({
+  page,
+}) => {
+  const canvas = page.locator('html');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/#/inicio');
+  await expect(page.locator('.app-shell')).toBeVisible();
+  const portal = 'rgb(33, 33, 33)';
+  await expect(page.locator('.workspace')).toHaveCSS('background-color', portal);
+  await page.goto('/#/assistente');
+  await expect(box(page)).toBeEditable();
+  for (const scheme of ['dark', 'light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const color = scheme === 'dark' ? 'rgb(33, 33, 33)' : 'rgb(252, 252, 252)';
+    await expect(canvas).toHaveCSS('color-scheme', scheme);
+    await expect(canvas).toHaveCSS('background-color', color);
+    await expect(page.locator('.chat-main')).toHaveCSS('background-color', color);
+  }
+  await page.goBack();
+  await expect(page.locator('.app-shell')).toBeVisible();
+  await expect(canvas).toHaveCSS('color-scheme', 'dark');
+  await expect(canvas).toHaveCSS('background-color', portal);
+  await expect(page.locator('.workspace')).toHaveCSS('background-color', portal);
+  expect(
+    await page.evaluate(() => {
+      window.scrollTo(0, 240);
+      return window.scrollY;
+    }),
+  ).toBeGreaterThan(0);
+});
+
 for (const width of [320, 1280]) {
   test(`busca local a ${width}px: título e pergunta recente desta aba, restauração de foco e nenhum envio`, async ({
     page,
@@ -140,28 +218,65 @@ for (const width of [320, 1280]) {
   });
 }
 
-test('Chat e Estudo usam o vínculo real; inspecionar ferramentas ou mudar o foco não envia nada', async ({
-  page,
-}) => {
-  const calls = await remote(page);
-  await page.goto('/#/assistente');
-  await box(page).fill('Minha pergunta');
-  await button(page, 'Personalizar estudo').click();
-  await page.getByLabel('Vincular este capítulo e o apoio à conversa').check();
-  await button(page, 'Voltar à conversa').click();
-  await expect(button(page, 'Personalizar estudo')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.room-topic')).toBeVisible();
-  await button(page, 'Chat').click();
-  await expect(page.locator('.room-topic')).toHaveCount(0);
-  await expect(button(page, 'Chat')).toHaveAttribute('aria-pressed', 'true');
-  await expect(box(page)).toHaveValue('Minha pergunta');
-  await selectTool(page, /Pesquisa na web/);
-  await expect(
-    (await tools(page)).getByRole('button', { name: /Pesquisa na web/ }),
-  ).toHaveAttribute('aria-pressed', 'false');
-  await page.keyboard.press('Escape');
-  expect(calls).toEqual([]);
-});
+for (const width of [1280, 320]) {
+  test(`Estudo é a mesma conversa a ${width}px, inclusive ao ajustar o apoio pelo +`, async ({
+    page,
+  }) => {
+    const calls = await remote(page);
+    await page.setViewportSize({ width, height: 720 });
+    await page.emulateMedia({ colorScheme: width === 320 ? 'dark' : 'light' });
+    await seed(page);
+    const study = button(page, 'Estudo'),
+      chat = button(page, 'Chat'),
+      draft = box(page);
+    const url = page.url(),
+      saved = await page.evaluate((k) => sessionStorage.getItem(k), local);
+    await selectTool(page, /Pesquisa na web/); // A study adjustment must not re-enable it.
+    await draft.fill('Minha pergunta sobre a medida.');
+    const original = await draft.elementHandle();
+    await draft.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(6, 14));
+    const composerHeight = (await page.locator('.chat-composer').boundingBox())!.height;
+    await study.press('Enter');
+    await expect(study).toHaveAttribute('aria-pressed', 'true');
+    await expect(chat).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(draft).toBeFocused();
+    expect(
+      await original!.evaluate((el: HTMLTextAreaElement) => [
+        el === document.activeElement,
+        el.selectionStart,
+        el.selectionEnd,
+      ]),
+    ).toEqual([true, 6, 14]);
+    expect((await page.locator('.chat-composer').boundingBox())!.height).toBe(composerHeight);
+    await expect(page.locator('.chat-user')).toContainText('Primeiro percurso.');
+    await study.click(); // Reselecting never opens preferences either.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await selectTool(page, 'Ajustar estudo');
+    await expect(page.getByRole('dialog', { name: 'Ajustar estudo' })).toBeVisible();
+    await page.getByLabel('Capítulo de estudo').selectOption('medidas');
+    await page.getByLabel('Foco que quero trabalhar').selectOption('superficie');
+    await page.getByLabel('Ajuda que quero receber').selectOption('desafio');
+    await page.keyboard.press('Escape');
+    await expect(draft).toBeFocused();
+    await expect(page.locator('#chat-send-hint')).toContainText('Comparar superfícies');
+    await chat.click();
+    await expect(chat).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(draft).toHaveValue('Minha pergunta sobre a medida.');
+    await expect(page.locator('#chat-send-hint')).not.toContainText('Comparar superfícies');
+    const menu = await tools(page);
+    await expect(menu.getByRole('button', { name: 'Ajustar estudo' })).toHaveCount(0);
+    await expect(menu.getByRole('button', { name: /Pesquisa na web/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await page.keyboard.press('Escape');
+    expect(page.url()).toBe(url);
+    expect(await page.evaluate((k) => sessionStorage.getItem(k), local)).toBe(saved);
+    expect(calls).toEqual([]);
+  });
+}
 
 // Stub only the local browser speech adapter. Do not open a real microphone.
 async function speech(p: Page, status: 'available' | 'unavailable' | 'late') {
@@ -218,7 +333,7 @@ test('ditado explicitamente local, editável e só inserido por confirmação; f
   await speech(page, 'available');
   const calls = await remote(page);
   await page.goto('/#/assistente');
-  await button(page, 'Ditado da mensagem').click();
+  await selectTool(page, 'Ditar pelo aparelho');
   expect((await audit(page)).queries).toEqual([]);
   await button(page, 'Iniciar ditado local').click();
   await expect(button(page, 'Parar de ouvir')).toBeVisible();
@@ -232,7 +347,7 @@ test('ditado explicitamente local, editável e só inserido por confirmação; f
   await expect(box(page)).toHaveValue('');
   expect((await audit(page)).aborts).toBe(1);
   await box(page).fill('Para medir:');
-  await button(page, 'Ditado da mensagem').click();
+  await selectTool(page, 'Ditar pelo aparelho');
   await button(page, 'Iniciar ditado local').click();
   await page.evaluate(() => window.dispatchEvent(new Event('test-voice-result')));
   await expect(page.getByLabel('Texto ditado')).toHaveValue('Régua e compasso.');
@@ -248,7 +363,7 @@ for (const status of ['unavailable', 'late'] as const)
     await speech(page, status);
     const calls = await remote(page);
     await page.goto('/#/assistente');
-    await button(page, 'Ditado da mensagem').click();
+    await selectTool(page, 'Ditar pelo aparelho');
     await button(page, 'Iniciar ditado local').click();
     if (status === 'unavailable')
       await expect(page.getByRole('dialog')).toContainText('não está disponível');

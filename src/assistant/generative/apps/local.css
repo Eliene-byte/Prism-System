@@ -1,36 +1,20 @@
 /* The app fits the message, including when a transcript is opened from memory. */
 .prisma-app {
   container-type: inline-size;
-  --pa-ink: #345740;
-  --pa-tint: #edf3e8;
   display: grid;
   gap: 12px;
   min-width: 0;
-  color: #253c2e;
-}
-.pa-group-math,
-.pa-group-creative {
-  --pa-ink: #544771;
-  --pa-tint: #f1edf6;
-}
-.pa-group-science,
-.pa-group-play {
-  --pa-ink: #315865;
-  --pa-tint: #eaf2f3;
-}
-.pa-group-home {
-  --pa-ink: #705231;
-  --pa-tint: #f6f1e6;
+  color: var(--ui-text);
 }
 .gen-view[data-kind='aplicativo'] > header {
-  background: #eaf0e7;
+  background: var(--ui-soft);
 }
 .prisma-app .pa-kicker {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 5px 8px;
-  color: var(--pa-ink);
+  color: var(--ui-action);
   font:
     650 0.69rem/1.4 ui-monospace,
     monospace;
@@ -48,7 +32,7 @@
 }
 .prisma-app .pa-hint {
   font-size: 0.9rem;
-  color: #485a4b;
+  color: var(--ui-muted);
 }
 .pa-fields {
   display: grid;
@@ -61,7 +45,7 @@
   gap: 4px;
   min-width: 0;
   position: relative;
-  color: #405343;
+  color: var(--ui-muted);
   line-height: 1.35;
   font-family: inherit;
   font-size: 0.81rem;
@@ -76,11 +60,11 @@
   max-width: 100%;
   min-width: 0;
   min-height: 36px;
-  border: 1px solid #9dae9e;
+  border: 1px solid var(--ui-stroke);
   border-radius: 6px;
   box-sizing: border-box;
-  background: #fff;
-  color: #243929;
+  background: var(--ui-input);
+  color: var(--ui-text);
   padding: 5px 8px;
   font: inherit;
 }
@@ -96,7 +80,7 @@
 .pa-control input[type='range'] {
   width: 100%;
   height: 32px;
-  accent-color: var(--pa-ink);
+  accent-color: var(--ui-action);
   margin: 0;
 }
 .pa-range {
@@ -111,7 +95,7 @@
   font-size: 0.83rem;
 }
 .prisma-app [aria-invalid='true'] {
-  border-color: #a14b36 !important;
+  border-color: var(--ui-danger) !important;
 }
 .pa-body {
   display: grid;
@@ -125,10 +109,10 @@
   display: grid;
   gap: 3px;
   padding: 12px 14px;
-  background: var(--pa-tint);
-  border-inline-start: 3px solid var(--pa-ink);
+  background: var(--ui-soft);
+  border-inline-start: 3px solid var(--ui-action);
   border-radius: 2px 8px 8px 2px;
-  color: var(--pa-ink);
+  color: var(--ui-action);
 }
 .pa-metric > span,
 .prisma-app small,
@@ -149,13 +133,13 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 5px 10px;
-  border-top: 1px solid #dde4da;
+  border-top: 1px solid var(--ui-line);
   padding-top: 8px;
-  color: #516154;
+  color: var(--ui-muted);
 }
 .prisma-app footer button {
   background: transparent;
-  color: var(--pa-ink);
+  color: var(--ui-action);
   text-decoration: underline;
   text-underline-offset: 3px;
   font: inherit;
@@ -163,15 +147,15 @@
   min-height: 30px;
 }
 .prisma-app :is(button, input, select, textarea):focus-visible {
-  outline: 3px solid #244d80;
+  outline: 3px solid var(--ui-focus);
   outline-offset: 2px;
   z-index: 1;
 }
 .prisma-app .pa-error {
   padding: 10px;
-  border-left: 3px solid #9b513a;
-  background: #fff3eb;
-  color: #6e3927;
+  border-left: 3px solid var(--ui-action);
+  background: var(--ui-danger-soft);
+  color: var(--ui-danger);
 }
 .pa-tools {
   display: flex;
@@ -189,17 +173,15 @@
   min-width: 31px;
   min-height: 32px;
   padding: 4px 9px;
-  border: 1px solid #aabbaa;
+  border: 1px solid var(--ui-line);
   border-radius: 6px;
-  color: var(--pa-ink);
-  background: #fafcf8;
-  font:
-    600 0.8rem/1.3 'DM Sans',
-    sans-serif;
+  color: var(--ui-action);
+  background: var(--ui-card);
+  font: 600 0.8rem/1.3 var(--ui-font);
 }
 .prisma-app .pa-action[aria-pressed='true'] {
-  background: var(--pa-ink);
-  color: white;
+  background: var(--ui-action);
+  color: var(--ui-on-action);
 }
 .prisma-app .pa-action:disabled {
   opacity: 0.55;
@@ -224,12 +206,12 @@
 }
 .pa-bars dd span {
   flex: 1;
-  background: #e9eee7;
+  background: var(--ui-soft);
   border-radius: 3px;
 }
 .pa-bars i {
   display: block;
-  background: var(--pa-ink);
+  background: var(--ui-action);
   height: 6px;
   border-radius: 3px;
 }
@@ -246,10 +228,11 @@
   margin: 0;
 }
 .pa-chart figcaption {
-  color: #4c5f50;
+  color: var(--ui-muted);
   margin-top: 4px;
 }
 .prisma-app svg.pa-figure {
+  color-scheme: light;
   display: block;
   max-width: 100%;
   width: 100%;
@@ -266,12 +249,12 @@
 }
 .pa-curve,
 .pa-line {
-  stroke: var(--pa-ink);
+  stroke: var(--ui-action);
   stroke-width: 2.25;
   fill: none;
 }
 .pa-point {
-  fill: var(--pa-ink);
+  fill: var(--ui-action);
 }
 .pa-shape {
   fill: #c5dcce;
@@ -288,10 +271,10 @@
 }
 .pa-fractions i {
   height: 13px;
-  background: #e5eae2;
+  background: var(--ui-soft);
 }
 .pa-fractions [data-on='true'] {
-  background: var(--pa-ink);
+  background: var(--ui-action);
 }
 .pa-table {
   border-collapse: collapse;
@@ -303,14 +286,14 @@
   text-align: start;
   vertical-align: top;
   padding: 5px 4px;
-  border-bottom: 1px solid #d9e1d6;
+  border-bottom: 1px solid var(--ui-line);
 }
 .pa-table tbody th {
   font-weight: 500;
 }
 .pa-table caption {
   text-align: start;
-  color: #455d4b;
+  color: var(--ui-muted);
   font-size: 0.8rem;
   padding-block: 3px;
 }
@@ -328,14 +311,14 @@
   min-height: 28px;
 }
 .pa-checklist input {
-  accent-color: var(--pa-ink);
+  accent-color: var(--ui-action);
   width: 16px;
   height: 16px;
 }
 .pa-checklist fieldset {
   margin: 0;
   min-width: 0;
-  border: 1px solid #c4d1c3;
+  border: 1px solid var(--ui-line);
   border-radius: 5px;
 }
 .pa-checklist fieldset > label {
@@ -346,7 +329,7 @@
   padding-left: 1.5rem;
 }
 .pa-list li::marker {
-  color: var(--pa-ink);
+  color: var(--ui-action);
   font-weight: 650;
 }
 .pa-list .pa-tools {
@@ -362,10 +345,10 @@
   white-space: pre-wrap;
 }
 .pa-diff [data-sign='+'] {
-  background: #e7f3e3;
+  background: var(--ui-success-soft);
 }
 .pa-diff [data-sign='−'] {
-  background: #f6ece3;
+  background: var(--ui-danger-soft);
 }
 .prisma-app .pa-cloze input {
   width: min(8em, 100%);
@@ -376,7 +359,7 @@
   height: 78px;
   min-width: 0;
   border-radius: 8px;
-  border: 1px solid #839486;
+  border: 1px solid var(--ui-stroke);
 }
 .pa-proof {
   display: grid;
@@ -407,7 +390,7 @@
 }
 .pa-type > div {
   display: grid;
-  border-bottom: 1px solid #dae2d6;
+  border-bottom: 1px solid var(--ui-line);
 }
 .pa-type span {
   font-family: 'Newsreader Variable', Georgia, serif;
@@ -419,8 +402,8 @@
   width: min(100%, 288px);
   margin-inline: auto;
   gap: 1px;
-  border: 1px solid #899c8e;
-  background: #a3b3a5;
+  border: 1px solid var(--ui-stroke);
+  background: var(--ui-stroke);
 }
 .pa-pixels button {
   aspect-ratio: 1;
@@ -432,7 +415,7 @@
   width: 12px;
   height: 12px;
   border-radius: 3px;
-  border: 1px solid #8fa495;
+  border: 1px solid var(--ui-stroke);
 }
 .pa-beats,
 .pa-keys {
@@ -449,17 +432,17 @@
   min-height: 36px;
   padding: 3px;
   border-radius: 6px;
-  border: 1px solid #a2b4a3;
-  background: #f7f9f3;
-  color: var(--pa-ink);
+  border: 1px solid var(--ui-outline);
+  background: var(--ui-input);
+  color: var(--ui-action);
   font-weight: 700;
 }
 .pa-beats button[aria-pressed='true'] {
-  background: var(--pa-ink);
-  color: white;
+  background: var(--ui-action);
+  color: var(--ui-on-action);
 }
 .pa-beats button[data-cursor='true'] {
-  outline: 3px solid #9b681d;
+  outline: 3px solid var(--ui-focus);
   outline-offset: -3px;
 }
 .pa-keys {
@@ -471,29 +454,29 @@
 .pa-keys li {
   text-align: center;
   display: grid;
-  background: #edf1e9;
-  border-bottom: 4px solid #cad5c8;
+  background: var(--ui-soft);
+  border-bottom: 4px solid var(--ui-line);
   border-radius: 4px;
   padding: 5px 0;
   font-size: 0.81rem;
 }
 .pa-keys [data-active='true'] {
-  color: white;
-  background: var(--pa-ink);
-  border-color: #a99ac4;
+  color: var(--ui-on-action);
+  background: var(--ui-action);
+  border-color: var(--ui-stroke);
 }
 .pa-keys [data-active='true'] small {
   color: inherit;
 }
 .pa-story {
-  border: 1px solid #c6d2c3;
-  border-top: 8px solid var(--pa-ink);
+  border: 1px solid var(--ui-line);
+  border-top: 8px solid var(--ui-action);
   border-radius: 7px;
-  background: #fbfcf7;
+  background: var(--ui-card);
   padding: 12px;
 }
 .pa-story small {
-  color: var(--pa-ink);
+  color: var(--ui-action);
   letter-spacing: 0.08em;
 }
 .pa-story p {
@@ -503,8 +486,8 @@
   padding-block: 9px;
 }
 .pa-timer {
-  background: #223e45;
-  color: white;
+  background: var(--ui-action);
+  color: var(--ui-on-action);
   letter-spacing: 0.08em;
   text-align: center;
   border-radius: 8px;
@@ -519,7 +502,7 @@
   gap: 5px;
 }
 .pa-lanes > div {
-  background: #f3f6f1;
+  background: var(--ui-soft);
   border-radius: 7px;
   padding: 7px;
 }
@@ -528,13 +511,13 @@
   font-size: 0.86rem;
 }
 .pa-lanes small {
-  color: #4a5e50;
+  color: var(--ui-muted);
 }
 .pa-ticket {
   padding: 6px;
   margin-bottom: 4px;
-  border: 1px solid #c6d2c6;
-  background: white;
+  border: 1px solid var(--ui-line);
+  background: var(--ui-card);
   border-radius: 5px;
   font-size: 0.82rem;
 }
@@ -580,8 +563,8 @@
 }
 .pa-memory [data-solved='true'],
 .pa-board [data-win='true'] {
-  background: var(--pa-ink);
-  color: white;
+  background: var(--ui-action);
+  color: var(--ui-on-action);
 }
 .pa-memory :disabled,
 .pa-board :disabled {
@@ -595,13 +578,13 @@
 .pa-towers button {
   min-width: 0;
   padding: 5px;
-  border: 1px solid #acbdae;
+  border: 1px solid var(--ui-outline);
   border-radius: 7px;
-  background: #f6f9f3;
-  color: var(--pa-ink);
+  background: var(--ui-input);
+  color: var(--ui-action);
 }
 .pa-towers button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--pa-ink);
+  box-shadow: inset 0 0 0 2px var(--ui-action);
 }
 .pa-towers button > span {
   height: 112px;
@@ -609,16 +592,22 @@
   flex-direction: column;
   justify-content: end;
   align-items: center;
-  background: linear-gradient(90deg, transparent 48%, #9ead9c 48%, #9ead9c 52%, transparent 52%);
-  border-bottom: 3px solid #67836e;
+  background: linear-gradient(
+    90deg,
+    transparent 48%,
+    var(--ui-stroke) 48%,
+    var(--ui-stroke) 52%,
+    transparent 52%
+  );
+  border-bottom: 3px solid var(--ui-stroke);
   margin-bottom: 4px;
 }
 .pa-towers i {
   height: 16px;
-  background: var(--pa-ink);
-  border: 1px solid white;
+  background: var(--ui-action);
+  border: 1px solid var(--ui-card);
   border-radius: 6px;
-  color: white;
+  color: var(--ui-on-action);
   font:
     600 10px/14px ui-monospace,
     monospace;
@@ -643,7 +632,7 @@
 
 .pa-material summary {
   cursor: pointer;
-  color: var(--pa-ink);
+  color: var(--ui-action);
   font-size: 0.83rem;
   font-weight: 600;
   padding-block: 5px;

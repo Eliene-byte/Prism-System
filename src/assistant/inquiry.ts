@@ -5,7 +5,7 @@ export const approaches = {
   direta: ['Resposta direta', 'Vá direto à ideia central.'],
   exemplo: [
     'Outro jeito de explicar',
-    'Troque a explicação anterior por um exemplo concreto e simples. Confira a compreensão com uma pergunta curta.',
+    'Use um exemplo concreto. Se a explicação anterior não ajudou, mude o exemplo.',
   ],
   pista: [
     'Uma pista',
@@ -30,12 +30,12 @@ function teachingStyle(q: string, level: Level | null, previous?: Approach): App
   if (/\bnao (?:entendi|compreendi)|(?:ainda|continuo) (?:confus[oa]|sem entender)/.test(q))
     return previous === 'exemplo' ? 'etapas' : 'exemplo';
   if (/\bpista\b|sem (?:dar|revelar|mostrar) a (?:resposta|solucao)/.test(q)) return 'pista';
-  if (/mais (?:simples|facil)|\bexemplos?\b|de outro (?:jeito|modo)|outras palavras/.test(q))
-    return 'exemplo';
   if (/\b(compar\w*|diferenc\w*|disting\w*|contraste|versus)\b/.test(q)) return 'comparar';
   if (/passo a passo|por etapas|\b(demonstre|demonstra[cç]ao|deduza|resolva)\b/.test(q))
     return 'etapas';
   if (/\b(desafio|aprofunde|aprofundar|justifique)\b/.test(q)) return 'desafio';
+  if (/mais (?:simples|facil)|\bexemplos?\b|de outro (?:jeito|modo)|outras palavras/.test(q))
+    return 'exemplo';
   if (previous && /^(?:continue|prossiga|mais um|outro assim|e depois)\b/.test(q)) return previous;
   return level === 'base'
     ? 'etapas'
@@ -55,6 +55,7 @@ const filler = new Set(
 export type Inquiry = {
   approach: Approach;
   searchFirst: boolean;
+  suppliedOnly: boolean;
   requested: boolean;
   query: string;
   ibge: string | null;
@@ -69,7 +70,18 @@ export function planInquiry(
 ): Inquiry {
   const q = fold(ask),
     approach = teachingStyle(q, level, previous);
+  // A request to reason from given evidence is not permission to fill gaps
+  // from the internet, even if the first answer honestly reports uncertainty.
+  const suppliedOnly =
+    /\b(?:apenas|somente|so|exclusivamente) (?:com |em )?(?:n?ess[ea]s?|n?est[ea]s?) (?:dados|valores|textos?|trechos?|informacoes|fontes?)\b/.test(
+      q,
+    ) ||
+    /\b(?:apenas|somente|so|exclusivamente) (?:(?:com |em )?(?:[oa]s?|n[oa]s?) )?(?:dados|valores|textos?|trechos?|informacoes|fontes?) (?:acima|abaixo|do enunciado|desta mensagem|fornecid[oa]s?|anex[oa]s?|anexad[oa]s?|apresentad[oa]s?)\b/.test(
+      q,
+    );
   const noWeb =
+    suppliedOnly ||
+    /\bsem (?:consultar )?fontes externas\b/.test(q) ||
     /\b(sem (?:internet|(?:usar |consultar )?a (?:web|internet)|pesquis\w*|busc\w*)|nao (?:pesquis\w*|busque|procure|(?:use|acesse|consulte) a (?:web|internet)))\b/.test(
       q,
     );
@@ -113,6 +125,7 @@ export function planInquiry(
   return {
     approach,
     searchFirst,
+    suppliedOnly,
     requested: asksForSources && !noWeb,
     query,
     ibge: query && (term || /\bibge\b/i.test(query)) ? term || query : null,
@@ -144,12 +157,15 @@ export function needsEvidence(answer: string) {
     beginning,
   );
 }
-export function methodInstruction(plan: Inquiry) {
+export function methodInstruction(plan: Inquiry, briefText = false) {
+  const style = briefText && plan.approach !== 'pista' ? 'direta' : plan.approach;
   return (
-    ` Estratégia: ${approaches[plan.approach][1]} Use o retorno da pessoa para mudar a explicação; se o pedido não estiver claro, faça uma pergunta específica. Não exponha raciocínio interno. ` +
+    ` Estratégia: ${approaches[style][1]} Adapte-se ao retorno; não exponha raciocínio interno. ` +
     (plan.query
       ? `Se faltar um fato público verificável, em vez de adivinhar responda somente ${lookupSignal}.`
-      : 'Nenhuma pesquisa externa nesta etapa. Diga quando não conseguir confirmar um fato.') +
-    ' Nunca diga que pesquisou sem receber trechos de fontes.'
+      : plan.suppliedOnly
+        ? 'Use só os dados indicados. Se forem insuficientes, diga qual informação falta em vez de completar por suposição.'
+        : 'Sem consulta nesta etapa. Admita fatos não confirmados.') +
+    ' Só afirme ter pesquisado se recebeu fontes.'
   );
 }

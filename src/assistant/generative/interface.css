@@ -8,7 +8,7 @@
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.105em;
-  color: #4e6555;
+  color: var(--ui-muted);
 }
 .gen-hero-label {
   display: block;
@@ -22,8 +22,8 @@
   max-width: 100%;
   padding: 2px 6px 2px 9px;
   border-radius: 7px;
-  background: #edf3e9;
-  color: #355841;
+  background: var(--ui-soft);
+  color: var(--ui-muted);
   font-size: 0.76rem;
   margin: 0 0 6px;
 }
@@ -36,15 +36,15 @@
   background: transparent;
 }
 .gen-view {
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: var(--ui-font);
   max-width: 100%;
   min-width: 0;
-  background: #fff;
-  border: 1px solid #c5d2c2;
+  background: var(--ui-card);
+  border: 1px solid var(--ui-line);
   border-radius: 13px;
   overflow: hidden;
   overflow-wrap: anywhere;
-  color: #223a2c;
+  color: var(--ui-text);
 }
 .chat-reply .gen-view {
   margin: 12px 0 2px;
@@ -55,8 +55,8 @@
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: #e9f0e4;
-  border-bottom: 1px solid #cfdbca;
+  background: var(--ui-soft);
+  border-bottom: 1px solid var(--ui-line);
   min-width: 0;
 }
 .gen-view > header > small {
@@ -68,30 +68,27 @@
 .gen-seal {
   width: 38px;
   height: 38px;
-  border: 1px solid #b6c8b4;
+  border: 1px solid var(--ui-line);
   border-radius: 10px;
   display: grid;
   place-items: center;
-  color: #365b42;
+  color: var(--ui-muted);
   flex: none;
-  background: #f9fcf6;
+  background: var(--ui-card);
 }
 .gen-view[data-kind='calculadora'] > header {
-  background: #f5eddd;
+  background: var(--ui-soft);
 }
 .gen-view[data-kind='painel'] > header {
-  background: #edeaf4;
+  background: var(--ui-soft);
 }
 .gen-view[data-kind='miniapp'] > header {
-  background: #e6eff2;
+  background: var(--ui-soft);
 }
 .gen-view h3 {
   margin: 3px 0 0;
-  color: #21392a;
-  font:
-    600 1.24rem/1.22 'DM Sans',
-    system-ui,
-    sans-serif;
+  color: var(--ui-text);
+  font: 600 1.24rem/1.22 var(--ui-font);
   letter-spacing: -0.035em;
 }
 .gen-interior {
@@ -109,12 +106,12 @@
 .gen-plot-tools > span,
 .gen-reading span {
   font-size: 0.78rem;
-  color: #536356;
+  color: var(--ui-muted);
 }
 .gen-switch {
   display: inline-flex;
   padding: 2px;
-  background: #f0f3ed;
+  background: var(--ui-soft);
   border-radius: 7px;
   gap: 2px;
 }
@@ -123,35 +120,32 @@
   padding: 4px 9px;
   min-height: 28px;
   background: transparent;
-  color: #4c5c50;
+  color: var(--ui-muted);
   font-size: 0.77rem;
 }
 .gen-switch button[aria-pressed='true'] {
-  background: white;
-  color: #22432b;
-  box-shadow: 0 0 0 1px #bac8b8;
+  background: var(--ui-bubble);
+  color: var(--ui-text);
+  box-shadow: var(--ui-lift);
 }
 .gen-plot {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   gap: 4px;
   margin: 13px 0 10px;
-  background: repeating-linear-gradient(to top, transparent 0 24px, #e5eae2 24px 25px) top/100%
-    101px no-repeat;
+  background: repeating-linear-gradient(to top, transparent 0 24px, var(--ui-soft) 24px 25px)
+    top/100% 101px no-repeat;
 }
 .gen-plot button {
   min-width: 0;
   background: transparent;
-  color: #435548;
+  color: var(--ui-muted);
   padding: 0 1px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  font:
-    600 0.77rem/1.3 'DM Sans',
-    system-ui,
-    sans-serif;
+  font: 600 0.77rem/1.3 var(--ui-font);
   word-break: break-word;
 }
 .gen-plot button > span:last-child {
@@ -162,26 +156,26 @@
   display: flex;
   align-items: end;
   justify-content: center;
-  border-bottom: 1px solid #b4c4b5;
+  border-bottom: 1px solid var(--ui-line);
 }
 .gen-column i {
   width: min(59%, 38px);
   min-height: 1px;
-  background: #82a589;
-  border: 1px solid #63846a;
+  background: var(--ui-stroke);
+  border: 1px solid var(--ui-stroke);
   border-radius: 4px 4px 0 0;
 }
 .gen-plot button[aria-pressed='true'] i {
-  background: #365c44;
-  border-color: #365c44;
+  background: var(--ui-action);
+  border-color: var(--ui-action);
 }
 .gen-plot button[aria-pressed='true'] > span:last-child {
-  color: #233d2b;
+  color: var(--ui-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .gen-reading {
-  background: #f3f6f0;
+  background: var(--ui-soft);
   border-radius: 6px;
   margin: 4px 0 0;
   padding: 8px 10px;
@@ -196,7 +190,7 @@
   font-size: 0.85rem;
 }
 .gen-table :is(th, td) {
-  border-bottom: 1px solid #dce3d8;
+  border-bottom: 1px solid var(--ui-line);
   padding: 5px;
   text-align: left;
 }
@@ -218,17 +212,17 @@
   gap: 5px;
   font-weight: 600;
   font-size: 0.81rem;
-  color: #485c4d;
+  color: var(--ui-muted);
 }
 .gen-calc :is(input, select),
 .gen-field input {
   width: 100%;
   min-height: 38px;
   min-width: 0;
-  border: 1px solid #bac7b9;
+  border: 1px solid var(--ui-outline);
   border-radius: 6px;
-  background: white;
-  color: #243e2c;
+  background: var(--ui-input);
+  color: var(--ui-text);
   padding: 5px 8px;
   font: inherit;
 }
@@ -239,7 +233,7 @@
   gap: 12px;
   margin-top: 13px;
   padding: 11px 13px;
-  background: #f5f2e9;
+  background: var(--ui-soft);
   border-radius: 7px;
   font-size: 0.86rem;
 }
@@ -261,7 +255,7 @@
   gap: 8px;
 }
 .gen-check input {
-  accent-color: #486d50;
+  accent-color: var(--ui-action);
   width: 18px;
   height: 18px;
   flex: none;
@@ -278,15 +272,15 @@
   font-size: 0.85rem;
 }
 .gen-action {
-  color: #2d4e36;
-  background: #edf3e9;
-  border: 1px solid #bccdbb;
+  color: var(--ui-text);
+  background: var(--ui-soft);
+  border: 1px solid var(--ui-line);
 }
 .gen-hint:not([hidden]) {
   padding: 10px 12px;
   margin: 9px 0 0;
-  border-left: 3px solid #8fa98b;
-  background: #f4f6f0;
+  border-left: 3px solid var(--ui-stroke);
+  background: var(--ui-soft);
 }
 .gen-app {
   display: grid;
@@ -300,15 +294,15 @@
 .gen-app iframe {
   width: 100%;
   height: 220px;
-  border: 1px solid #c8d5c6;
+  border: 1px solid var(--ui-line);
   border-radius: 8px;
-  background: #f8faf5;
+  background: var(--ui-card);
 }
 .gen-pending {
   margin: 6px 0 0;
   padding: 10px;
-  border: 1px dashed #bdccbb;
-  color: #49634f;
+  border: 1px dashed var(--ui-line);
+  color: var(--ui-muted);
   border-radius: 8px;
   font-size: 0.8rem;
 }
@@ -320,7 +314,7 @@
   height: 5px;
   width: 24px;
   margin-top: 5px;
-  background: #82a589;
+  background: var(--ui-stroke);
   border-radius: 2px;
 }
 @media (max-width: 540px) {
@@ -367,13 +361,13 @@
 }
 .gen-silhouette [data-block='TextField'] {
   background: transparent;
-  border: 1px solid #869d8a;
+  border: 1px solid var(--ui-stroke);
   height: 20px;
 }
 .gen-silhouette [data-block='CheckBox'] {
   height: 13px;
   width: 13px;
-  border: 1px solid #869d8a;
+  border: 1px solid var(--ui-stroke);
   background: transparent;
 }
 .gen-silhouette [data-block='Button'] {
@@ -382,13 +376,13 @@
   border-radius: 5px;
 }
 .gen-view[data-kind='divisao'] > header {
-  background: #f3ecd9;
+  background: var(--ui-soft);
 }
 .gen-view[data-kind='mapa'] > header {
-  background: #e6f0ec;
+  background: var(--ui-soft);
 }
 .gen-view[data-kind='quiz'] > header {
-  background: #edeaf4;
+  background: var(--ui-soft);
 }
 .gen-fields {
   display: flex;
@@ -401,7 +395,7 @@
   gap: 5px;
   font-weight: 600;
   font-size: 0.8rem;
-  color: #465949;
+  color: var(--ui-muted);
 }
 .gen-fields label {
   flex: 1 1 105px;
@@ -414,10 +408,10 @@
   width: 100%;
   min-width: 0;
   min-height: 38px;
-  border: 1px solid #a9bbac;
+  border: 1px solid var(--ui-outline);
   border-radius: 6px;
-  background: #fff;
-  color: #233b2a;
+  background: var(--ui-input);
+  color: var(--ui-text);
   padding: 5px 8px;
   font: inherit;
 }
@@ -426,7 +420,7 @@
 }
 .gen-table caption {
   text-align: left;
-  color: #486352;
+  color: var(--ui-muted);
   font-size: 0.8rem;
 }
 .gen-table input {
@@ -444,7 +438,7 @@
   position: absolute;
   inset-inline: 0;
   bottom: var(--zero);
-  border-bottom: 1px solid #708477;
+  border-bottom: 1px solid var(--ui-stroke);
 }
 .gen-column i {
   position: absolute;
@@ -452,22 +446,19 @@
 .gen-result {
   display: grid;
   gap: 3px;
-  background: #f6f2e7;
-  color: #384333;
+  background: var(--ui-soft);
+  color: var(--ui-text);
   border-radius: 8px;
   padding: 13px 16px;
   margin: 13px 0 0;
 }
 .gen-result span,
 .gen-spatial-toolbar {
-  color: #536356;
+  color: var(--ui-muted);
   font-size: 0.8rem;
 }
 .gen-result strong {
-  font:
-    600 1.55rem/1.2 'DM Sans',
-    system-ui,
-    sans-serif;
+  font: 600 1.55rem/1.2 var(--ui-font);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
 }
@@ -500,22 +491,22 @@
   align-items: baseline;
   gap: 9px;
   text-align: left;
-  border: 1px solid #c4cfbf;
+  border: 1px solid var(--ui-outline);
   border-radius: 8px;
   padding: 7px 10px;
-  color: #304537;
-  background: #fafbf7;
+  color: var(--ui-text);
+  background: var(--ui-input);
   font-size: 0.87rem;
 }
 .gen-quiz fieldset button span {
   font-size: 0.73rem;
-  color: #4e6457;
+  color: var(--ui-muted);
   font-weight: 700;
 }
 .gen-quiz fieldset button[aria-pressed='true'],
 .gen-pin[aria-pressed='true'] {
-  color: white;
-  background: #30553f;
+  color: var(--ui-on-action);
+  background: var(--ui-action);
 }
 .gen-quiz fieldset button[aria-pressed='true'] span {
   color: inherit;
@@ -560,14 +551,14 @@
   min-width: 23px;
   height: 23px;
   padding: 0;
-  border: 1.5px solid #3d5a46;
-  background: #fff;
-  color: #294434;
+  border: 1.5px solid var(--ui-action);
+  background: var(--ui-card);
+  color: var(--ui-text);
   font: 700 0.72rem/1 system-ui;
 }
 .gen-pin[aria-pressed='true'] {
   z-index: 1;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: var(--ui-lift);
 }
 .gen-pin:focus-visible {
   z-index: 2;
@@ -575,7 +566,7 @@
 .gen-detail {
   margin-top: 8px;
   padding: 9px 12px;
-  background: #f3f6f0;
+  background: var(--ui-soft);
   border-radius: 7px;
 }
 .gen-detail p {
@@ -583,7 +574,7 @@
 }
 .gen-detail small {
   display: block;
-  color: #4c6154;
+  color: var(--ui-muted);
 }
 .gen-app > svg.gen-scene {
   display: block;
@@ -607,15 +598,15 @@
   min-width: 0;
   padding: 5px 9px;
   border-radius: 6px;
-  border: 1px solid #c4cfbf;
-  background: #fff;
-  color: #3e5646;
+  border: 1px solid var(--ui-outline);
+  background: var(--ui-input);
+  color: var(--ui-muted);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
 .gen-key button[aria-pressed='true'] {
-  border-color: #728d77;
-  background: #edf4e8;
+  border-color: var(--ui-stroke);
+  background: var(--ui-bubble);
 }
 .gen-authored-table {
   margin: 0;
@@ -640,9 +631,9 @@
 .gen-authored-actions button {
   max-width: 100%;
   overflow-wrap: anywhere;
-  background: #f1f5f6;
-  border-color: #b5c9cb;
-  color: #304f57;
+  background: var(--ui-soft);
+  border-color: var(--ui-outline);
+  color: var(--ui-text);
 }
 
 .gen-authored-actions button[aria-disabled='true'] {

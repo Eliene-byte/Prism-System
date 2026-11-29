@@ -16,9 +16,16 @@ import { authorArgs, argumentLimit } from './generative/miniLimits';
 import type { ToolProgress } from './generative/stream';
 import type { View } from './generative/schema';
 import type { AIMode } from './aiMode';
-import { ChatCatalogue, readCards, fitRoute, maxInputChars, type Policy } from './modelRoute';
+import {
+  ChatCatalogue,
+  readCards,
+  fitRoute,
+  maxInputChars,
+  ranksByTask,
+  type Policy,
+} from './modelRoute';
 import { readChatStream } from './chatStream';
-import { ordinaryChars, pageChars } from './output/limits';
+import { analysisChars, ordinaryChars, pageChars } from './output/limits';
 import { usefulRoom } from './chatTask';
 const base = 'https://oai.aihorde.net/v1';
 export type AIMessage = { role: 'user' | 'assistant' | 'system'; content: string };
@@ -28,8 +35,8 @@ export class OutputBudgetError extends Error {}
 export class ProviderUnavailable extends Error {}
 // Some workers return message.content instead of the negotiated JSON wrapper,
 // or alongside an unusable call. Never unwrap/salvage an argument fragment.
-function independentText(value: unknown): value is string {
-  if (typeof value !== 'string' || value.length > ordinaryChars || !value.trim()) return false;
+function independentText(value: unknown, limit = ordinaryChars): value is string {
+  if (typeof value !== 'string' || value.length > limit || !value.trim()) return false;
   const s = value.trim();
   return (
     !/^(?:[\[{"}]|(?:`{3,}|~{3,})\s*(?:json\b|[\[{]))/i.test(s) &&
@@ -168,6 +175,7 @@ export async function complete(
   if (
     !envelope ||
     (options.task &&
+      ranksByTask(options) &&
       options.budget !== 'compact' &&
       (envelope.route.tokens < usefulRoom(envelope.route.target) ||
         (options.task === 'interface' &&
@@ -197,7 +205,10 @@ export async function complete(
   const { route, input, scope, guide, definitions } = envelope;
   const ids = route.ids;
   const structuredJson = interfaces && route.json;
-  const textLimit = longText ? pageChars : structuredJson ? authorArgs + 80 : ordinaryChars;
+  const analysis = !!chat && options.task === 'analysis' && options.budget === 'standard';
+  const proseLimit = longText ? pageChars : analysis ? analysisChars : ordinaryChars;
+  // A longer explanation does not raise the wire/schema limits of a tool.
+  const textLimit = structuredJson ? authorArgs + 80 : proseLimit;
   const res = await request('/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Title': 'Sistema Prisma' },
@@ -264,10 +275,12 @@ export async function complete(
   // finish reason. An explicit cut never authorizes even parseable tool data.
   const cut =
     choice.finish_reason === 'length' ||
-    ((route.tools || structuredJson || longText) &&
+    ((route.tools || structuredJson || longText || analysis) &&
       ['length', 'max_tokens'].includes(nativeFinish));
   const plainAlternative = () =>
-    independentText(content) ? { aiMode: options.aiMode, content: content.trim() } : undefined;
+    independentText(content, proseLimit)
+      ? { aiMode: options.aiMode, content: content.trim() }
+      : undefined;
   if (route.tools && definitions && Array.isArray(msg?.tool_calls) && msg.tool_calls.length) {
     const call = msg.tool_calls[0];
     if (
@@ -338,14 +351,14 @@ export async function complete(
       if (only) throw new InterfacePayloadError(only);
       throw error;
     }
-    if (independentText(raw)) return { aiMode: options.aiMode, content: raw.trim() };
+    if (independentText(raw, proseLimit)) return { aiMode: options.aiMode, content: raw.trim() };
     if (
       raw &&
       typeof raw === 'object' &&
       'texto' in raw &&
       Object.keys(raw).length === 1 &&
       typeof raw.texto === 'string' &&
-      raw.texto.length <= ordinaryChars &&
+      raw.texto.length <= proseLimit &&
       raw.texto.trim()
     )
       return { aiMode: options.aiMode, content: raw.texto.trim() };

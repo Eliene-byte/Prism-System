@@ -1,5 +1,5 @@
 .web-disclosure {
-  border-left: 3px solid #a5c4b1;
+  border-left: 3px solid var(--ui-line);
   padding: 3px 12px;
   margin: 12px 0;
   overflow-wrap: anywhere;
@@ -11,7 +11,7 @@
   gap: 7px;
 }
 .web-disclosure h3 {
-  color: #344c40;
+  color: var(--ui-text);
   font-size: 0.95rem;
   margin: 0;
 }
@@ -19,14 +19,14 @@
   margin-bottom: 0;
 }
 .source-notes {
-  color: #2c423a;
-  background: #f3f7f3;
-  border: 1px solid #cedbd2;
+  color: var(--ui-text);
+  background: var(--ui-soft);
+  border: 1px solid var(--ui-line);
   border-radius: 11px;
   padding: 14px 16px;
   margin: 14px 0 4px;
   min-width: 0;
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: var(--ui-font);
   font-size: 0.86rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -43,7 +43,7 @@
 }
 .source-notes time,
 .source-notes li small {
-  color: #4e6458;
+  color: var(--ui-muted);
   font-size: 0.74rem;
 }
 .source-notes ol {
@@ -52,7 +52,7 @@
   padding: 0;
 }
 .source-notes li {
-  border-top: 1px solid #d8e2da;
+  border-top: 1px solid var(--ui-line);
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -66,7 +66,7 @@
 .source-index {
   flex: 0 0 2ch;
   white-space: nowrap;
-  color: #3e6552;
+  color: var(--ui-muted);
   font:
     600 0.72rem/1.7 ui-monospace,
     monospace;
@@ -76,7 +76,7 @@
   margin: 0;
 }
 .source-notes a {
-  color: #28543e;
+  color: var(--ui-text);
   font-weight: 600;
   text-underline-offset: 3px;
 }
@@ -86,24 +86,24 @@
   margin-left: 4px;
 }
 .source-notes details {
-  border-top: 1px solid #d8e2da;
+  border-top: 1px solid var(--ui-line);
   padding-top: 8px;
 }
 .source-notes summary {
   cursor: pointer;
   width: fit-content;
-  color: #385546;
+  color: var(--ui-muted);
   font-weight: 600;
 }
 .source-notes blockquote {
-  border-left: 2px solid #acc5b5;
+  border-left: 2px solid var(--ui-line);
   margin: 8px 0;
   padding-left: 10px;
-  color: #354e40;
+  color: var(--ui-text);
 }
 
 .inline-source {
-  color: #25593e;
+  color: var(--ui-text);
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
@@ -115,9 +115,6 @@
   padding: clamp(16px, 3vh, 28px) 0 0;
 }
 .recovery-heading h1 {
-  font:
-    500 clamp(1.5rem, 3vw, 2.2rem) / 1.18 Newsreader,
-    Georgia,
-    serif;
+  font: 500 clamp(1.5rem, 3vw, 2.2rem) / 1.18 var(--ui-font);
   margin: 5px 0 0;
 }

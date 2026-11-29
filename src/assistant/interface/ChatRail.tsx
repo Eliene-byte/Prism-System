@@ -9,6 +9,7 @@ export function ChatRail({
   search,
   ideas,
   workshop,
+  organize,
   busy,
 }: {
   expand: () => void;
@@ -16,6 +17,7 @@ export function ChatRail({
   search: () => void;
   ideas: () => void;
   workshop?: () => void;
+  organize?: () => void;
   busy: boolean;
 }) {
   return (
@@ -50,6 +52,18 @@ export function ChatRail({
       >
         <ChatIcon name="search" />
       </button>
+      {organize && (
+        <button
+          type="button"
+          title="Organizar conversas"
+          aria-label="Organizar conversas"
+          aria-haspopup="dialog"
+          disabled={busy}
+          onClick={organize}
+        >
+          <ChatIcon name="folders" />
+        </button>
+      )}
       {workshop ? (
         <button
           type="button"

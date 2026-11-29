@@ -26,16 +26,7 @@ Estante                               Com a turma         Por conta própria
 
 **Alinhamento:** a pergunta, o controle e a estante partem da margem esquerda. Em tela larga, o desenho ocupa a metade direita e o resultado aparece na faixa dos controles. Em tela estreita, a ordem é pergunta → desenho → controle e observação → leitura. A navegação não tampa o desenho e não é preciso arrastar a página para o lado.
 
-| Cor | Papel na interface |
-| --- | --- |
-| Papel `#F7F9F8` | Fundo de leitura e de navegação |
-| Grafite `#20334D` | Texto principal |
-| Anil `#2E4786` | Prancha, ações e foco de teclado |
-| Azul de acetato `#D8E8F1` | Base clara dos controles e da amostra escolar |
-| Violeta `#686695` | Separação da observação e medida de desempenho |
-| Amarelo-luz `#F0BF54` | Sol, cidade marcada e detalhe investigado |
-
-Na mesa, **Newsreader** dá voz à pergunta; **DM Sans** serve instruções, nomes e controles. A pergunta varia de cerca de 34 a 68 px, com entrelinha curta; as instruções usam 15–17 px, entrelinha de 1,5 e largura de até 44 caracteres em tela larga. Nos cadernos e na escola, permanece **Atkinson Hyperlegible Next**. O corpo da leitura continua em 18 px. As cores das capas dos cadernos identificam os materiais existentes; não são estados de avaliação.
+As capturas desta página registram a edição original. Na [mesa atual](portal-escolar.md), a área de trabalho e a navegação usam o mesmo canvas e os mesmos ícones do Chat Prisma. A pergunta da prancha mantém Newsreader, o texto dos cadernos mantém Atkinson Hyperlegible Next em 18 px e os controles usam a fonte de sistema. As cores do Sol, da cidade e das amostras pertencem à investigação, não são estados da interface.
 
 ## O que muda quando o estudante age
 

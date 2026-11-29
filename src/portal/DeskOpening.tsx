@@ -10,7 +10,7 @@ export function AreaShelf() {
     <section className="portal-areas" aria-labelledby="areas-title">
       <header className="portal-section-head">
         <div>
-          <span className="portal-kicker">BIBLIOTECA DIGITAL</span>
+          <span className="portal-kicker">Biblioteca digital</span>
           <h2 id="areas-title">Explore por área</h2>
         </div>
         <a className="portal-inline" href={libraryHref()}>
@@ -18,7 +18,7 @@ export function AreaShelf() {
         </a>
       </header>
       <div className="area-grid">
-        {areaIds.map((id, i) => {
+        {areaIds.map((id) => {
           const a = areas[id];
           return (
             <a className={'area-tile area-' + id} key={id} href={libraryHref(id)}>
@@ -27,14 +27,11 @@ export function AreaShelf() {
                 <span className="area-emblem">
                   <Icon name={a.icon} size={22} />
                 </span>
-                <span className="area-no" aria-hidden="true">
-                  A / 0{i + 1}
-                </span>
+                <Icon name="diagonal" size={16} />
               </div>
               <h3>{a.label}</h3>
               <div className="area-meta">
                 <span>{catalog.filter((r) => r.area === id).length} materiais</span>
-                <Icon name="diagonal" size={15} />
               </div>
             </a>
           );
@@ -78,15 +75,11 @@ export function DeskOpening({ reading, user }: { reading: ReadingState; user: Us
           ];
   return (
     <div className="portal-opening">
-      <section
-        className={'lesson-feature' + (optics ? ' optical' : ' engraved')}
-        aria-label="Caderno recomendado para leitura"
-      >
-        {!optics && <img className="feature-engraving" src={'/images/' + book.art} alt="" />}
+      <section className="lesson-feature" aria-label="Caderno recomendado para leitura">
         <div className="feature-copy">
           <span className="feature-tag">
-            <i />
-            {resume ? 'RETOME A LEITURA' : 'CADERNO EM FOCO'}
+            <Icon name="book" size={15} />
+            {resume ? 'Retome a leitura' : 'Caderno em foco'}
           </span>
           <p className="feature-discipline">
             {book.discipline} <span>/</span> {getStage(lesson.stage).name}
@@ -99,24 +92,25 @@ export function DeskOpening({ reading, user }: { reading: ReadingState; user: Us
           </p>
           <div className="feature-actions">
             <a className="feature-primary" href={reading.resume(lesson.id)}>
-              <Icon name="book" size={16} />
-              {resume ? `Continuar na página ${progress[lesson.id].page + 1}` : 'Abrir caderno'}
+              {resume ? `Continuar na página ${progress[lesson.id].page + 1}` : 'Abrir caderno'}{' '}
+              <Icon name="arrow" size={15} />
             </a>
             <a href={item.href}>
               <Icon name="play" size={14} /> Ver filme
             </a>
           </div>
         </div>
-        <span className="feature-folio" aria-hidden="true">
-          PRISMA <i>/</i> VOL. {book.number}
-        </span>
+        <figure className={optics ? 'feature-art optical' : 'feature-art'}>
+          <img src={optics ? '/images/capa-optica.webp' : '/images/' + book.art} alt="" />
+          <figcaption>Vol. {book.number}</figcaption>
+        </figure>
       </section>
       <section className="portal-access">
         <header>
           <span className="portal-symbol">
             <Icon name={independent ? 'sprout' : 'school'} size={21} />
           </span>
-          <span className="portal-kicker">{independent ? 'POR CONTA PRÓPRIA' : 'COM A TURMA'}</span>
+          <span className="portal-kicker">{independent ? 'Por conta própria' : 'Com a turma'}</span>
         </header>
         <h2>{independent ? 'Estudar sem turma' : 'Minha sala digital'}</h2>
         <p>
@@ -130,7 +124,7 @@ export function DeskOpening({ reading, user }: { reading: ReadingState; user: Us
           </a>
         )}
         <nav aria-label="Atalhos da minha sala">
-          {independent && <small className="portal-kicker">COM A TURMA</small>}
+          {independent && <small className="portal-kicker">Com a turma</small>}
           {links.map(([icon, name, to]) => (
             <a href={schoolHref(to)} key={to}>
               <Icon name={icon} size={16} />
