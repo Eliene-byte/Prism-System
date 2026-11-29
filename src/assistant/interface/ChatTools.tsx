@@ -8,7 +8,14 @@ import {
 import ChatDialog from './ChatDialog';
 import { ChatIcon, type ChatGlyph } from './ChatIcon';
 
-export type ToolPage = 'contexto' | 'saida' | 'ideias' | 'sugestoes' | 'amostra' | 'ficha';
+export type ToolPage =
+  | 'arquivo'
+  | 'contexto'
+  | 'saida'
+  | 'ideias'
+  | 'sugestoes'
+  | 'amostra'
+  | 'ficha';
 // Native modal focus/Escape/light dismiss, but visually attached to the +.
 // In a conversation it opens upwards; in a new chat it uses the roomier side.
 function useDock(anchor: RefObject<HTMLButtonElement | null>) {
@@ -89,6 +96,7 @@ export function ChatTools({
   mode,
   web,
   sources,
+  file,
 }: {
   anchor: RefObject<HTMLButtonElement | null>;
   open: (p: ToolPage) => void;
@@ -97,10 +105,13 @@ export function ChatTools({
   mode: 'direct' | 'content' | 'page';
   web: boolean;
   sources: number;
+  file: boolean;
 }) {
   const style = useDock(anchor),
-    webState =
-      mode === 'page'
+    paused = file || mode !== 'direct',
+    webState = file
+      ? 'pausada com trecho de arquivo'
+      : mode === 'page'
         ? 'pausada no caderno'
         : mode === 'content'
           ? 'pausada para gerar conteúdo'
@@ -114,6 +125,9 @@ export function ChatTools({
       style={style}
       onDismiss={close}
     >
+      <Row icon="attach" action={() => open('arquivo')} detail={file ? 'Revisar' : undefined}>
+        Anexar arquivo
+      </Row>
       <Row
         icon="context"
         action={() => open('contexto')}
@@ -124,10 +138,10 @@ export function ChatTools({
       <Row
         icon="globe"
         action={toggleWeb}
-        disabled={mode !== 'direct'}
-        pressed={mode === 'direct' && web}
+        disabled={paused}
+        pressed={!paused && web}
         hint={`Pesquisa na web: ${webState}`}
-        detail={mode !== 'direct' ? 'Pausada' : web ? 'Automática' : 'Desligada'}
+        detail={paused ? 'Pausada' : web ? 'Automática' : 'Desligada'}
       >
         Pesquisa na web
       </Row>

@@ -75,6 +75,20 @@ import { ChatVoice } from './interface/ChatVoice';
 import { DraftDictation } from './interface/DraftDictation';
 import { useNarrowChat } from './interface/useNarrowChat';
 import './interface/shell.css';
+import './interface/organization.css';
+import { pinnedFirst } from './memory/organization';
+import { ThreadOrganizer } from './interface/ThreadOrganizer';
+const FileWorkbench = lazy(() =>
+  import('./attachments/FileWorkbench').catch(() => ({
+    default: ({ close }: { close: () => void }) => (
+      <ChatDialog title="Anexar arquivo" onDismiss={close}>
+        <p>
+          O leitor local não está disponível nesta edição. Reabra com conexão ou escreva a pergunta.
+        </p>
+      </ChatDialog>
+    ),
+  })),
+);
 const MiniappIdeas = lazy(() => import('./generative/apps/Ideas'));
 function ReaderUnavailable({ copy, close }: { copy?: ReadingCopy; close: () => void }) {
   return (
@@ -198,6 +212,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const [railHidden, setRailHidden] = useState(() => mode === 'conversa' && !book.value.length);
   const [panel, setPanel] = useState<
       | 'historico'
+      | 'arquivo'
+      | 'organizar'
       | 'buscar'
       | 'ferramentas'
       | 'sugestoes'
@@ -219,6 +235,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     [copy, setCopy] = useState<ReadingCopy | null>(null),
     [shape, setShape] = useState<ToolProgress>(),
     [sources, setSources] = useState<ChatSources>(conversationOnly),
+    [fileSpent, setFileSpent] = useState(false),
     [creation, setCreation] = useState<Creation | null>(null),
     [view, setView] = useState<PieceRef | null>(null),
     [choice, setChoice] = useState<FormatChoice>('auto'),
@@ -233,7 +250,8 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   const composer = useRef<HTMLTextAreaElement>(null),
     main = useRef<HTMLElement>(null),
     toolButton = useRef<HTMLButtonElement>(null),
-    searchFromDrawer = useRef(false);
+    searchFromDrawer = useRef(false),
+    organizeFromDrawer = useRef(false);
   const [catalogue] = useState(() => new ChatCatalogue());
   const generate = useGeneration(),
     busy = !!generate.busy || planBusy;
@@ -299,6 +317,17 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, [busy, panel, view, copy, creation, mode]);
+  function openOrganizer(drawer = false) {
+    organizeFromDrawer.current = drawer;
+    setPanel('organizar');
+  }
+  function closeOrganizer() {
+    setPanel(organizeFromDrawer.current ? 'historico' : null);
+    if (organizeFromDrawer.current)
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLButtonElement>('.chat-drawer .thread-organize-trigger')?.focus(),
+      );
+  }
   function expandRail() {
     setRailHidden(false);
     requestAnimationFrame(() =>
@@ -318,6 +347,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setMode(target === 'criar' && !teacher ? 'conversa' : target);
     setPanel(null);
     setSources(conversationOnly);
+    setFileSpent(false);
     setView(null);
     setBase(tail?.kind === 'artefato' ? tail.artifact : undefined);
     setChoice('auto');
@@ -351,7 +381,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
   function deleteConversation() {
     if (!deletion || busy) return;
     const { id, from } = deletion;
-    const index = book.value.findIndex((t) => t.id === id);
+    const index = pinnedFirst(book.value).findIndex((t) => t.id === id);
     const remaining = book.update((threads) => threads.filter((t) => t.id !== id));
     setTexts((old) => {
       const next = { ...old };
@@ -364,7 +394,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       // Leave the open transcript, its draft and its one-send context alone.
       setPanel(from === 'drawer' ? 'historico' : null);
       if (from !== 'conversation')
-        focusHistory(from, 'open', remaining[Math.min(index, remaining.length - 1)]?.id);
+        focusHistory(
+          from,
+          'open',
+          pinnedFirst(remaining)[Math.min(index, remaining.length - 1)]?.id,
+        );
     }
     setNotice(removedNotice);
   }
@@ -378,10 +412,18 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
     setNotice('');
     generate.clear();
   }
+  function changeSources(next: ChatSources) {
+    if (sources.file && !next.file) {
+      setFileSpent(false);
+      setNotice('Trecho de arquivo removido.');
+      generate.clear();
+    }
+    setSources(next);
+  }
   const staleSchool =
     !!sources.school &&
     (!pupil || JSON.stringify(sources.school.record) !== JSON.stringify(school));
-  const sourceCount = Number(!!sources.device) + Number(!!sources.school);
+  const sourceCount = Number(!!sources.device) + Number(!!sources.school) + Number(!!sources.file);
   const sendMode = outputMode(output, text);
   function payload(ask: string, attempt?: Attempt) {
     return chatMessages(
@@ -398,6 +440,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         web: prefs.value.web,
         attached: !!sources.school || !!sources.device,
         recall: sources.recall,
+        excerpt: sources.file?.text,
       },
       aiMode,
       attempt === 'content' ? 'content' : output,
@@ -464,9 +507,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       selectedSchool = sources.school,
       device = !!sources.device;
     if (issue) {
+      setFileSpent(false);
       generate.report(issue);
       return;
     }
+    setFileSpent(!!sources.file);
     if (attempt === 'content') setOutput('content');
     setShape(undefined);
     const changed =
@@ -528,6 +573,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         store(id, {
           ...(folio ? { folio } : {}),
           ...(asContent ? { asContent } : {}),
+          ...(sources.file ? { fromFile: true as const } : {}),
           ...(highlights ? { highlights } : {}),
           approach: plan.approach,
           ...(readings ? { readings } : {}),
@@ -638,7 +684,20 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         </a>
       )}
       <div className="chat-rail-label">
-        Histórico desta aba <span>{book.value.length}</span>
+        Histórico desta aba <span className="thread-count">{book.value.length}</span>
+        {mode === 'conversa' && book.value.length > 0 && (
+          <button
+            type="button"
+            className="thread-organize-trigger"
+            aria-label="Organizar conversas"
+            title="Organizar conversas"
+            aria-haspopup="dialog"
+            disabled={busy}
+            onClick={() => openOrganizer(mobile)}
+          >
+            <ChatIcon name="folders" size={16} /> Organizar
+          </button>
+        )}
       </div>
       {book.value.length ? (
         <ThreadList
@@ -748,6 +807,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       </aside>
       {mode === 'conversa' && railHidden && (
         <ChatRail
+          organize={book.value.length ? () => openOrganizer() : undefined}
           busy={busy}
           expand={expandRail}
           search={() => openSearch()}
@@ -937,6 +997,31 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                       onClick={() => setBase(undefined)}
                     >
                       <Icon name="close" size={14} />
+                    </button>
+                  </div>
+                )}
+                {mode === 'conversa' && sources.file && (
+                  <div className="attachment-draft">
+                    <button
+                      type="button"
+                      title="Revisar trecho de arquivo"
+                      aria-label={`Revisar trecho: ${sources.file.name}`}
+                      aria-haspopup="dialog"
+                      onClick={() => setPanel('arquivo')}
+                    >
+                      <ChatIcon name="attach" size={17} />
+                      <span>{sources.file.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Remover trecho de arquivo"
+                      title="Remover trecho de arquivo"
+                      onClick={() => {
+                        changeSources({ ...sources, file: undefined });
+                        focus();
+                      }}
+                    >
+                      <ChatIcon name="close" size={15} />
                     </button>
                   </div>
                 )}
@@ -1163,6 +1248,9 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
                 data-tone={generate.error ? 'aviso' : notice ? 'ok' : undefined}
               >
                 {generate.busy || generate.error || feedback}
+                {generate.error && fileSpent && !sources.file
+                  ? ' O trecho de arquivo não será reutilizado. Para incluí-lo em outra tentativa, anexe-o novamente.'
+                  : ''}
               </div>
               {generate.error &&
                 mode === 'conversa' &&
@@ -1272,9 +1360,11 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
               <span className="sr-only">
                 {' '}
                 Enter envia; Shift + Enter insere uma nova linha.{' '}
-                {prefs.value.web && sendMode === 'direct'
-                  ? 'A pesquisa automática pode consultar a Wikipédia e o IBGE.'
-                  : 'Pesquisa na web desligada.'}
+                {sources.file
+                  ? 'Pesquisa na web pausada com trecho de arquivo.'
+                  : prefs.value.web && sendMode === 'direct'
+                    ? 'A pesquisa automática pode consultar a Wikipédia e o IBGE.'
+                    : 'Pesquisa na web desligada.'}
               </span>
             </span>
           </footer>
@@ -1285,6 +1375,51 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
           </footer>
         )}
       </main>
+      {panel === 'organizar' && (
+        <ThreadOrganizer
+          threads={book.value}
+          current={threadId}
+          close={closeOrganizer}
+          save={(id, changes) => {
+            book.update((old) =>
+              old.map((t) =>
+                t.id !== id
+                  ? t
+                  : {
+                      ...t,
+                      label: changes.label,
+                      project: changes.project,
+                      pinned: changes.pinned,
+                    },
+              ),
+            );
+            closeOrganizer();
+            setNotice('Organização atualizada nesta aba.');
+          }}
+        />
+      )}
+      {panel === 'arquivo' && (
+        <Suspense
+          fallback={
+            <ChatDialog title="Anexar arquivo" onDismiss={() => setPanel(null)}>
+              <p role="status">Abrindo leitor local…</p>
+            </ChatDialog>
+          }
+        >
+          <FileWorkbench
+            current={sources.file}
+            apply={(file) => {
+              setSources((s) => ({ ...s, file }));
+              offerRetry(null);
+              generate.clear();
+              setPanel(null);
+              setNotice('Trecho pronto para acompanhar a próxima mensagem.');
+              focus();
+            }}
+            close={() => setPanel(null)}
+          />
+        </Suspense>
+      )}
       {panel === 'buscar' && (
         <ChatSearch
           threads={book.value}
@@ -1304,6 +1439,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
         <ChatTools
           anchor={toolButton}
           sources={sourceCount}
+          file={!!sources.file}
           mode={sendMode}
           web={prefs.value.web}
           open={setPanel}
@@ -1517,7 +1653,7 @@ function Room({ entry, drafts, user, reading, atlas }: Props) {
       {panel === 'contexto' && mode === 'conversa' && (
         <ChatContext
           sources={sources}
-          change={setSources}
+          change={changeSources}
           school={school}
           evidence={evidence}
           pupil={pupil}

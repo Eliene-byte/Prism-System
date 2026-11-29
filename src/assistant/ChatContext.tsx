@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Dialog from '../components/Dialog';
 import { Icon } from '../components/Marks';
 import type { Evidence, SchoolEvidence } from '../trail/evidence';
+import type { Attachment } from './attachments/document';
 import { stamp, type chatMessages } from './chat';
 import { chatTasks } from './chatTask';
 import type { AIMessage } from './provider';
@@ -10,6 +11,7 @@ import './review.css';
 // These are compose-time choices, not profile preferences. Capture only the
 // selected projections; never write a school or device summary to storage.
 export type ChatSources = {
+  file?: Attachment;
   device: Omit<Evidence, 'escola'> | null;
   school: { record: SchoolEvidence; key: string } | null;
   history: boolean;
@@ -123,6 +125,23 @@ export function ChatContext({
           </p>
         )}
       </fieldset>
+      {sources.file && (
+        <fieldset>
+          <legend>Trecho de arquivo neste envio</legend>
+          <p>
+            O nome {sources.file.name} fica no aparelho. Apenas o texto abaixo acompanha a pergunta
+            à AI Horde.
+          </p>
+          <pre className="excerpt-inspect">{sources.file.text}</pre>
+          <button
+            type="button"
+            className="text-link"
+            onClick={() => change({ ...sources, file: undefined })}
+          >
+            Remover trecho de arquivo
+          </button>
+        </fieldset>
+      )}
       {hasPrior && (
         <fieldset>
           <legend>Continuidade só para o próximo envio</legend>
@@ -225,7 +244,7 @@ export function ChatContext({
             {preview.plan.pause === 'desligada'
               ? 'Desligada para esta mensagem.'
               : preview.plan.pause === 'privada'
-                ? 'Pausada para não pesquisar dados pessoais ou registros de estudo.'
+                ? 'Pausada para não pesquisar dados pessoais, registros ou trechos de arquivo.'
                 : 'Escreva um tema público para ver os termos que poderão ser pesquisados.'}
           </p>
         )}

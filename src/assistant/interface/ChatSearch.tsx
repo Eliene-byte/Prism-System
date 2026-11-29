@@ -1,3 +1,4 @@
+import { pinnedFirst } from '../memory/organization';
 import { useMemo, useState } from 'react';
 import ChatDialog from './ChatDialog';
 import { threadTitle, type Thread } from '../memory/archive';
@@ -14,17 +15,22 @@ export function ChatSearch({
   open: (id: string) => void;
   close: () => void;
 }) {
-  const [query, search] = useState('');
+  const [query, search] = useState(''),
+    [project, filter] = useState('');
+  const projects = Array.from(new Set(threads.flatMap((t) => (t.project ? [t.project] : []))));
   const index = useMemo(
     () =>
-      threads.map((t) => ({
+      pinnedFirst(threads).map((t) => ({
         id: t.id,
         title: threadTitle(t),
-        terms: fold([threadTitle(t), ...t.turns.map((v) => v.ask)].join('\n')),
+        project: t.project,
+        terms: fold([threadTitle(t), t.project || '', ...t.turns.map((v) => v.ask)].join('\n')),
       })),
     [threads],
   );
-  const found = index.filter((t) => t.terms.includes(fold(query.trim())));
+  const found = index.filter(
+    (t) => (!project || t.project === project) && t.terms.includes(fold(query.trim())),
+  );
   return (
     <ChatDialog title="Buscar conversas" className="chat-search-dialog" onDismiss={close}>
       <label className="chat-search-field">
@@ -51,8 +57,21 @@ export function ChatSearch({
           }}
         />
       </label>
+      {projects.length > 0 && (
+        <label className="project-filter">
+          Filtrar por projeto
+          <select value={project} onChange={(e) => filter(e.target.value)}>
+            <option value="">Todos os projetos</option>
+            {projects.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <p className="chat-search-count" role="status">
-        {query.trim()
+        {query.trim() || project
           ? `${found.length} ${found.length === 1 ? 'resultado' : 'resultados'}`
           : 'Conversas desta aba'}
       </p>
@@ -61,6 +80,7 @@ export function ChatSearch({
           <button key={t.id} type="button" className="chat-menu-row" onClick={() => open(t.id)}>
             <ChatIcon name="talk" />
             <span>{t.title}</span>
+            {t.project && <small>{t.project}</small>}
           </button>
         ))}
       </div>

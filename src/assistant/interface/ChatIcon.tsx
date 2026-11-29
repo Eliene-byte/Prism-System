@@ -31,7 +31,10 @@ export type ChatGlyph =
   | 'context'
   | 'arrow'
   | 'user'
-  | 'layers';
+  | 'layers'
+  | 'attach'
+  | 'folders'
+  | 'lock';
 export function ChatIcon({
   name,
   size = 20,

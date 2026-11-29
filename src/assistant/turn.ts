@@ -10,7 +10,14 @@ import { readFolio, type Folio } from './output/folio';
 import { readHighlights, type Highlight } from './highlights';
 
 export const maxQuestion = goalChars;
-type Common = { ask: string; reply: string; aiMode: AIMode; device: boolean; schoolStamp: string };
+type Common = {
+  ask: string;
+  reply: string;
+  aiMode: AIMode;
+  device: boolean;
+  schoolStamp: string;
+  fromFile?: true;
+};
 type ChatInfo = {
   highlights?: Highlight[];
   asContent?: true;
@@ -30,6 +37,11 @@ export const validStamp = (s: unknown): s is string =>
   typeof s === 'string' && /^(?:[a-f0-9]{64})?$/.test(s);
 export function readTurn(x: unknown): Turn | null {
   if (!record(x)) return null;
+  if (
+    x.fromFile !== undefined &&
+    (x.fromFile !== true || x.kind === 'artefato' || x.folio || x.view || x.readings)
+  )
+    return null;
   if (
     x.asContent !== undefined &&
     (x.asContent !== true || x.folio || x.view || x.readings || x.textFor || x.kind === 'artefato')
@@ -52,6 +64,7 @@ export function readTurn(x: unknown): Turn | null {
     aiMode,
     device: x.device,
     schoolStamp: x.schoolStamp,
+    ...(x.fromFile ? { fromFile: true as const } : {}),
   };
   const readings = readReadings(x.readings);
   const highlights =
