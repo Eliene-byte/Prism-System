@@ -179,19 +179,19 @@ test('a fila e a geração têm retorno real antes da conclusão; só o texto fi
   await page.goto('/#/assistente');
   await page.addStyleTag({ content: '.ink-token {animation-play-state:paused !important;}' });
   await ask(page, 'Voce pode explicar a luz?');
-  await expect(page.locator('.chat-thinking')).toHaveAttribute('title', /8 s/);
-  const shimmer = await page
-    .locator('.thinking-label')
-    .evaluateHandle((el) => el.getAnimations()[0]);
+  const waiting = page.locator('.chat-thinking');
+  await expect(waiting).toHaveAttribute('title', /8 s/);
+  const animations = await waiting.evaluateHandle((el) => el.getAnimations({ subtree: true }));
   await chunk(
     event({ reasoning_content: 'material interno' }) + event({ content: 'Voce tambem ve' }),
   );
   await expect(page.locator('.chat-status')).toContainText('escrevendo');
-  await expect(page.locator('.chat-thinking')).toHaveText('Pensando');
+  await expect(waiting).toHaveText('Pensando');
   expect(
-    await shimmer.evaluate((a) =>
-      document.querySelector('.thinking-label')?.getAnimations().includes(a),
-    ),
+    await waiting.evaluate((el, original) => {
+      const current = el.getAnimations({ subtree: true });
+      return original.length === 2 && original.every((a) => current.includes(a));
+    }, animations),
   ).toBe(true);
   await expect(page.locator('.ink-token')).toHaveCount(0);
   await expect(page.locator('.chat-reply')).toHaveCount(0);
@@ -241,6 +241,7 @@ test('catálogo curto só em memória: reutilização, expiração, descarte de 
   served = 'fora-da-lista';
   await ask(page, 'Luz e cor.');
   await expect(page.locator('.chat-status')).toContainText('não corresponde ao modelo');
+  await expect(page.locator('.chat-thinking')).toHaveCount(0);
   expect([posts, gets]).toEqual([4, 2]);
   await expect(page.getByLabel('Sua mensagem ao assistente')).toHaveValue('Luz e cor.');
   served = model;

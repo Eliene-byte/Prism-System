@@ -122,9 +122,14 @@ test('amostra local: tinta e espera sem envio, atalho por teclado e movimento re
   );
   await sample.getByRole('button', { name: 'Ver exemplo de espera' }).click();
   await expect(sample.locator('.chat-thinking')).toContainText('Nenhum pedido foi enviado');
+  const dot = sample.locator('.thinking-dot');
+  await expect(dot).toBeInViewport();
+  await expect(dot).toHaveAttribute('aria-hidden', 'true');
+  await expect(dot).toHaveCSS('animation-name', 'none');
   await expect(sample.locator('.thinking-label')).toHaveText('Pensando');
   await expect(sample.locator('.thinking-label')).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(dot).toHaveCSS('animation-name', 'thinking-pulse');
   await expect(sample.locator('.thinking-label')).toHaveCSS('animation-name', 'thinking-shimmer');
   await sample.getByRole('button', { name: 'Ver resposta', exact: true }).click();
   await expect(sample.locator('.chat-thinking')).toHaveCount(0);
@@ -137,7 +142,7 @@ test('amostra local: tinta e espera sem envio, atalho por teclado e movimento re
 });
 
 for (const scheme of ['light', 'dark'] as const) {
-  test(`Pensando no tema ${scheme}: o brilho percorre só as letras, faz uma pausa e não desloca o texto`, async ({
+  test(`Pensando no tema ${scheme}: uma bolinha pulsa ao lado das letras sem deslocar o texto`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'no-preference' });
@@ -145,20 +150,35 @@ for (const scheme of ['light', 'dark'] as const) {
     const m = await provider(page);
     await page.goto('/#/assistente');
     await submitChat(page, 'Como funciona a luz?');
+    const dot = page.locator('.chat-thinking .thinking-dot');
+    await expect(dot).toBeInViewport();
+    await expect(dot).toHaveCSS('border-radius', '50%');
+    await expect(dot).toHaveCSS(
+      'border-top-color',
+      scheme === 'dark' ? 'rgb(243, 243, 243)' : 'rgb(13, 13, 13)',
+    );
+    await expect(dot).toHaveCSS('animation-name', 'thinking-pulse');
     const label = page.locator('.thinking-label');
     await expect(label).toHaveText('Pensando');
     await expect(label).toHaveCSS('animation-name', 'thinking-shimmer');
     await expect(page.locator('.chat-thinking')).toHaveCSS('animation-name', 'none');
     const paint = await label.evaluate(async (el) => {
-      const a = el.getAnimations()[0];
-      await a.ready;
+      const dot = el.previousElementSibling!;
+      const a = el.getAnimations()[0],
+        pulse = dot.getAnimations()[0];
       a.pause();
+      pulse.pause();
+      await Promise.all([a.ready, pulse.ready]);
       const frame = (time: number) => {
-        a.currentTime = time;
-        const r = el.getBoundingClientRect();
+        a.currentTime = pulse.currentTime = time;
+        const r = el.getBoundingClientRect(),
+          d = dot.getBoundingClientRect();
         return {
           x: parseFloat(getComputedStyle(el).backgroundPositionX),
           box: [r.left, r.top, r.width, r.height],
+          diameter: d.width,
+          besideLabel:
+            d.right < r.left && Math.abs(d.top + d.height / 2 - (r.top + r.height / 2)) < 1,
         };
       };
       const css = getComputedStyle(el);
@@ -189,7 +209,13 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(sweep).toBeGreaterThan(-100);
     expect(sweep).toBeLessThan(250);
     expect(next).toBeCloseTo(-100, 0);
-    for (const { box } of paint.frames) expect(box).toEqual(paint.frames[0].box);
+    const diameters = paint.frames.map((f) => f.diameter);
+    expect(Math.min(...diameters)).toBeGreaterThan(0);
+    expect(Math.max(...diameters) - Math.min(...diameters)).toBeGreaterThan(1);
+    for (const { box, besideLabel } of paint.frames) {
+      expect(box).toEqual(paint.frames[0].box);
+      expect(besideLabel).toBe(true);
+    }
     // No transparent/invisible text when the animated backgrounds are unavailable.
     for (const media of [
       { reducedMotion: 'reduce' },
@@ -197,6 +223,8 @@ for (const scheme of ['light', 'dark'] as const) {
       { forcedColors: 'none', media: 'print' },
     ] as const) {
       await page.emulateMedia(media);
+      await expect(dot).toBeVisible();
+      await expect(dot).toHaveCSS('animation-name', 'none');
       await expect(label).toHaveCSS('animation-name', 'none');
       await expect(label).toHaveCSS('background-image', 'none');
       const ink = await label.evaluate((el) => getComputedStyle(el).color);
@@ -205,6 +233,7 @@ for (const scheme of ['light', 'dark'] as const) {
     }
     m.deliver();
     await expect(label).toHaveCount(0);
+    await expect(dot).toHaveCount(0);
     expect(m.counts()).toEqual([1, 1]);
   });
 }
