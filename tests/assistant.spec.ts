@@ -258,6 +258,10 @@ test('escolha individual a partir da dificuldade real muda o apoio, o envio auto
   await page.getByLabel(/Incluir meu estudo no aparelho/).check();
   await page.getByText('Ver as mensagens de base').click();
   await expect(page.locator('dialog pre')).toContainText('pontos_devolvidos');
+  await page.getByText('Trecho do material Prisma neste envio', { exact: true }).click();
+  await expect(
+    page.getByText(topics.find((t) => t.id === 'superficie')!.skill.teaching, { exact: true }),
+  ).toBeVisible();
   const inspected = JSON.parse((await page.locator('dialog pre').textContent())!);
   expect(m.calls()).toBe(0);
   await backToDraft(page);

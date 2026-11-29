@@ -251,6 +251,12 @@ export function ChatContext({
           </p>
         )}
       </section>
+      {preview.passage && (
+        <details className="ai-inspect">
+          <summary>Trecho do material Prisma neste envio</summary>
+          <p>{preview.passage}</p>
+        </details>
+      )}
       {preview.task && (
         <p>
           <b>Seleção para esta pergunta:</b> {chatTasks[preview.task].label}. Ao enviar, o Prisma

@@ -130,6 +130,42 @@ test('qualquer ID autorizado cabe no mesmo contrato; não mistura esforços, cap
   }
 });
 
+test('a análise reserva saída antes de pedir esforço, só em trabalhadores compatíveis', () => {
+  const route = (mode: 'auto' | 'pro', pool: ReturnType<typeof card>[], compact = false) =>
+    selectRoute(
+      readCards(pool),
+      1000,
+      { aiMode: mode, task: 'analysis', budget: compact ? 'compact' : 'standard' },
+      true,
+      2500,
+      600,
+    );
+  // A schema on a short worker is not evidence of better reasoning.
+  expect(
+    route('auto', [card('estreito', 512, 0, ['tools', ...reason]), card('cabe', 2048, 1)]),
+  ).toMatchObject({ ids: ['cabe'], tokens: 2048, tools: false, effort: undefined });
+  expect(route('auto', [card('limitado', 512, 0, [...reason, 'response_format'])])).toMatchObject({
+    ids: ['limitado'],
+    tokens: 512,
+    effort: 'none',
+    json: false,
+  });
+  for (const [room, effort] of [
+    [512, 'none'],
+    [1024, 'low'],
+    [3071, 'low'],
+    [3072, 'medium'],
+  ] as const) {
+    expect(route('pro', [card('apto', room, 0, reason)])).toMatchObject({ tokens: room, effort });
+  }
+  expect(route('pro', [card('sem-controle', 4096, 1)])?.effort).toBeUndefined();
+  expect(route('pro', [card('apto', 4096, 0, [...reason, 'tools'])], true)).toMatchObject({
+    tokens: 256,
+    effort: 'none',
+    tools: false,
+  });
+});
+
 test('encaixe usa a entrada real: preserva a ficha e a pergunta e não descarta memória que outro modelo comporta', () => {
   const messages: AIMessage[] = [
     { role: 'system', content: 'Regras e ficha autorizada para este envio.' },
@@ -283,13 +319,20 @@ for (const mode of modes)
       expect(b.messages).toHaveLength(2);
       expect(b.messages.at(-1)?.content).toBe(ask);
       expect(b.model).toBe(
-        ['rota-a', 'rota-b', mode === 'rapido' ? 'rota-c' : 'rota-d', 'rota-e'][i],
+        [
+          'rota-a',
+          mode === 'rapido' ? 'rota-b' : 'rota-c',
+          mode === 'rapido' ? 'rota-c' : 'rota-d',
+          'rota-e',
+        ][i],
       );
       expect(b.models).toBeUndefined();
       expect(b.max_tokens).toBe(
-        (mode === 'rapido' ? [256, 1024, 3072, 1536] : [512, 2048, 4096, 3072])[i],
+        (mode === 'rapido' ? [256, 1024, 3072, 1536] : [512, 3072, 4096, 3072])[i],
       );
-      expect(b.reasoning_effort).toBe([undefined, 'low', 'none', undefined][i]);
+      expect(b.reasoning_effort).toBe(
+        [undefined, mode === 'rapido' ? 'low' : 'medium', 'none', undefined][i],
+      );
       expect(b.response_format).toBeUndefined();
       if (i === 3) {
         expect(b.tools?.map((t) => t.function.name)).toContain('miniapp');
@@ -311,6 +354,51 @@ for (const mode of modes)
     expect(await page.locator('body').innerText()).not.toMatch(/rota-[abcde]/);
     expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/rota-[abcde]/);
   });
+
+test('sem mudar de Auto: pergunta curta e problema em etapas têm envios diferentes, sem trocar de provedor ou repetir a geração', async ({
+  page,
+}) => {
+  const small = card('simples', 512, 0, ['tools']);
+  const net = await network(
+    page,
+    (n) => (n === 1 ? [small] : [small, card('analise', 4096, 1, reason)]),
+    () => completion('Resposta de ensaio.'),
+  );
+  await page.clock.setFixedTime(new Date('2026-11-27T12:00:00Z'));
+  await page.goto('/#/assistente');
+  const questions = [
+    'Em uma frase, o que é uma tarifa fixa?',
+    'A cobra R$ 18 mais R$ 2 por aula; B cobra R$ 6 por aula. Qual compensa para 4 e 10 aulas? Justifique.',
+  ];
+  for (const [i, ask] of questions.entries()) {
+    await box(page).fill(ask);
+    await selectTool(page, 'Contexto da mensagem');
+    await expect(page.getByRole('dialog')).toContainText(
+      'Seleção para esta pergunta: ' + ['resposta breve', 'análise ou síntese'][i],
+    );
+    await page.keyboard.press('Escape');
+    expect(net.posts).toHaveLength(i);
+    expect(net.catalogues()).toBe(i);
+    await box(page).press('Enter');
+    await expect(page.locator('.chat-reply')).toHaveCount(i + 1);
+  }
+  expect(net.posts.map((b) => [b.model, b.max_tokens, b.reasoning_effort])).toEqual([
+    ['simples', 512, undefined],
+    ['analise', 2048, 'low'],
+  ]);
+  for (const b of net.posts) {
+    expect(b.tools || b.response_format).toBeFalsy();
+    expect(b).toMatchObject({ horde: { trusted_workers: true, include_reasoning: false } });
+  }
+  expect(net.posts[1].messages[0].content).toContain('com base nos dados');
+  expect(net.posts[1].messages.slice(1)).toEqual([
+    { role: 'user', content: questions[0] },
+    { role: 'assistant', content: 'Resposta de ensaio.' },
+    { role: 'user', content: questions[1] },
+  ]);
+  expect(net.catalogues()).toBe(2);
+  expect(net.other).toEqual([]);
+});
 
 test('catálogo limitado: usa a maior saída viável, preserva o pedido cortado e só refaz por escolha explícita', async ({
   page,
@@ -411,7 +499,7 @@ test('a síntese reavalia a tarefa incluindo o custo das leituras, sem oferecer 
   await expect(page.getByRole('region', { name: 'Fontes consultadas' })).toBeVisible();
   expect(net.posts.map((b) => [b.model, b.reasoning_effort, b.max_tokens])).toEqual([
     ['rota-a', undefined, 512],
-    ['rota-b', 'low', 2048],
+    ['rota-c', 'medium', 3072],
   ]);
   const synthesis = net.posts[1];
   expect(synthesis.tools).toBeUndefined();

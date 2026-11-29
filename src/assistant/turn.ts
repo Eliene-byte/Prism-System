@@ -5,7 +5,7 @@ import { approaches, type Approach } from './inquiry';
 import { readReadings, type Readings } from './research';
 import { topics, validLevel, type Level } from './study';
 
-import { goalChars, ordinaryChars, pageChars } from './output/limits';
+import { analysisChars, goalChars, ordinaryChars, pageChars } from './output/limits';
 import { readFolio, type Folio } from './output/folio';
 import { readHighlights, type Highlight } from './highlights';
 
@@ -21,6 +21,7 @@ type Common = {
 type ChatInfo = {
   highlights?: Highlight[];
   asContent?: true;
+  extendedAnalysis?: true;
   folio?: Folio;
   view?: View;
   approach?: Approach;
@@ -47,11 +48,19 @@ export function readTurn(x: unknown): Turn | null {
     (x.asContent !== true || x.folio || x.view || x.readings || x.textFor || x.kind === 'artefato')
   )
     return null;
+  if (
+    x.extendedAnalysis !== undefined &&
+    (x.extendedAnalysis !== true || x.folio || x.view || x.asContent || x.kind === 'artefato')
+  )
+    return null;
   const folio =
     x.kind !== 'artefato' && !x.view && !x.readings && !x.textFor ? readFolio(x.folio) : undefined;
   if (
     !words(x.ask, maxQuestion) ||
-    !words(x.reply, folio || x.asContent ? pageChars : ordinaryChars) ||
+    !words(
+      x.reply,
+      folio || x.asContent ? pageChars : x.extendedAnalysis ? analysisChars : ordinaryChars,
+    ) ||
     typeof x.device !== 'boolean' ||
     !validStamp(x.schoolStamp)
   )
@@ -72,6 +81,7 @@ export function readTurn(x: unknown): Turn | null {
   const info: ChatInfo = {
     ...(highlights ? { highlights } : {}),
     ...(x.asContent ? { asContent: true } : {}),
+    ...(x.extendedAnalysis ? { extendedAnalysis: true } : {}),
     ...(folio ? { folio } : {}),
     ...(typeof x.approach === 'string' && Object.hasOwn(approaches, x.approach)
       ? { approach: x.approach as Approach }

@@ -76,8 +76,9 @@ test('orçamentos e rotas: um conjunto compatível, com até três modelos; Pro 
   expect(route('auto').ids).toEqual(['m0', 'm1', 'm2']);
   expect(route('auto').effort).toBeUndefined(); // Do not require a feature missing on the fastest card.
   expect(route('auto', 'low')).toMatchObject({
-    ids: ['m1', 'm2', 'm3'],
-    tokens: 768,
+    ids: ['m1'],
+    target: 2048,
+    tokens: 1536,
     effort: 'low',
   });
   expect(route('rapido')).toMatchObject({ ids: ['m0'], tokens: 256 });

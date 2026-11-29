@@ -1,6 +1,9 @@
 // These are study preferences, not provider IDs or paid subscriptions.
 export const aiModes = {
-  auto: { label: 'Auto', hint: 'Equilibra os recursos do pedido e a fila.' },
+  auto: {
+    label: 'Auto',
+    hint: 'No chat, reserva mais espaço para problemas em etapas e mantém as perguntas simples breves.',
+  },
   rapido: {
     label: 'Rápido',
     hint: 'No chat, busca a menor fila entre os modelos que comportam a pergunta.',

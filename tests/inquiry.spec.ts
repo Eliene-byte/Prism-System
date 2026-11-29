@@ -123,6 +123,43 @@ test('plano de pesquisa: tema só da pergunta, formato sensível ao retorno e re
     expect(readReadings({ ...pack, sources: [{ ...pack.sources[0], url: bad }] })).toBeUndefined();
 });
 
+test('só os dados do enunciado: reconhece o que falta sem enviar a incerteza a uma busca pública', async ({
+  page,
+}) => {
+  for (const ask of [
+    'Responda apenas com os dados fornecidos.',
+    'Use somente o texto acima.',
+    'Use somente estes valores.',
+  ]) {
+    expect(planInquiry(ask, null, true, false)).toMatchObject({
+      suppliedOnly: true,
+      query: '',
+      searchFirst: false,
+    });
+  }
+  expect(planInquiry('Pesquise apenas no IBGE sobre o Censo.', null, true, false)).toMatchObject({
+    suppliedOnly: false,
+    searchFirst: true,
+  });
+  const searches: string[] = [];
+  await page.route(wiki + '?**', (r) => {
+    searches.push(r.request().url());
+    return r.abort();
+  });
+  const result =
+    'Não há dados suficientes. Sabemos apenas que há pelo menos 12 peças; falta a quantidade da caixa B.';
+  const m = await provider(page, () => answer(result));
+  await page.goto('/#/assistente');
+  await send(
+    page,
+    'A caixa A tem 12 peças e a B está fechada. Avalie o total usando só esses dados.',
+  );
+  await expect(page.locator('.reply-prose')).toHaveText(result);
+  expect(searches).toEqual([]);
+  expect(m.sent).toHaveLength(1);
+  expect(m.sent[0].messages[0].content).not.toContain('CONSULTAR_FONTE');
+});
+
 test('uma abstenção dispara busca real no transporte e uma única síntese; referências sobrevivem à recarga; a ajuda muda sem pesquisar de novo', async ({
   page,
 }) => {

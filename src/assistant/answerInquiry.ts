@@ -1,4 +1,4 @@
-import { pageChars } from './output/limits';
+import { analysisChars, ordinaryChars, pageChars } from './output/limits';
 import { highlightFooter, reviewedHighlights, type Highlight } from './highlights';
 import { contentFiles } from './output/content';
 import type { View } from './generative/schema';
@@ -60,6 +60,7 @@ type Answer = {
   aiMode: AIMode;
   content: string;
   asContent?: true;
+  extendedAnalysis?: true;
   highlights?: Highlight[];
   view?: View;
   readings?: Readings;
@@ -109,19 +110,20 @@ export async function answerInquiry({
     signal.throwIfAborted();
   }
   const generate = async (input: AIMessage[], grounded: boolean): Promise<Answer> => {
+    const responseTask = grounded ? 'analysis' : task;
+    const analysis = !compact && responseTask === 'analysis';
     const answer = await complete(input, signal, {
       chat: { catalogue, priorities, progress },
       page,
       contentOnly,
-      task: grounded && task ? 'analysis' : task,
+      task: responseTask,
       interfaces: interfaces && !page && !compact && !grounded,
       retryTool: grounded ? undefined : retryTool,
       onShape,
       aiMode,
       budget: compact ? 'compact' : 'standard',
       verify: check,
-      effort:
-        grounded || ['comparar', 'etapas', 'desafio'].includes(plan.approach) ? 'low' : 'none',
+      effort: responseTask === 'analysis' ? 'low' : 'none',
       onDispatch: ({ tokens, target }) =>
         progress(
           grounded
@@ -156,13 +158,20 @@ export async function answerInquiry({
       !!files?.files.length ||
       (notes.length > 0 && !page && !grounded && contentFiles(text).files.length > 0);
     const review = (s: string) =>
-      reviewPortuguese(s, messages.at(-1)!.content, page ? pageChars : undefined);
+      reviewPortuguese(
+        s,
+        messages.at(-1)!.content,
+        page ? pageChars : analysis ? analysisChars : ordinaryChars,
+      );
     const content = delivery ? text : review(text);
     const highlights = notes.length ? reviewedHighlights(text, notes, content, review) : undefined;
     return {
       ...answer,
       content,
       ...(delivery ? { asContent: true as const } : {}),
+      ...(analysis && !page && !delivery && !answer.view && content.length > ordinaryChars
+        ? { extendedAnalysis: true as const }
+        : {}),
       ...(highlights ? { highlights } : {}),
     };
   };
